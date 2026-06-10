@@ -1,0 +1,467 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useDuroodTracker } from '@/hooks/useDuroodTracker';
+import { DatabaseAlertBanner } from '@/components/DatabaseAlertBanner';
+import { useLanguage } from '@/context/LanguageContext';
+import { 
+  TrendingUp, Clock, RefreshCw, 
+  MapPin, Users, Globe
+} from 'lucide-react';
+import { 
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, 
+  AreaChart, Area, CartesianGrid 
+} from 'recharts';
+
+// Time ago formatter helper
+function formatTimeAgo(dateString: string) {
+  const date = new Date(dateString);
+  const now = new Date();
+  const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+  
+  if (seconds < 10) return 'just now';
+  if (seconds < 60) return `${seconds}s ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: Array<{ value: number }>;
+  label?: string;
+}
+
+// Custom Chart Tooltip
+const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="glass-card px-4 py-3 rounded-lg border border-emerald-500/10 text-sm">
+        <p className="font-semibold text-slate-800">{label}</p>
+        <p className="text-emerald-700 mt-0.5">
+          Recitations: <span className="font-bold text-glow-emerald">{payload[0].value.toLocaleString()}</span>
+        </p>
+      </div>
+    );
+  }
+  return null;
+};
+
+export default function DashboardPage() {
+  const {
+    totalCount,
+    totalSubmissions,
+    recentEntries,
+    countryData,
+    cityData,
+    trendData,
+    loading,
+    dbErrorType,
+    error,
+    refreshData
+  } = useDuroodTracker();
+
+  const { t, language } = useLanguage();
+
+  const [chartTab, setChartTab] = useState<'countries' | 'cities' | 'trend'>('countries');
+  const [mounted, setMounted] = useState(false);
+
+  const getRankBadgeClass = (index: number) => {
+    if (index === 0) return 'bg-[#dfc585]/15 text-[#8f6a1d] border-[#dfc585]/60 font-extrabold shadow-sm';
+    if (index === 1) return 'bg-slate-100 text-slate-600 border-slate-250 font-bold';
+    if (index === 2) return 'bg-orange-50 text-orange-700 border-orange-200 font-bold';
+    return 'bg-emerald-50/40 text-emerald-800/80 border-emerald-100/30';
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div className="flex min-h-[80vh] items-center justify-center bg-[#fdfaf4] text-[#092e20]">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent"></div>
+          <p className="text-emerald-800/80 text-sm font-medium tracking-wide">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-16 px-4 md:px-8 max-w-7xl mx-auto flex flex-col justify-between pt-8 animate-fade-in-up">
+      
+      {/* Dev alerts container */}
+      <div className="flex flex-col gap-4 mb-6">
+        <DatabaseAlertBanner dbErrorType={dbErrorType} errorMsg={error} />
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 items-stretch">
+        
+        {/* Left Column: Counter & Charts (lg:col-span-4) */}
+        <section className="md:col-span-1 lg:col-span-4 flex flex-col gap-6">
+          
+          {/* Hero Counter Card */}
+          <div className="glass-card rounded-2xl p-5 text-center relative overflow-hidden box-glow-emerald flex flex-col justify-between h-[130px]">
+            <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-indigo-500/5 to-transparent shimmer-bg pointer-events-none" />
+            <div className="absolute top-2 right-2">
+              <button 
+                onClick={refreshData}
+                disabled={loading}
+                className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 hover:text-emerald-950 transition-all duration-200 cursor-pointer"
+                title="Refresh statistics"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-emerald-650' : ''}`} />
+              </button>
+            </div>
+            
+            <p className="text-[10px] md:text-xs font-bold text-emerald-700 tracking-widest uppercase select-none">
+              {t('dash_global_counter')}
+            </p>
+            
+            {loading ? (
+              <div className="py-1 flex justify-center items-center">
+                <span className="text-3xl md:text-4xl font-extrabold text-slate-300 animate-pulse">0,000,000</span>
+              </div>
+            ) : (
+              <h2 className="text-3xl md:text-4.5xl font-extrabold text-[#0a3a2f] tracking-tight text-glow-emerald font-mono">
+                {totalCount.toLocaleString()}
+              </h2>
+            )}
+
+            <div className="flex justify-center items-center gap-3 text-emerald-800/80 text-[10px] border-t border-emerald-600/10 pt-2 select-none">
+              <div className="flex items-center gap-1">
+                <Users className="w-3.5 h-3.5 text-emerald-650" />
+                <span>{t('dash_counter_sub')} <strong className="text-[#0a3a2f] font-mono">{totalSubmissions.toLocaleString()}</strong></span>
+              </div>
+            </div>
+          </div>
+
+          {/* Charts Card */}
+          <div className="glass-card rounded-2xl p-5 flex flex-col justify-between h-[340px]">
+            <div className="flex flex-col gap-3 mb-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-xs font-bold text-[#0a3a2f] flex items-center gap-1.5">
+                    <TrendingUp className="w-4 h-4 text-emerald-600" /> {t('dash_title')}
+                  </h3>
+                </div>
+
+                {/* Tabs */}
+                <div className="flex rounded-lg bg-slate-100 p-0.5 border border-emerald-500/5 select-none text-[10px]">
+                  <button
+                    onClick={() => setChartTab('countries')}
+                    className={`px-2 py-1 rounded-md font-bold transition-all duration-200 cursor-pointer ${
+                      chartTab === 'countries'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {t('dash_tab_countries')}
+                  </button>
+                  <button
+                    onClick={() => setChartTab('cities')}
+                    className={`px-2 py-1 rounded-md font-bold transition-all duration-200 cursor-pointer ${
+                      chartTab === 'cities'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {t('dash_tab_cities')}
+                  </button>
+                  <button
+                    onClick={() => setChartTab('trend')}
+                    className={`px-2 py-1 rounded-md font-bold transition-all duration-200 cursor-pointer ${
+                      chartTab === 'trend'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {t('dash_tab_trend')}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Charts render */}
+            <div className="h-48 md:h-52 w-full pt-1 flex-1">
+              <ResponsiveContainer width="100%" height="100%">
+                {chartTab === 'countries' ? (
+                  <BarChart data={countryData.slice(0, 5)}>
+                    <defs>
+                      <linearGradient id="barEmerald" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#059669" stopOpacity={0.8}/>
+                        <stop offset="100%" stopColor="#059669" stopOpacity={0.15}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(5, 150, 105, 0.05)" vertical={false} />
+                    <XAxis 
+                      dataKey="country" 
+                      stroke="#475569" 
+                      fontSize={9}
+                      tickLine={false} 
+                      axisLine={false}
+                    />
+                    <YAxis 
+                      stroke="#475569" 
+                      fontSize={9}
+                      tickLine={false} 
+                      axisLine={false}
+                      tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
+                    />
+                    <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(5, 150, 105, 0.02)' }} />
+                    <Bar dataKey="total_count" fill="url(#barEmerald)" radius={[4, 4, 0, 0]} barSize={24} />
+                  </BarChart>
+                ) : chartTab === 'cities' ? (
+                  <BarChart data={cityData.slice(0, 5)} layout="vertical">
+                    <defs>
+                      <linearGradient id="barTeal" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#0d9488" stopOpacity={0.15}/>
+                        <stop offset="100%" stopColor="#059669" stopOpacity={0.8}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(5, 150, 105, 0.05)" horizontal={false} />
+                    <XAxis 
+                      type="number"
+                      stroke="#475569" 
+                      fontSize={9}
+                      tickLine={false} 
+                      axisLine={false}
+                      tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
+                    />
+                    <YAxis 
+                      type="category"
+                      dataKey="city" 
+                      stroke="#475569" 
+                      fontSize={9}
+                      tickLine={false} 
+                      axisLine={false}
+                      width={60}
+                    />
+                    <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(5, 150, 105, 0.02)' }} />
+                    <Bar dataKey="total_count" fill="url(#barTeal)" radius={[0, 4, 4, 0]} barSize={12} />
+                  </BarChart>
+                ) : (
+                  <AreaChart data={trendData}>
+                    <defs>
+                      <linearGradient id="areaGlow" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#059669" stopOpacity={0.25}/>
+                        <stop offset="100%" stopColor="#059669" stopOpacity={0.0}/>
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(5, 150, 105, 0.05)" />
+                    <XAxis 
+                      dataKey="date" 
+                      stroke="#475569" 
+                      fontSize={9}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis 
+                      stroke="#475569" 
+                      fontSize={9}
+                      tickLine={false}
+                      axisLine={false}
+                      tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
+                    />
+                    <Tooltip content={<CustomTooltip />} />
+                    <Area 
+                      type="monotone" 
+                      dataKey="count" 
+                      stroke="#059669" 
+                      strokeWidth={2}
+                      fillOpacity={1} 
+                      fill="url(#areaGlow)" 
+                    />
+                  </AreaChart>
+                )}
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+        </section>
+
+        {/* Middle Column: Country-wise & City-wise Totals (lg:col-span-4) */}
+        <section className="md:col-span-1 lg:col-span-4 flex flex-col gap-6">
+          
+          {/* Country-wise Totals */}
+          <div className="glass-card rounded-2xl p-5 flex flex-col h-[234px] hover:shadow-md transition-shadow duration-300">
+            <h3 className="text-xs font-bold text-[#0a3a2f] mb-3 flex items-center gap-1.5 border-b border-emerald-600/5 pb-2.5 select-none">
+              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-750">
+                <Globe className="w-3.5 h-3.5" />
+              </div>
+              {t('dash_country_totals')}
+            </h3>
+            <div className="flex-1 overflow-y-auto pr-1 space-y-2 scrollbar-thin">
+              {countryData.length === 0 ? (
+                <div className="py-12 text-center text-slate-400 text-[10px] font-semibold">
+                  {t('lead_no_records')}
+                </div>
+              ) : (
+                countryData.map((data, index) => (
+                  <div 
+                    key={data.country} 
+                    className="flex items-center justify-between p-2.5 rounded-xl bg-white/60 hover:bg-emerald-50/20 border border-emerald-600/5 hover:border-emerald-600/15 hover:translate-x-0.5 hover:shadow-sm transition-all duration-300 text-[11px] group"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className={`w-5 h-5 rounded-full border flex items-center justify-center font-mono text-[10px] shrink-0 select-none transition-all duration-300 ${getRankBadgeClass(index)}`}>
+                        {index + 1}
+                      </span>
+                      <div className="flex flex-col min-w-0">
+                        <span className="font-bold text-slate-800 truncate group-hover:text-emerald-900 transition-colors">{data.country}</span>
+                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50/70 border border-emerald-600/5 text-emerald-850 text-[8px] font-bold select-none w-max">
+                          {data.submissions} {data.submissions === 1 ? (language === 'en' ? 'log' : 'لاگ') : (language === 'en' ? 'logs' : 'لاگز')}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0 flex flex-col items-end">
+                      <span className="font-mono font-black text-emerald-700 text-[11px] tracking-tight transition-transform duration-300 group-hover:scale-102">
+                        {Number(data.total_count).toLocaleString()}
+                      </span>
+                      <span className="text-[8px] text-slate-400 font-semibold select-none">
+                        {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* City-wise Totals */}
+          <div className="glass-card rounded-2xl p-5 flex flex-col h-[234px] hover:shadow-md transition-shadow duration-300">
+            <h3 className="text-xs font-bold text-[#0a3a2f] mb-3 flex items-center gap-1.5 border-b border-emerald-600/5 pb-2.5 select-none">
+              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-750">
+                <MapPin className="w-3.5 h-3.5" />
+              </div>
+              {t('dash_city_totals')}
+            </h3>
+            <div className="flex-1 overflow-y-auto pr-1 space-y-2 scrollbar-thin">
+              {cityData.length === 0 ? (
+                <div className="py-12 text-center text-slate-400 text-[10px] font-semibold">
+                  {t('lead_no_records')}
+                </div>
+              ) : (
+                cityData.map((data, index) => (
+                  <div 
+                    key={`${data.city}-${data.country}`} 
+                    className="flex items-center justify-between p-2.5 rounded-xl bg-white/60 hover:bg-emerald-50/20 border border-emerald-600/5 hover:border-emerald-600/15 hover:translate-x-0.5 hover:shadow-sm transition-all duration-300 text-[11px] group"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className={`w-5 h-5 rounded-full border flex items-center justify-center font-mono text-[10px] shrink-0 select-none transition-all duration-300 ${getRankBadgeClass(index)}`}>
+                        {index + 1}
+                      </span>
+                      <div className="min-w-0 flex flex-col">
+                        <span className="font-bold text-slate-800 truncate group-hover:text-emerald-900 transition-colors">{data.city}</span>
+                        <span className="text-[8px] text-slate-400 truncate font-semibold">{data.country}</span>
+                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50/70 border border-emerald-600/5 text-emerald-850 text-[8px] font-bold select-none w-max">
+                          {data.submissions} {data.submissions === 1 ? (language === 'en' ? 'log' : 'لاگ') : (language === 'en' ? 'logs' : 'لاگز')}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0 flex flex-col items-end">
+                      <span className="font-mono font-black text-emerald-700 text-[11px] tracking-tight transition-transform duration-300 group-hover:scale-102">
+                        {Number(data.total_count).toLocaleString()}
+                      </span>
+                      <span className="text-[8px] text-slate-400 font-semibold select-none">
+                        {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+
+        </section>
+
+        {/* Right Column: Live Activity Feed (lg:col-span-4) */}
+        <section className="md:col-span-2 lg:col-span-4 flex flex-col gap-6">
+          
+          <div className="glass-card rounded-2xl p-5 flex flex-col h-[494px]">
+            <div className="flex items-center justify-between border-b border-emerald-600/10 pb-3 mb-4">
+              <h3 className="text-xs font-bold text-[#0a3a2f] flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-emerald-600" /> {t('dash_live_feed')}
+              </h3>
+              <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-250 text-emerald-700 text-[9px] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-650 dot-pulse" />
+                <span>LIVE</span>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 scrollbar-thin">
+              {recentEntries.length === 0 ? (
+                <div className="py-24 text-center text-slate-400 text-[10px] font-semibold">
+                  {t('dash_waiting')}
+                </div>
+              ) : (
+                recentEntries.map((entry) => (
+                  <div 
+                    key={entry.id} 
+                    className="feed-item-enter p-2.5 rounded-xl bg-white/60 border border-emerald-100 hover:border-emerald-200 transition-all flex items-start justify-between gap-3 text-[11px]"
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <div className="flex items-center gap-1 flex-wrap">
+                        <span className="font-bold text-slate-800">{entry.name}</span>
+                        {t('dash_feed_from') === 'from' ? (
+                          <>
+                            <span className="text-slate-400">from</span>
+                            <span className="inline-flex items-center gap-0.5 text-emerald-700 font-bold">
+                              <MapPin className="w-3 h-3 text-emerald-650" /> {entry.city}, {entry.country}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="inline-flex items-center gap-0.5 text-emerald-700 font-bold font-urdu">
+                              <MapPin className="w-3 h-3 text-emerald-650" /> {entry.city}، {entry.country}
+                            </span>
+                            <span className="text-slate-400 font-urdu">{t('dash_feed_from')}</span>
+                          </>
+                        )}
+                      </div>
+                      <p className="text-slate-600 font-urdu leading-normal">
+                        {t('dash_feed_from') === 'from' ? (
+                          <>
+                            recited <strong className="text-emerald-700 font-mono">+{entry.count.toLocaleString()}</strong> Durood
+                          </>
+                        ) : (
+                          <>
+                            {t('dash_feed_from') === 'سے' ? 'نے ' : ''}
+                            <strong className="text-emerald-700 font-mono">+{entry.count.toLocaleString()}</strong> 
+                            {' ' + t('dash_feed_durood') + ' ' + t('dash_feed_recited')}
+                          </>
+                        )}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0 flex flex-col items-end gap-0.5">
+                      <span className="text-[9px] text-slate-400 font-bold">
+                        {formatTimeAgo(entry.created_at)}
+                      </span>
+                      <span className="text-[8px] text-slate-400 font-medium font-mono">
+                        {new Date(entry.created_at).toLocaleDateString(language === 'ur' || language === 'sd' ? 'ur-PK' : 'en-US', {
+                          month: 'short',
+                          day: 'numeric',
+                        })} {new Date(entry.created_at).toLocaleTimeString(language === 'ur' || language === 'sd' ? 'ur-PK' : 'en-US', {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                          hour12: true
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  );
+}

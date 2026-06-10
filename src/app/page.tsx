@@ -1,65 +1,297 @@
-import Image from "next/image";
+'use client';
+
+import { useEffect, useState, useRef } from 'react';
+import Link from 'next/link';
+import { useDuroodTracker } from '@/hooks/useDuroodTracker';
+import { DatabaseAlertBanner } from '@/components/DatabaseAlertBanner';
+import { useLanguage } from '@/context/LanguageContext';
+import { 
+  Award, TrendingUp, Send, BookOpen, 
+  Users, ArrowRight, HelpCircle, Play, Pause
+} from 'lucide-react';
+import Image from 'next/image';
 
 export default function Home() {
+  const { totalCount, totalSubmissions, loading, dbErrorType, error } = useDuroodTracker();
+  const [mounted, setMounted] = useState(false);
+  const { t } = useLanguage();
+
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const togglePlayDurood = () => {
+    if (videoRef.current) {
+      if (audioPlaying) {
+        videoRef.current.pause();
+        setAudioPlaying(false);
+      } else {
+        videoRef.current.play()
+          .then(() => setAudioPlaying(true))
+          .catch(err => {
+            console.warn('Playback error:', err);
+            setAudioPlaying(false);
+          });
+      }
+    }
+  };
+
+  const handleTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const video = e.currentTarget;
+    if (video.duration && video.duration > 1) {
+      // Loop 0.25 seconds early to bypass HTML5 native seek lag and trailing silence
+      if (video.currentTime >= video.duration - 0.25) {
+        video.currentTime = 0;
+        video.play().catch(err => console.warn('Loop play error:', err));
+      }
+    }
+  };
+
+  const handleEnded = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const video = e.currentTarget;
+    video.currentTime = 0;
+    video.play().catch(err => console.warn('Loop ended error:', err));
+  };
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setMounted(true);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div className="flex min-h-[80vh] items-center justify-center bg-[#fdfaf4] text-[#092e20]">
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent"></div>
+          <p className="text-emerald-800/80 text-sm font-medium tracking-wide">Loading portal...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+    <div className="min-h-[85vh] pb-16 px-4 md:px-8 max-w-6xl mx-auto flex flex-col justify-between pt-12 animate-fade-in-up relative overflow-hidden">
+      
+      {/* Transparent Madinah Background Watermark */}
+      <div className="absolute top-0 left-0 w-full h-[550px] pointer-events-none select-none overflow-hidden z-0 opacity-35">
+        <Image 
+          src="/madinah.png" 
+          alt="Madinah Background" 
+          fill
           priority
+          className="object-cover object-center"
+          style={{
+            maskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%)'
+          }}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+      </div>
+
+      {/* Database Alert Banner */}
+      <DatabaseAlertBanner dbErrorType={dbErrorType} errorMsg={error} />
+ 
+      {/* 1. Hero Header Section */}
+      <section className="relative z-10 text-center max-w-4xl mx-auto mb-16">
+        {/* Bismillah */}
+        <p className="font-arabic text-lg md:text-xl text-emerald-700/80 mb-3 select-none leading-none animate-pulse">
+          بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
+        </p>
+
+        {/* Arabic Calligraphy (Durood Sharif) */}
+        <div className="flex items-center justify-center mb-6 max-w-2xl mx-auto">
+          <h3 className="font-arabic text-xl md:text-2.5xl lg:text-3xl text-[#0a3a2f] leading-normal tracking-wide font-bold select-none text-glow-emerald text-center">
+            اَللّٰهُمَّ صَلِّ عَلٰى سَیِّدِنَا مُحَمَّدِنِ النَّبِیِّ الْاُمِّیِّ وَعَلٰى اٰلِهٖ وَاَصْحَابِهٖ وَبَارِكْ وَسَلِّمْ
+          </h3>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Organization Name (bold big writing, balanced size) */}
+        <h1 className="text-3xl md:text-4.5xl font-extrabold text-[#0a3a2f] tracking-tight leading-none mb-3 select-none uppercase">
+          {t('org_name')}
+        </h1>
+
+        {/* Global Durood Sharif Circle */}
+        <h2 className="text-md md:text-lg font-bold text-emerald-750 tracking-wider mb-6 uppercase">
+          {t('home_hero_title')}
+        </h2>
+        
+        <p className="text-base md:text-lg text-emerald-850/80 leading-relaxed mb-8 max-w-2xl mx-auto">
+          {t('home_hero_subtitle')}
+        </p>
+
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-2xl mx-auto flex-wrap">
+          <Link
+            href="/log"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/10 hover:shadow-emerald-600/20 transition-all duration-300 cursor-pointer"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <Send className="w-3.5 h-3.5" /> {t('home_btn_log')}
+          </Link>
+          <Link
+            href="/dashboard"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 border border-emerald-600/20 hover:border-emerald-600/40 text-emerald-800 font-bold text-xs transition-all duration-300 cursor-pointer"
           >
-            Documentation
-          </a>
+            <TrendingUp className="w-3.5 h-3.5" /> {t('home_btn_dash')} <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
+          </Link>
+          <button
+            type="button"
+            onClick={togglePlayDurood}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-600/20 font-bold text-xs transition-all duration-300 cursor-pointer hover:scale-102 active:scale-98 shadow-sm"
+            title={audioPlaying ? 'Pause Recitation' : 'Listen Recitation'}
+          >
+            {audioPlaying ? (
+              <>
+                <Pause className="w-3.5 h-3.5 fill-current" /> Pause Recitation
+              </>
+            ) : (
+              <>
+                <Play className="w-3.5 h-3.5 fill-current ml-0.5 animate-pulse" /> Listen Recitation
+              </>
+            )}
+          </button>
         </div>
-      </main>
+      </section>
+      {/* Hidden video player for audio recitation */}
+      <video
+        ref={videoRef}
+        src="/durood-sin-remover.mp4"
+        className="hidden"
+        preload="auto"
+        onTimeUpdate={handleTimeUpdate}
+        onEnded={handleEnded}
+      />
+
+      {/* 3. Interactive Live Global Impact (Counter) */}
+      <section className="max-w-4xl mx-auto w-full glass-card rounded-3xl p-8 md:p-12 text-center mb-16 relative overflow-hidden box-glow-emerald">
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-indigo-500/5 to-transparent shimmer-bg pointer-events-none" />
+        
+        <p className="text-xs md:text-sm font-bold text-emerald-700 tracking-widest uppercase mb-3">
+          {t('home_counter_title')}
+        </p>
+        
+        {loading ? (
+          <div className="py-4 flex justify-center items-center">
+            <span className="text-4xl md:text-6xl font-extrabold text-slate-300 animate-pulse">0,000,000</span>
+          </div>
+        ) : (
+          <h3 className="text-5xl md:text-7xl font-extrabold text-[#0a3a2f] tracking-tight py-1 text-glow-emerald font-mono">
+            {totalCount.toLocaleString()}
+          </h3>
+        )}
+
+        <p className="text-xs text-slate-500 mt-4 select-none">
+          {t('home_live_sub')} <strong className="text-emerald-750 font-bold">{totalSubmissions.toLocaleString()}</strong>
+        </p>
+      </section>
+
+      {/* 4. Rewards and Virtues Section */}
+      <section className="max-w-5xl mx-auto w-full mb-16">
+        <div className="text-center mb-10">
+          <h3 className="text-2xl md:text-3xl font-extrabold text-[#0a3a2f] mb-2">{t('home_virtues_section_title')}</h3>
+          <p className="text-xs text-emerald-800/80">{t('home_virtues_section_subtitle')}</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Virtue 1 */}
+          <div className="glass-card rounded-2xl p-6 text-center hover:scale-102 transition-all duration-300">
+            <div className="w-12 h-12 rounded-full bg-emerald-650/10 text-emerald-750 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">1</div>
+            <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
+              {t('home_virtue_1')}
+            </p>
+            <p className="text-[11px] text-emerald-850/60 font-semibold">{t('home_virtue_1_sub')}</p>
+          </div>
+
+          {/* Virtue 2 */}
+          <div className="glass-card rounded-2xl p-6 text-center hover:scale-102 transition-all duration-300">
+            <div className="w-12 h-12 rounded-full bg-emerald-650/10 text-emerald-750 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">2</div>
+            <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
+              {t('home_virtue_2')}
+            </p>
+            <p className="text-[11px] text-emerald-850/60 font-semibold">{t('home_virtue_2_sub')}</p>
+          </div>
+
+          {/* Virtue 3 */}
+          <div className="glass-card rounded-2xl p-6 text-center hover:scale-102 transition-all duration-300">
+            <div className="w-12 h-12 rounded-full bg-emerald-650/10 text-emerald-750 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">3</div>
+            <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
+              {t('home_virtue_3')}
+            </p>
+            <p className="text-[11px] text-emerald-850/60 font-semibold">{t('home_virtue_3_sub')}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Hadith Quote Section */}
+      <section className="max-w-5xl mx-auto w-full mb-16">
+        <div className="text-center mb-8">
+          <span className="text-emerald-750 text-xs font-bold tracking-widest uppercase flex items-center justify-center gap-1.5">
+            <BookOpen className="w-4 h-4" /> Sayings of the Prophet ﷺ
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Hadith 1 */}
+          <div className="p-6 rounded-2xl bg-emerald-600/[0.04] border border-emerald-600/10 text-center flex flex-col justify-between gap-4">
+            <p className="text-sm font-semibold italic text-[#0a3a2f] leading-relaxed font-serif pt-2">
+              {t('home_hadith_text')}
+            </p>
+            <span className="text-[10px] font-bold text-emerald-800/70 tracking-wide">{t('home_hadith_source')}</span>
+          </div>
+
+          {/* Hadith 2 */}
+          <div className="p-6 rounded-2xl bg-emerald-600/[0.04] border border-emerald-600/10 text-center flex flex-col justify-between gap-4">
+            <p className="text-sm font-semibold italic text-[#0a3a2f] leading-relaxed font-serif pt-2">
+              {t('home_hadith_2_text')}
+            </p>
+            <span className="text-[10px] font-bold text-emerald-800/70 tracking-wide">{t('home_hadith_2_source')}</span>
+          </div>
+
+          {/* Hadith 3 */}
+          <div className="p-6 rounded-2xl bg-emerald-600/[0.04] border border-emerald-600/10 text-center flex flex-col justify-between gap-4">
+            <p className="text-sm font-semibold italic text-[#0a3a2f] leading-relaxed font-serif pt-2">
+              {t('home_hadith_3_text')}
+            </p>
+            <span className="text-[10px] font-bold text-emerald-800/70 tracking-wide">{t('home_hadith_3_source')}</span>
+          </div>
+        </div>
+      </section>
+
+
+      {/* 7. How It Works Section */}
+      <section className="max-w-5xl mx-auto w-full mb-16 p-8 md:p-12 rounded-3xl bg-emerald-600/[0.02] border border-emerald-600/5">
+        <div className="text-center mb-10">
+          <h3 className="text-2xl md:text-3xl font-extrabold text-[#0a3a2f] flex items-center justify-center gap-2">
+            <HelpCircle className="w-6 h-6 text-emerald-600" /> {t('home_how_title')}
+          </h3>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+          {/* Step 1 */}
+          <div className="flex flex-col items-center text-center gap-3">
+            <h4 className="text-md font-bold text-[#0a3a2f]">{t('home_how_step_1_title')}</h4>
+            <p className="text-xs text-slate-600 leading-relaxed max-w-xs">{t('home_how_step_1_desc')}</p>
+          </div>
+
+          {/* Step 2 */}
+          <div className="flex flex-col items-center text-center gap-3">
+            <h4 className="text-md font-bold text-[#0a3a2f]">{t('home_how_step_2_title')}</h4>
+            <p className="text-xs text-slate-600 leading-relaxed max-w-xs">{t('home_how_step_2_desc')}</p>
+          </div>
+
+          {/* Step 3 */}
+          <div className="flex flex-col items-center text-center gap-3">
+            <h4 className="text-md font-bold text-[#0a3a2f]">{t('home_how_step_3_title')}</h4>
+            <p className="text-xs text-slate-600 leading-relaxed max-w-xs">{t('home_how_step_3_desc')}</p>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Closing Inspirational Quote Banner */}
+      <section className="max-w-4xl mx-auto w-full text-center border-t border-emerald-600/10 pt-8">
+        <p className="font-urdu text-base md:text-lg text-emerald-950 font-bold select-none leading-loose">
+          {t('home_quote')}
+        </p>
+      </section>
+
     </div>
   );
 }

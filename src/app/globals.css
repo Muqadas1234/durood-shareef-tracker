@@ -1,26 +1,120 @@
+@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Nastaliq+Urdu:wght@400..700&display=swap');
 @import "tailwindcss";
 
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fdfaf4;      /* Soft warm cream / book-paper color */
+  --foreground: #092e20;      /* Deep forest / Islamic green */
+  --font-sans: 'Inter', system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.font-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+.font-urdu {
+  font-family: 'Noto Nastaliq Urdu', 'Noto Sans Arabic', Tahoma, sans-serif;
+  line-height: 2.2;
+}
+
+
+@theme {
+  --color-emerald-glow: #059669;
+  --color-gold-glow: #d97706;
+  --color-card-bg: rgba(255, 255, 255, 0.85);
+  --color-card-border: rgba(5, 150, 105, 0.08);
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image: 
+    radial-gradient(circle at 10% 15%, rgba(5, 150, 105, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 90% 85%, rgba(217, 119, 6, 0.04) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(5, 150, 105, 0.02) 0%, transparent 60%);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Premium Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(253, 250, 244, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(5, 150, 105, 0.2);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(5, 150, 105, 0.35);
+}
+
+/* Glassmorphism Styling Utility (Light Theme) */
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(5, 150, 105, 0.07);
+  box-shadow: 0 10px 45px -15px rgba(9, 46, 32, 0.04), 0 4px 12px -5px rgba(9, 46, 32, 0.02);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card:hover {
+  border-color: rgba(5, 150, 105, 0.22);
+  box-shadow: 0 12px 45px -10px rgba(5, 150, 105, 0.06), 0 10px 45px -15px rgba(9, 46, 32, 0.06);
+  transform: translateY(-2px);
+}
+
+/* Text glow utilities (Subtle and soft in light mode) */
+.text-glow-emerald {
+  text-shadow: 0 0 15px rgba(5, 150, 105, 0.15), 0 0 30px rgba(5, 150, 105, 0.05);
+}
+
+.text-glow-gold {
+  text-shadow: 0 0 15px rgba(217, 119, 6, 0.2), 0 0 30px rgba(217, 119, 6, 0.05);
+}
+
+.box-glow-emerald {
+  box-shadow: 0 0 40px 0 rgba(5, 150, 105, 0.05);
+}
+
+/* Keyframe animations */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer-bg {
+  background: linear-gradient(90deg, transparent, rgba(5, 150, 105, 0.02), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2.5s infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.25; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.03); }
+}
+
+.glow-point {
+  animation: pulseGlow 3s infinite ease-in-out;
+}
+
+/* Smooth active list additions */
+.feed-item-enter {
+  animation: slideInLeft 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-15px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
 }
