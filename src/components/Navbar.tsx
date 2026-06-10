@@ -107,8 +107,16 @@ export default function Navbar() {
             </Link>
           ))}
           <div className="pt-2 border-t border-emerald-600/5 mt-2 px-4 flex flex-col gap-3">
+            <Link
+              href="/log"
+              onClick={() => setIsOpen(false)}
+              className="flex w-full items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/10 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" /> {t('nav_button')}
+            </Link>
+
             {/* Mobile Language Selector */}
-            <div className="flex items-center justify-between text-xs text-slate-500 font-bold px-1">
+            <div className="flex items-center justify-between text-xs text-slate-500 font-bold px-1 mt-1">
               <span>Language / زبان:</span>
               <select
                 value={language}
@@ -120,14 +128,6 @@ export default function Navbar() {
                 <option value="sd">سنڌي</option>
               </select>
             </div>
-
-            <Link
-              href="/log"
-              onClick={() => setIsOpen(false)}
-              className="flex w-full items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/10 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" /> {t('nav_button')}
-            </Link>
           </div>
         </div>
       )}
