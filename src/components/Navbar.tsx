@@ -43,17 +43,6 @@ export default function Navbar() {
 
           {/* Desktop Navigation Links */}
           <div className="hidden md:flex items-center gap-6">
-            {/* Language Selector */}
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value as Language)}
-              className="bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-600/20 text-emerald-800 text-[11px] font-bold py-1 px-2.5 rounded-lg outline-none cursor-pointer transition-all duration-200"
-            >
-              <option value="en">English</option>
-              <option value="ur">اردو</option>
-              <option value="sd">سنڌي</option>
-            </select>
-
             {links.map((link) => (
               <Link
                 key={link.name}
@@ -74,6 +63,17 @@ export default function Navbar() {
             >
               <Plus className="w-3.5 h-3.5" /> {t('nav_button')}
             </Link>
+
+            {/* Language Selector */}
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as Language)}
+              className="bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-600/20 text-emerald-800 text-[11px] font-bold py-1 px-2.5 rounded-lg outline-none cursor-pointer transition-all duration-200"
+            >
+              <option value="en">English</option>
+              <option value="ur">اردو</option>
+              <option value="sd">سنڌي</option>
+            </select>
           </div>
 
           {/* Mobile Menu Button */}
