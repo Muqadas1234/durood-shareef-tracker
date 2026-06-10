@@ -9,11 +9,14 @@ if (!connectionString && typeof window === 'undefined') {
   );
 }
 
+// Check if connecting to localhost or a remote database
+const isLocal = !connectionString || connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
+
 // Create connection pool
 export const pool = new Pool({
   connectionString,
-  // Disable SSL for local connections to avoid handshake errors
-  ssl: false,
+  // Disable SSL for local connections, but enable it for cloud databases (like Neon)
+  ssl: isLocal ? false : { rejectUnauthorized: false },
   // Connection limits
   max: 10,
   idleTimeoutMillis: 30000,
