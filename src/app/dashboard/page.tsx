@@ -277,193 +277,87 @@ export default function DashboardPage() {
         <DatabaseAlertBanner dbErrorType={dbErrorType} errorMsg={error} />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         
-        {/* Left Column: Counter & Charts (lg:col-span-4) */}
-        <section className="md:col-span-1 lg:col-span-4 flex flex-col gap-6">
+        {/* Left Column: Global Overview (lg:col-span-5) */}
+        <section className="lg:col-span-5 flex flex-col gap-6">
           
-          {/* Hero Counter Card */}
-          <div className="glass-card rounded-2xl p-5 text-center relative overflow-hidden box-glow-emerald flex flex-col justify-between h-[130px]">
+          <div className="glass-card rounded-2xl p-6 relative overflow-hidden box-glow-emerald flex flex-col justify-between h-[494px] hover:shadow-md transition-shadow duration-300">
             <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-indigo-500/5 to-transparent shimmer-bg pointer-events-none" />
-            <div className="absolute top-2 right-2">
+            
+            <div className="flex items-center justify-between border-b border-emerald-600/5 pb-3">
+              <h3 className="text-xs font-bold text-emerald-755 tracking-widest uppercase select-none">
+                {t('dash_global_counter')}
+              </h3>
               <button 
                 onClick={refreshData}
                 disabled={loading}
-                className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 hover:text-emerald-950 transition-all duration-200 cursor-pointer"
+                className="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-705 hover:text-emerald-950 transition-all duration-200 cursor-pointer shadow-3xs"
                 title="Refresh statistics"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-emerald-650' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-emerald-650' : ''}`} />
               </button>
             </div>
             
-            <p className="text-[10px] md:text-xs font-bold text-emerald-700 tracking-widest uppercase select-none">
-              {t('dash_global_counter')}
-            </p>
-            
-            {loading ? (
-              <div className="py-1 flex justify-center items-center">
-                <span className="text-3xl md:text-4xl font-extrabold text-slate-300 animate-pulse">0,000,000</span>
-              </div>
-            ) : (
-              <h2 className="text-3xl md:text-4.5xl font-extrabold text-[#0a3a2f] tracking-tight text-glow-emerald font-mono">
-                {totalCount.toLocaleString()}
-              </h2>
-            )}
-
-            <div className="flex justify-center items-center gap-3 text-emerald-800/80 text-[10px] border-t border-emerald-600/10 pt-2 select-none">
-              <div className="flex items-center gap-1">
-                <Users className="w-3.5 h-3.5 text-emerald-650" />
-                <span>{t('dash_counter_sub')} <strong className="text-[#0a3a2f] font-mono">{totalSubmissions.toLocaleString()}</strong></span>
-              </div>
-            </div>
-          </div>
-
-          {/* Charts Card */}
-          <div className="glass-card rounded-2xl p-5 flex flex-col justify-between h-[340px]">
-            <div className="flex flex-col gap-3 mb-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-xs font-bold text-[#0a3a2f] flex items-center gap-1.5">
-                    <TrendingUp className="w-4 h-4 text-emerald-600" /> {t('dash_title')}
-                  </h3>
+            <div className="my-auto py-4 text-center">
+              {loading ? (
+                <div className="flex justify-center items-center">
+                  <span className="text-4xl md:text-5xl font-extrabold text-slate-350 animate-pulse font-mono">0,000,000</span>
                 </div>
-
-                {/* Tabs */}
-                <div className="flex rounded-lg bg-slate-100 p-0.5 border border-emerald-500/5 select-none text-[10px]">
-                  <button
-                    onClick={() => setChartTab('countries')}
-                    className={`px-2 py-1 rounded-md font-bold transition-all duration-200 cursor-pointer ${
-                      chartTab === 'countries'
-                        ? 'bg-emerald-600 text-white'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    {t('dash_tab_countries')}
-                  </button>
-                  <button
-                    onClick={() => setChartTab('cities')}
-                    className={`px-2 py-1 rounded-md font-bold transition-all duration-200 cursor-pointer ${
-                      chartTab === 'cities'
-                        ? 'bg-emerald-600 text-white'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    {t('dash_tab_cities')}
-                  </button>
-                  <button
-                    onClick={() => setChartTab('trend')}
-                    className={`px-2 py-1 rounded-md font-bold transition-all duration-200 cursor-pointer ${
-                      chartTab === 'trend'
-                        ? 'bg-emerald-600 text-white'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    {t('dash_tab_trend')}
-                  </button>
-                </div>
-              </div>
+              ) : (
+                <h2 className="text-4xl md:text-5xl font-black text-[#0a3a2f] tracking-tight text-glow-emerald font-mono leading-none">
+                  {totalCount.toLocaleString()}
+                </h2>
+              )}
+              <p className="text-slate-450 font-bold text-xs mt-3 flex items-center justify-center gap-1.5 select-none">
+                <Users className="w-4 h-4 text-emerald-650" />
+                <span>
+                  {t('dash_counter_sub')}: <strong className="text-[#0a3a2f] font-mono text-sm">{totalSubmissions.toLocaleString()}</strong>
+                </span>
+              </p>
             </div>
 
-            {/* Charts render */}
-            <div className="h-48 md:h-52 w-full pt-1 flex-1">
-              <ResponsiveContainer width="100%" height="100%">
-                {chartTab === 'countries' ? (
-                  <BarChart data={countryData.slice(0, 5)}>
-                    <defs>
-                      <linearGradient id="barEmerald" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#059669" stopOpacity={0.8}/>
-                        <stop offset="100%" stopColor="#059669" stopOpacity={0.15}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(5, 150, 105, 0.05)" vertical={false} />
-                    <XAxis 
-                      dataKey="country" 
-                      stroke="#475569" 
-                      fontSize={9}
-                      tickLine={false} 
-                      axisLine={false}
-                    />
-                    <YAxis 
-                      stroke="#475569" 
-                      fontSize={9}
-                      tickLine={false} 
-                      axisLine={false}
-                      tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
-                    />
-                    <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(5, 150, 105, 0.02)' }} />
-                    <Bar dataKey="total_count" fill="url(#barEmerald)" radius={[4, 4, 0, 0]} barSize={24} />
-                  </BarChart>
-                ) : chartTab === 'cities' ? (
-                  <BarChart data={cityData.slice(0, 5)} layout="vertical">
-                    <defs>
-                      <linearGradient id="barTeal" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stopColor="#0d9488" stopOpacity={0.15}/>
-                        <stop offset="100%" stopColor="#059669" stopOpacity={0.8}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(5, 150, 105, 0.05)" horizontal={false} />
-                    <XAxis 
-                      type="number"
-                      stroke="#475569" 
-                      fontSize={9}
-                      tickLine={false} 
-                      axisLine={false}
-                      tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
-                    />
-                    <YAxis 
-                      type="category"
-                      dataKey="city" 
-                      stroke="#475569" 
-                      fontSize={9}
-                      tickLine={false} 
-                      axisLine={false}
-                      width={60}
-                    />
-                    <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(5, 150, 105, 0.02)' }} />
-                    <Bar dataKey="total_count" fill="url(#barTeal)" radius={[0, 4, 4, 0]} barSize={12} />
-                  </BarChart>
-                ) : (
-                  <AreaChart data={trendData}>
-                    <defs>
-                      <linearGradient id="areaGlow" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#059669" stopOpacity={0.25}/>
-                        <stop offset="100%" stopColor="#059669" stopOpacity={0.0}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(5, 150, 105, 0.05)" />
-                    <XAxis 
-                      dataKey="date" 
-                      stroke="#475569" 
-                      fontSize={9}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <YAxis 
-                      stroke="#475569" 
-                      fontSize={9}
-                      tickLine={false}
-                      axisLine={false}
-                      tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
-                    />
-                    <Tooltip content={<CustomTooltip />} />
-                    <Area 
-                      type="monotone" 
-                      dataKey="count" 
-                      stroke="#059669" 
-                      strokeWidth={2}
-                      fillOpacity={1} 
-                      fill="url(#areaGlow)" 
-                    />
-                  </AreaChart>
-                )}
-              </ResponsiveContainer>
+            {/* Quick Stats Grid */}
+            <div className="grid grid-cols-2 gap-3.5 border-t border-emerald-600/5 pt-5 select-none">
+              <div className="bg-emerald-50/30 border border-emerald-600/5 p-3 rounded-xl flex flex-col justify-between">
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                  {language === 'en' ? 'Active Countries' : language === 'ur' ? 'فعال ممالک' : 'فعال ملڪ'}
+                </span>
+                <span className="text-lg font-mono font-black text-emerald-800 mt-1">
+                  {countryData.length.toLocaleString()}
+                </span>
+              </div>
+              <div className="bg-emerald-50/30 border border-emerald-600/5 p-3 rounded-xl flex flex-col justify-between">
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                  {language === 'en' ? 'Active Cities' : language === 'ur' ? 'فعال شہر' : 'فعال شهر'}
+                </span>
+                <span className="text-lg font-mono font-black text-emerald-800 mt-1">
+                  {cityData.length.toLocaleString()}
+                </span>
+              </div>
+              <div className="bg-emerald-50/30 border border-emerald-600/5 p-3 rounded-xl flex flex-col justify-between col-span-2">
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                  {language === 'en' ? 'Top Country' : language === 'ur' ? 'نمایاں ملک' : 'نمايان ملڪ'}
+                </span>
+                <span className="text-sm font-extrabold text-emerald-850 truncate mt-1">
+                  {countryData[0]?.country || '-'}
+                </span>
+              </div>
+              <div className="bg-emerald-50/30 border border-emerald-600/5 p-3 rounded-xl flex flex-col justify-between col-span-2">
+                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
+                  {language === 'en' ? 'Top City' : language === 'ur' ? 'نمایاں شہر' : 'نمايان شهر'}
+                </span>
+                <span className="text-sm font-extrabold text-emerald-850 truncate mt-1">
+                  {cityData[0]?.city ? `${cityData[0].city}, ${cityData[0].country}` : '-'}
+                </span>
+              </div>
             </div>
           </div>
 
         </section>
 
-        {/* Middle Column: Standings (lg:col-span-4) */}
-        <section className="md:col-span-1 lg:col-span-4 flex flex-col gap-6">
+        {/* Right Column: Standings (lg:col-span-7) */}
+        <section className="lg:col-span-7 flex flex-col gap-6">
           
           <div className="glass-card rounded-2xl p-5 flex flex-col h-[494px] hover:shadow-md transition-shadow duration-300">
             <div className="flex flex-col gap-3 mb-3 border-b border-emerald-600/5 pb-2.5">
@@ -479,7 +373,7 @@ export default function DashboardPage() {
                 <div className="flex rounded-lg bg-slate-100 p-0.5 border border-emerald-500/5 select-none text-[10px] font-bold">
                   <button
                     onClick={() => setStandingsTab('countries')}
-                    className={`px-2 py-1 rounded-md transition-all duration-205 cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md transition-all duration-205 cursor-pointer ${
                       standingsTab === 'countries'
                         ? 'bg-emerald-600 text-white'
                         : 'text-slate-500 hover:text-slate-800'
@@ -489,7 +383,7 @@ export default function DashboardPage() {
                   </button>
                   <button
                     onClick={() => setStandingsTab('cities')}
-                    className={`px-2 py-1 rounded-md transition-all duration-205 cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md transition-all duration-205 cursor-pointer ${
                       standingsTab === 'cities'
                         ? 'bg-emerald-600 text-white'
                         : 'text-slate-500 hover:text-slate-800'
@@ -499,7 +393,7 @@ export default function DashboardPage() {
                   </button>
                   <button
                     onClick={() => setStandingsTab('reciters')}
-                    className={`px-2 py-1 rounded-md transition-all duration-205 cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md transition-all duration-205 cursor-pointer ${
                       standingsTab === 'reciters'
                         ? 'bg-emerald-600 text-white'
                         : 'text-slate-500 hover:text-slate-800'
@@ -613,87 +507,6 @@ export default function DashboardPage() {
                     </div>
                   ))
                 )
-              )}
-            </div>
-          </div>
-
-        </section>
-
-        {/* Right Column: Live Activity Feed (lg:col-span-4) */}
-        <section className="md:col-span-2 lg:col-span-4 flex flex-col gap-6">
-          
-          <div className="glass-card rounded-2xl p-5 flex flex-col h-[494px]">
-            <div className="flex items-center justify-between border-b border-emerald-600/10 pb-3 mb-4">
-              <h3 className="text-xs font-bold text-[#0a3a2f] flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-emerald-600" /> {t('dash_live_feed')}
-              </h3>
-              <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-250 text-emerald-700 text-[9px] font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-650 dot-pulse" />
-                <span>LIVE</span>
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto space-y-2.5 pr-1 scrollbar-thin">
-              {recentEntries.length === 0 ? (
-                <div className="py-24 text-center text-slate-400 text-[10px] font-semibold">
-                  {t('dash_waiting')}
-                </div>
-              ) : (
-                recentEntries.map((entry) => (
-                  <div 
-                    key={entry.id} 
-                    className="feed-item-enter p-2.5 rounded-xl bg-white/60 border border-emerald-100 hover:border-emerald-200 transition-all flex items-start justify-between gap-3 text-[11px]"
-                  >
-                    <div className="flex flex-col gap-0.5">
-                      <div className="flex items-center gap-1 flex-wrap">
-                        <span className="font-bold text-slate-800">{entry.name}</span>
-                        {t('dash_feed_from') === 'from' ? (
-                          <>
-                            <span className="text-slate-400">from</span>
-                            <span className="inline-flex items-center gap-0.5 text-emerald-700 font-bold">
-                              <MapPin className="w-3 h-3 text-emerald-650" /> {entry.city}, {entry.country}
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="inline-flex items-center gap-0.5 text-emerald-700 font-bold font-urdu">
-                              <MapPin className="w-3 h-3 text-emerald-650" /> {entry.city}، {entry.country}
-                            </span>
-                            <span className="text-slate-400 font-urdu">{t('dash_feed_from')}</span>
-                          </>
-                        )}
-                      </div>
-                      <p className="text-slate-600 font-urdu leading-normal">
-                        {t('dash_feed_from') === 'from' ? (
-                          <>
-                            recited <strong className="text-emerald-700 font-mono">+{entry.count.toLocaleString()}</strong> Durood
-                          </>
-                        ) : (
-                          <>
-                            {t('dash_feed_from') === 'سے' ? 'نے ' : ''}
-                            <strong className="text-emerald-700 font-mono">+{entry.count.toLocaleString()}</strong> 
-                            {' ' + t('dash_feed_durood') + ' ' + t('dash_feed_recited')}
-                          </>
-                        )}
-                      </p>
-                    </div>
-                    <div className="text-right shrink-0 flex flex-col items-end gap-0.5">
-                      <span className="text-[9px] text-slate-400 font-bold">
-                        {formatTimeAgo(entry.created_at)}
-                      </span>
-                      <span className="text-[8px] text-slate-400 font-medium font-mono">
-                        {new Date(entry.created_at).toLocaleDateString(language === 'ur' || language === 'sd' ? 'ur-PK' : 'en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                        })} {new Date(entry.created_at).toLocaleTimeString(language === 'ur' || language === 'sd' ? 'ur-PK' : 'en-US', {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                          hour12: true
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                ))
               )}
             </div>
           </div>
@@ -907,6 +720,172 @@ export default function DashboardPage() {
               ))}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Statistical Analytics Charts Section (Enlarged and placed at the end) */}
+      <section className="mt-8 animate-fade-in-up">
+        <div className="glass-card rounded-2xl p-6 hover:shadow-md transition-shadow duration-300 h-[500px] flex flex-col justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-600/10 pb-4 mb-4 select-none">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-750">
+                <TrendingUp className="w-5 h-5 text-emerald-650" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#0a3a2f]">
+                  {t('dash_title')}
+                </h3>
+                <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                  {language === 'en' 
+                    ? 'Visual chart representations of recitations across regions and time' 
+                    : language === 'ur'
+                    ? 'علاقوں اور وقت کے لحاظ سے تلاوتوں کی تصویری چارٹ'
+                    : 'علائقن ۽ وقت جي لحاظ کان تلاوت جي چارٽ نمائندگي'}
+                </p>
+              </div>
+            </div>
+
+            {/* Chart Select Tabs */}
+            <div className="flex rounded-xl bg-slate-100 p-0.5 border border-emerald-500/5 text-[11px] font-bold">
+              <button
+                onClick={() => setChartTab('countries')}
+                className={`px-3.5 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                  chartTab === 'countries'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {t('dash_tab_countries')}
+              </button>
+              <button
+                onClick={() => setChartTab('cities')}
+                className={`px-3.5 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                  chartTab === 'cities'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {t('dash_tab_cities')}
+              </button>
+              <button
+                onClick={() => setChartTab('trend')}
+                className={`px-3.5 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                  chartTab === 'trend'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {t('dash_tab_trend')}
+              </button>
+            </div>
+          </div>
+
+          {/* Charts render - Large & Spacious */}
+          <div className="w-full flex-1 pt-4 min-h-0">
+            <ResponsiveContainer width="100%" height="100%">
+              {chartTab === 'countries' ? (
+                <BarChart data={countryData.slice(0, 8)}>
+                  <defs>
+                    <linearGradient id="barEmeraldLarge" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#059669" stopOpacity={0.8}/>
+                      <stop offset="100%" stopColor="#059669" stopOpacity={0.15}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(5, 150, 105, 0.05)" vertical={false} />
+                  <XAxis 
+                    dataKey="country" 
+                    stroke="#475569" 
+                    fontSize={11}
+                    fontWeight="bold"
+                    tickLine={false} 
+                    axisLine={false}
+                    dy={8}
+                  />
+                  <YAxis 
+                    stroke="#475569" 
+                    fontSize={10}
+                    fontWeight="bold"
+                    tickLine={false} 
+                    axisLine={false}
+                    tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
+                    dx={-4}
+                  />
+                  <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(5, 150, 105, 0.02)' }} />
+                  <Bar dataKey="total_count" fill="url(#barEmeraldLarge)" radius={[6, 6, 0, 0]} barSize={40} />
+                </BarChart>
+              ) : chartTab === 'cities' ? (
+                <BarChart data={cityData.slice(0, 8)} layout="vertical">
+                  <defs>
+                    <linearGradient id="barTealLarge" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#0d9488" stopOpacity={0.15}/>
+                      <stop offset="100%" stopColor="#059669" stopOpacity={0.8}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(5, 150, 105, 0.05)" horizontal={false} />
+                  <XAxis 
+                    type="number"
+                    stroke="#475569" 
+                    fontSize={10}
+                    fontWeight="bold"
+                    tickLine={false} 
+                    axisLine={false}
+                    tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
+                    dy={4}
+                  />
+                  <YAxis 
+                    type="category"
+                    dataKey="city" 
+                    stroke="#475569" 
+                    fontSize={11}
+                    fontWeight="bold"
+                    tickLine={false} 
+                    axisLine={false}
+                    width={90}
+                    dx={-4}
+                  />
+                  <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(5, 150, 105, 0.02)' }} />
+                  <Bar dataKey="total_count" fill="url(#barTealLarge)" radius={[0, 6, 6, 0]} barSize={20} />
+                </BarChart>
+              ) : (
+                <AreaChart data={trendData}>
+                  <defs>
+                    <linearGradient id="areaGlowLarge" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#059669" stopOpacity={0.3}/>
+                      <stop offset="100%" stopColor="#059669" stopOpacity={0.0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(5, 150, 105, 0.05)" />
+                  <XAxis 
+                    dataKey="date" 
+                    stroke="#475569" 
+                    fontSize={11}
+                    fontWeight="bold"
+                    tickLine={false}
+                    axisLine={false}
+                    dy={8}
+                  />
+                  <YAxis 
+                    stroke="#475569" 
+                    fontSize={10}
+                    fontWeight="bold"
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={(val) => val >= 1000 ? `${(val / 1000).toFixed(0)}k` : val}
+                    dx={-4}
+                  />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Area 
+                    type="monotone" 
+                    dataKey="count" 
+                    stroke="#059669" 
+                    strokeWidth={3}
+                    fillOpacity={1} 
+                    fill="url(#areaGlowLarge)" 
+                  />
+                </AreaChart>
+              )}
+            </ResponsiveContainer>
+          </div>
         </div>
       </section>
 
