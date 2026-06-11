@@ -803,37 +803,44 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Locations List */}
-                  <div className="divide-y divide-emerald-600/5">
+                  <div className="divide-y divide-emerald-600/5 p-1 bg-white/10">
                     {period.locations.map((loc) => (
                       <div 
                         key={`${loc.city}-${loc.country}`} 
-                        className="flex items-center justify-between p-3.5 hover:bg-emerald-50/15 transition-all text-xs group"
+                        className="flex items-center justify-between p-4 hover:bg-emerald-50/25 active:bg-emerald-50/35 transition-all group"
                       >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <div className="flex flex-col min-w-0">
-                            <span className="font-bold text-slate-800 truncate group-hover:text-emerald-900 transition-colors">
-                              {loc.city}, {loc.country}
+                        <div className="flex items-start gap-3.5 min-w-0">
+                          {/* Premium Icon Badge */}
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-750 shrink-0 mt-0.5 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 shadow-sm border border-emerald-600/5">
+                            <Users className="w-4.5 h-4.5" />
+                          </div>
+                          
+                          <div className="flex flex-col min-w-0 justify-center">
+                            {/* Reciters Names (First and Larger Font) */}
+                            <span className="text-sm md:text-base font-extrabold text-[#0a3a2f] tracking-tight leading-snug">
+                              {loc.reciters || (language === 'en' ? 'Anonymous Reciters' : language === 'ur' ? 'گمنام تلاوت کرنے والے' : 'گمنام پڙهندڙ')}
                             </span>
-                            <span className="text-[9px] text-slate-400 font-medium select-none mt-0.5">
-                              {loc.submissions} {loc.submissions === 1 ? (language === 'en' ? 'submission' : 'لاگ') : (language === 'en' ? 'submissions' : 'لاگز')}
-                            </span>
-                            {loc.reciters && (
-                              <p className="text-[9px] text-slate-500 font-medium mt-1 truncate max-w-[200px] md:max-w-[400px]">
-                                <span className="font-bold text-slate-400">
-                                  {language === 'en' ? 'Reciters: ' : language === 'ur' ? 'پڑھنے والے: ' : 'پڙهندڙ: '}
-                                </span>
-                                {loc.reciters}
-                              </p>
-                            )}
+
+                            {/* City, Country & Submissions (Second) */}
+                            <div className="flex items-center gap-2 mt-1.5 flex-wrap text-slate-500 font-semibold text-[11px] md:text-xs">
+                              <span className="flex items-center gap-1 text-emerald-850 hover:text-emerald-950 transition-colors">
+                                <MapPin className="w-3.5 h-3.5 text-emerald-650 shrink-0" />
+                                {loc.city}, {loc.country}
+                              </span>
+                              <span className="inline-block w-1.5 h-1.5 rounded-full bg-slate-300" />
+                              <span className="text-slate-450 font-bold select-none">
+                                {loc.submissions} {loc.submissions === 1 ? (language === 'en' ? 'submission' : 'لاگ') : (language === 'en' ? 'submissions' : 'لاگز')}
+                              </span>
+                            </div>
                           </div>
                         </div>
 
-                        <div className="text-end shrink-0 flex flex-col items-end">
-                          <span className="font-mono font-black text-emerald-700 text-xs tracking-tight transition-transform duration-300 group-hover:scale-102">
+                        {/* Recitations Count */}
+                        <div className="text-end shrink-0 flex flex-col items-end pl-4 justify-center">
+                          <span className="font-mono font-black text-emerald-700 text-base md:text-lg tracking-tight transition-transform duration-300 group-hover:scale-105 text-glow-emerald">
                             {loc.totalCount.toLocaleString()}
                           </span>
-                          <span className="text-[9px] text-slate-400 font-semibold select-none mt-0.5">
+                          <span className="text-[9px] md:text-[10px] text-slate-450 font-bold select-none mt-0.5 uppercase tracking-wider">
                             {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
                           </span>
                         </div>
