@@ -22,8 +22,8 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Home Page
     org_name: 'Anjuman Ghulaman-e-Qalandar',
-    home_hero_badge: 'Anjuman Ghulaman-e-Qalandar — Global Durood Circle',
-    home_hero_title: 'Global Durood Sharif Circle',
+    home_hero_badge: 'Anjuman Ghulaman-e-Qalandar — Global Durood Recitations',
+    home_hero_title: 'Global Durood Sharif Recitations',
     home_hero_subtitle: 'A collaborative platform to log, track, and celebrate the recitation of Durood Sharif worldwide. Join the live spiritual connection.',
     audio_player_title: 'Spiritual Audio Recitations',
     audio_player_desc: 'Listen to beautiful, atmospheric recitations of Durood Sharif to elevate your devotion.',
@@ -141,8 +141,8 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Home Page
     org_name: 'انجمن غلامانِ قلندر',
-    home_hero_badge: 'انجمن غلامانِ قلندر — عالمی حلقہ درود شریف',
-    home_hero_title: 'درود شریف کا عالمی حلقہ',
+    home_hero_badge: 'انجمن غلامانِ قلندر — عالمی تلاوتِ درود شریف',
+    home_hero_title: 'درود شریف کی عالمی تلاوت',
     home_hero_subtitle: 'دنیا بھر میں درود شریف کی تلاوت کو لاگ، ٹریک اور دیکھنے کے لیے ایک مشترکہ پلیٹ فارم۔ لائیو روحانی رابطہ میں شامل ہوں۔',
     audio_player_title: 'روحانی آڈیو تلاوتیں',
     audio_player_desc: 'اپنی عقیدت کو بڑھانے کے لیے درود شریف کی خوبصورت اور روحانی تلاوتیں سنیں۔',
@@ -260,8 +260,8 @@ const translations: Record<Language, Record<string, string>> = {
 
     // Home Page
     org_name: 'انجمن غلامانِ قلندر',
-    home_hero_badge: 'انجمن غلامانِ قلندر — عالمي حلقو درود شريف',
-    home_hero_title: 'درود شريف جو عالمي حلقو',
+    home_hero_badge: 'انجمن غلامانِ قلندر — عالمي تلاوت درود شريف',
+    home_hero_title: 'درود شريف جي عالمي تلاوت',
     home_hero_subtitle: 'سڄي دنيا ۾ درود شريف جي پڙهڻ کي لاگ، ٽريڪ ۽ ڏسڻ لاءِ هڪ گڏيل پليٽ فارم. سڌي روحاني رابطي ۾ شامل ٿيو.',
     audio_player_title: 'روحاني آڊيو تلاوتون',
     audio_player_desc: 'پنهنجي عقيدت کي وڌائڻ لاءِ درود شريف جون خوبصورت ۽ روحاني تلاوتون ٻڌو.',

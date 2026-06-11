@@ -110,7 +110,7 @@ export default function Home() {
           {t('org_name')}
         </h1>
 
-        {/* Global Durood Sharif Circle */}
+        {/* Global Durood Sharif Recitations */}
         <h2 className="text-md md:text-lg font-bold text-emerald-750 tracking-wider mb-6 uppercase">
           {t('home_hero_title')}
         </h2>
