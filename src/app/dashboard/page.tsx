@@ -339,7 +339,7 @@ export default function DashboardPage() {
                 <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
                   {language === 'en' ? 'Top Country' : language === 'ur' ? 'نمایاں ملک' : 'نمايان ملڪ'}
                 </span>
-                <span className="text-sm font-extrabold text-emerald-850 truncate mt-1">
+                <span className="text-xs md:text-sm font-medium text-emerald-800 truncate mt-1">
                   {countryData[0]?.country || '-'}
                 </span>
               </div>
@@ -347,7 +347,7 @@ export default function DashboardPage() {
                 <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
                   {language === 'en' ? 'Top City' : language === 'ur' ? 'نمایاں شہر' : 'نمايان شهر'}
                 </span>
-                <span className="text-sm font-extrabold text-emerald-850 truncate mt-1">
+                <span className="text-xs md:text-sm font-medium text-emerald-800 truncate mt-1">
                   {cityData[0]?.city ? `${cityData[0].city}, ${cityData[0].country}` : '-'}
                 </span>
               </div>
