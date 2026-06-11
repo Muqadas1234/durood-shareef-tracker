@@ -92,6 +92,8 @@ const translations: Record<Language, Record<string, string>> = {
     dash_breakdown_location: 'Location (City, Country)',
     dash_breakdown_total: 'Total Recitations',
     dash_breakdown_submissions: 'Submissions',
+    dash_filter_date: 'Filter by Date',
+    dash_clear_filter: 'Clear',
 
     // Log Page
     log_title: 'Log Recitations',
@@ -207,6 +209,8 @@ const translations: Record<Language, Record<string, string>> = {
     dash_breakdown_location: 'مقام (شہر، ملک)',
     dash_breakdown_total: 'کل تلاوتیں',
     dash_breakdown_submissions: 'کل پیشکشیں',
+    dash_filter_date: 'تاریخ سے فلٹر',
+    dash_clear_filter: 'صاف کریں',
 
     // Log Page
     log_title: 'درود لاگ کریں',
@@ -322,6 +326,8 @@ const translations: Record<Language, Record<string, string>> = {
     dash_breakdown_location: 'مقام (شهر، ملڪ)',
     dash_breakdown_total: 'ڪل تلاوتون',
     dash_breakdown_submissions: 'ڪل پيشڪشون',
+    dash_filter_date: 'تاريخ سان فلٽر',
+    dash_clear_filter: 'صاف ڪريو',
 
     // Log Page
     log_title: 'درود لاگ ڪريو',

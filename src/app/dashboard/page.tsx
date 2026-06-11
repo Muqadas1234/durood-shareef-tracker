@@ -169,7 +169,36 @@ export default function DashboardPage() {
 
   const [chartTab, setChartTab] = useState<'countries' | 'cities' | 'trend'>('countries');
   const [breakdownTab, setBreakdownTab] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+  const [filterDate, setFilterDate] = useState<string>('');
   const [mounted, setMounted] = useState(false);
+
+  // Helper to parse dates in local timezone without UTC offsets
+  const parseSafeDate = (dateStr: string) => {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    return new Date(year, month - 1, day);
+  };
+
+  const filteredData = filterDate
+    ? dailyLocationData.filter((item) => {
+        if (breakdownTab === 'daily') {
+          return item.date === filterDate;
+        } else if (breakdownTab === 'weekly') {
+          const itemDateObj = parseSafeDate(item.date);
+          const filterDateObj = parseSafeDate(filterDate);
+          
+          const itemSunday = new Date(itemDateObj);
+          itemSunday.setDate(itemDateObj.getDate() - itemDateObj.getDay());
+          
+          const filterSunday = new Date(filterDateObj);
+          filterSunday.setDate(filterDateObj.getDate() - filterDateObj.getDay());
+          
+          return itemSunday.toDateString() === filterSunday.toDateString();
+        } else {
+          // monthly
+          return item.date.substring(0, 7) === filterDate.substring(0, 7);
+        }
+      })
+    : dailyLocationData;
 
   const getRankBadgeClass = (index: number) => {
     if (index === 0) return 'bg-[#dfc585]/15 text-[#8f6a1d] border-[#dfc585]/60 font-extrabold shadow-sm';
@@ -583,38 +612,60 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Daily/Weekly/Monthly Toggle Buttons */}
-            <div className="flex rounded-xl bg-slate-100 p-0.5 border border-emerald-500/5 select-none text-[11px] self-start sm:self-center font-bold">
-              <button
-                onClick={() => setBreakdownTab('daily')}
-                className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
-                  breakdownTab === 'daily'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                {t('dash_breakdown_daily')}
-              </button>
-              <button
-                onClick={() => setBreakdownTab('weekly')}
-                className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
-                  breakdownTab === 'weekly'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                {t('dash_breakdown_weekly')}
-              </button>
-              <button
-                onClick={() => setBreakdownTab('monthly')}
-                className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
-                  breakdownTab === 'monthly'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
-                }`}
-              >
-                {t('dash_breakdown_monthly')}
-              </button>
+            {/* Filter and Tab Controls */}
+            <div className="flex flex-wrap items-center gap-4 self-start sm:self-center">
+              {/* Daily/Weekly/Monthly Toggle Buttons */}
+              <div className="flex rounded-xl bg-slate-100 p-0.5 border border-emerald-500/5 select-none text-[11px] font-bold">
+                <button
+                  onClick={() => setBreakdownTab('daily')}
+                  className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                    breakdownTab === 'daily'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {t('dash_breakdown_daily')}
+                </button>
+                <button
+                  onClick={() => setBreakdownTab('weekly')}
+                  className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                    breakdownTab === 'weekly'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {t('dash_breakdown_weekly')}
+                </button>
+                <button
+                  onClick={() => setBreakdownTab('monthly')}
+                  className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                    breakdownTab === 'monthly'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  {t('dash_breakdown_monthly')}
+                </button>
+              </div>
+
+              {/* Date Filter Picker */}
+              <div className="flex items-center gap-2 text-[11px]">
+                <span className="text-slate-500 font-bold">{t('dash_filter_date')}:</span>
+                <input
+                  type="date"
+                  value={filterDate}
+                  onChange={(e) => setFilterDate(e.target.value)}
+                  className="px-2 py-1 rounded-lg border border-emerald-600/15 bg-white text-slate-700 focus:outline-none focus:border-emerald-600/40 text-[11px]"
+                />
+                {filterDate && (
+                  <button
+                    onClick={() => setFilterDate('')}
+                    className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 hover:text-red-900 transition-colors font-bold cursor-pointer"
+                  >
+                    {t('dash_clear_filter')}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
 
@@ -624,13 +675,13 @@ export default function DashboardPage() {
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent mx-auto mb-2"></div>
               <p className="text-slate-400 text-xs font-semibold">{t('lead_loading')}</p>
             </div>
-          ) : dailyLocationData.length === 0 ? (
+          ) : filteredData.length === 0 ? (
             <div className="py-12 text-center text-slate-400 text-xs font-semibold">
               {t('lead_no_records')}
             </div>
           ) : (
             <div className="space-y-6 max-h-[600px] overflow-y-auto pr-1 scrollbar-thin">
-              {getGroupedBreakdown(dailyLocationData, breakdownTab, language).map((period) => (
+              {getGroupedBreakdown(filteredData, breakdownTab, language).map((period) => (
                 <div key={period.key} className="border border-emerald-600/5 rounded-2xl overflow-hidden bg-white/30 backdrop-blur-sm">
                   {/* Period Header */}
                   <div className="bg-emerald-50/60 border-b border-emerald-600/5 px-4 py-3 flex items-center justify-between">
