@@ -53,6 +53,7 @@ const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
 interface GroupedPeriod {
   key: string;
   label: string;
+  totalRecitations: number;
   locations: Array<{
     city: string;
     country: string;
@@ -152,9 +153,12 @@ function getGroupedBreakdown(
           submissions: loc.submissions
         }));
 
+      const totalRecitations = sortedLocations.reduce((sum, loc) => sum + loc.totalCount, 0);
+
       return {
         key,
         label: groups[key].label,
+        totalRecitations,
         locations: sortedLocations
       };
     });
@@ -777,13 +781,18 @@ export default function DashboardPage() {
               {getGroupedBreakdown(filteredData, breakdownTab, language).map((period) => (
                 <div key={period.key} className="border border-emerald-600/5 rounded-2xl overflow-hidden bg-white/30 backdrop-blur-sm">
                   {/* Period Header */}
-                  <div className="bg-emerald-50/60 border-b border-emerald-600/5 px-4 py-3 flex items-center justify-between">
+                  <div className="bg-emerald-50/60 border-b border-emerald-600/5 px-4 py-3 flex items-center justify-between flex-wrap gap-2">
                     <span className="font-extrabold text-slate-800 text-xs tracking-tight">
                       {period.label}
                     </span>
-                    <span className="text-[10px] bg-emerald-100/70 border border-emerald-200 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full select-none">
-                      {period.locations.length} {period.locations.length === 1 ? (language === 'en' ? 'Location' : 'مقام') : (language === 'en' ? 'Locations' : 'مقامات')}
-                    </span>
+                    <div className="flex items-center gap-2 select-none">
+                      <span className="text-[10px] bg-emerald-600 text-white font-extrabold px-2.5 py-0.5 rounded-full">
+                        {period.totalRecitations.toLocaleString()} {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
+                      </span>
+                      <span className="text-[10px] bg-emerald-100/70 border border-emerald-200 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">
+                        {period.locations.length} {period.locations.length === 1 ? (language === 'en' ? 'Location' : 'مقام') : (language === 'en' ? 'Locations' : 'مقامات')}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Locations List */}
