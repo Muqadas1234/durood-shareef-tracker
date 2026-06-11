@@ -14,7 +14,6 @@ export default function Navbar() {
   const links = [
     { name: t('nav_home'), href: '/' },
     { name: t('nav_dashboard'), href: '/dashboard' },
-    { name: t('nav_leaderboard'), href: '/leaderboard' },
   ];
 
   const isActive = (href: string) => {

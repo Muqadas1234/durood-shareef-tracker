@@ -6,7 +6,7 @@ import { DatabaseAlertBanner } from '@/components/DatabaseAlertBanner';
 import { useLanguage } from '@/context/LanguageContext';
 import { 
   TrendingUp, Clock, RefreshCw, 
-  MapPin, Users, Globe, Calendar
+  MapPin, Users, Globe, Calendar, Award
 } from 'lucide-react';
 import { 
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, 
@@ -159,6 +159,7 @@ export default function DashboardPage() {
     cityData,
     trendData,
     dailyLocationData,
+    leaderboard,
     loading,
     dbErrorType,
     error,
@@ -169,6 +170,7 @@ export default function DashboardPage() {
 
   const [chartTab, setChartTab] = useState<'countries' | 'cities' | 'trend'>('countries');
   const [breakdownTab, setBreakdownTab] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+  const [standingsTab, setStandingsTab] = useState<'countries' | 'cities' | 'reciters'>('countries');
   const [filterDate, setFilterDate] = useState<string>('');
   const [mounted, setMounted] = useState(false);
 
@@ -418,94 +420,157 @@ export default function DashboardPage() {
 
         </section>
 
-        {/* Middle Column: Country-wise & City-wise Totals (lg:col-span-4) */}
+        {/* Middle Column: Standings (lg:col-span-4) */}
         <section className="md:col-span-1 lg:col-span-4 flex flex-col gap-6">
           
-          {/* Country-wise Totals */}
-          <div className="glass-card rounded-2xl p-5 flex flex-col h-[234px] hover:shadow-md transition-shadow duration-300">
-            <h3 className="text-xs font-bold text-[#0a3a2f] mb-3 flex items-center gap-1.5 border-b border-emerald-600/5 pb-2.5 select-none">
-              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-750">
-                <Globe className="w-3.5 h-3.5" />
-              </div>
-              {t('dash_country_totals')}
-            </h3>
-            <div className="flex-1 overflow-y-auto pr-1 space-y-2 scrollbar-thin">
-              {countryData.length === 0 ? (
-                <div className="py-12 text-center text-slate-400 text-[10px] font-semibold">
-                  {t('lead_no_records')}
-                </div>
-              ) : (
-                countryData.map((data, index) => (
-                  <div 
-                    key={data.country} 
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-white/60 hover:bg-emerald-50/20 border border-emerald-600/5 hover:border-emerald-600/15 hover:translate-x-0.5 hover:shadow-sm transition-all duration-300 text-[11px] group"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className={`w-5 h-5 rounded-full border flex items-center justify-center font-mono text-[10px] shrink-0 select-none transition-all duration-300 ${getRankBadgeClass(index)}`}>
-                        {index + 1}
-                      </span>
-                      <div className="flex flex-col min-w-0">
-                        <span className="font-bold text-slate-800 truncate group-hover:text-emerald-900 transition-colors">{data.country}</span>
-                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50/70 border border-emerald-600/5 text-emerald-850 text-[8px] font-bold select-none w-max">
-                          {data.submissions} {data.submissions === 1 ? (language === 'en' ? 'log' : 'لاگ') : (language === 'en' ? 'logs' : 'لاگز')}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0 flex flex-col items-end">
-                      <span className="font-mono font-black text-emerald-700 text-[11px] tracking-tight transition-transform duration-300 group-hover:scale-102">
-                        {Number(data.total_count).toLocaleString()}
-                      </span>
-                      <span className="text-[8px] text-slate-400 font-semibold select-none">
-                        {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
-                      </span>
-                    </div>
+          <div className="glass-card rounded-2xl p-5 flex flex-col h-[494px] hover:shadow-md transition-shadow duration-300">
+            <div className="flex flex-col gap-3 mb-3 border-b border-emerald-600/5 pb-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-bold text-[#0a3a2f] flex items-center gap-1.5 select-none">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-750">
+                    <Award className="w-3.5 h-3.5" />
                   </div>
-                ))
-              )}
-            </div>
-          </div>
+                  {t('lead_title')}
+                </h3>
 
-          {/* City-wise Totals */}
-          <div className="glass-card rounded-2xl p-5 flex flex-col h-[234px] hover:shadow-md transition-shadow duration-300">
-            <h3 className="text-xs font-bold text-[#0a3a2f] mb-3 flex items-center gap-1.5 border-b border-emerald-600/5 pb-2.5 select-none">
-              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-750">
-                <MapPin className="w-3.5 h-3.5" />
-              </div>
-              {t('dash_city_totals')}
-            </h3>
-            <div className="flex-1 overflow-y-auto pr-1 space-y-2 scrollbar-thin">
-              {cityData.length === 0 ? (
-                <div className="py-12 text-center text-slate-400 text-[10px] font-semibold">
-                  {t('lead_no_records')}
-                </div>
-              ) : (
-                cityData.map((data, index) => (
-                  <div 
-                    key={`${data.city}-${data.country}`} 
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-white/60 hover:bg-emerald-50/20 border border-emerald-600/5 hover:border-emerald-600/15 hover:translate-x-0.5 hover:shadow-sm transition-all duration-300 text-[11px] group"
+                {/* Standings Tabs */}
+                <div className="flex rounded-lg bg-slate-100 p-0.5 border border-emerald-500/5 select-none text-[10px] font-bold">
+                  <button
+                    onClick={() => setStandingsTab('countries')}
+                    className={`px-2 py-1 rounded-md transition-all duration-205 cursor-pointer ${
+                      standingsTab === 'countries'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className={`w-5 h-5 rounded-full border flex items-center justify-center font-mono text-[10px] shrink-0 select-none transition-all duration-300 ${getRankBadgeClass(index)}`}>
-                        {index + 1}
-                      </span>
-                      <div className="min-w-0 flex flex-col">
-                        <span className="font-bold text-slate-800 truncate group-hover:text-emerald-900 transition-colors">{data.city}</span>
-                        <span className="text-[8px] text-slate-400 truncate font-semibold">{data.country}</span>
-                        <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50/70 border border-emerald-600/5 text-emerald-850 text-[8px] font-bold select-none w-max">
-                          {data.submissions} {data.submissions === 1 ? (language === 'en' ? 'log' : 'لاگ') : (language === 'en' ? 'logs' : 'لاگز')}
+                    {t('dash_tab_countries')}
+                  </button>
+                  <button
+                    onClick={() => setStandingsTab('cities')}
+                    className={`px-2 py-1 rounded-md transition-all duration-205 cursor-pointer ${
+                      standingsTab === 'cities'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {t('dash_tab_cities')}
+                  </button>
+                  <button
+                    onClick={() => setStandingsTab('reciters')}
+                    className={`px-2 py-1 rounded-md transition-all duration-205 cursor-pointer ${
+                      standingsTab === 'reciters'
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {language === 'en' ? 'Reciters' : language === 'ur' ? 'تلاوت کنندگان' : 'پڙهندڙ'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto pr-1 space-y-2 scrollbar-thin">
+              {standingsTab === 'countries' ? (
+                /* Countries List */
+                countryData.length === 0 ? (
+                  <div className="py-24 text-center text-slate-400 text-[10px] font-semibold">
+                    {t('lead_no_records')}
+                  </div>
+                ) : (
+                  countryData.map((data, index) => (
+                    <div 
+                      key={data.country} 
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-white/60 hover:bg-emerald-50/20 border border-emerald-600/5 hover:border-emerald-600/15 hover:translate-x-0.5 hover:shadow-sm transition-all duration-300 text-[11px] group"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`w-5 h-5 rounded-full border flex items-center justify-center font-mono text-[10px] shrink-0 select-none transition-all duration-300 ${getRankBadgeClass(index)}`}>
+                          {index + 1}
+                        </span>
+                        <div className="flex flex-col min-w-0">
+                          <span className="font-bold text-slate-800 truncate group-hover:text-emerald-900 transition-colors">{data.country}</span>
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50/70 border border-emerald-600/5 text-emerald-850 text-[8px] font-bold select-none w-max">
+                            {data.submissions} {data.submissions === 1 ? (language === 'en' ? 'log' : 'لاگ') : (language === 'en' ? 'logs' : 'لاگز')}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 flex flex-col items-end">
+                        <span className="font-mono font-black text-emerald-700 text-[11px] tracking-tight transition-transform duration-300 group-hover:scale-102">
+                          {Number(data.total_count).toLocaleString()}
+                        </span>
+                        <span className="text-[8px] text-slate-400 font-semibold select-none">
+                          {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
                         </span>
                       </div>
                     </div>
-                    <div className="text-right shrink-0 flex flex-col items-end">
-                      <span className="font-mono font-black text-emerald-700 text-[11px] tracking-tight transition-transform duration-300 group-hover:scale-102">
-                        {Number(data.total_count).toLocaleString()}
-                      </span>
-                      <span className="text-[8px] text-slate-400 font-semibold select-none">
-                        {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
-                      </span>
-                    </div>
+                  ))
+                )
+              ) : standingsTab === 'cities' ? (
+                /* Cities List */
+                cityData.length === 0 ? (
+                  <div className="py-24 text-center text-slate-400 text-[10px] font-semibold">
+                    {t('lead_no_records')}
                   </div>
-                ))
+                ) : (
+                  cityData.map((data, index) => (
+                    <div 
+                      key={`${data.city}-${data.country}`} 
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-white/60 hover:bg-emerald-50/20 border border-emerald-600/5 hover:border-emerald-600/15 hover:translate-x-0.5 hover:shadow-sm transition-all duration-300 text-[11px] group"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`w-5 h-5 rounded-full border flex items-center justify-center font-mono text-[10px] shrink-0 select-none transition-all duration-300 ${getRankBadgeClass(index)}`}>
+                          {index + 1}
+                        </span>
+                        <div className="min-w-0 flex flex-col">
+                          <span className="font-bold text-slate-800 truncate group-hover:text-emerald-900 transition-colors">{data.city}</span>
+                          <span className="text-[8px] text-slate-400 truncate font-semibold">{data.country}</span>
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded-full bg-emerald-50/70 border border-emerald-600/5 text-emerald-850 text-[8px] font-bold select-none w-max">
+                            {data.submissions} {data.submissions === 1 ? (language === 'en' ? 'log' : 'لاگ') : (language === 'en' ? 'logs' : 'لاگز')}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 flex flex-col items-end">
+                        <span className="font-mono font-black text-emerald-700 text-[11px] tracking-tight transition-transform duration-300 group-hover:scale-102">
+                          {Number(data.total_count).toLocaleString()}
+                        </span>
+                        <span className="text-[8px] text-slate-400 font-semibold select-none">
+                          {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )
+              ) : (
+                /* Individuals List */
+                leaderboard.length === 0 ? (
+                  <div className="py-24 text-center text-slate-400 text-[10px] font-semibold">
+                    {t('lead_no_records')}
+                  </div>
+                ) : (
+                  leaderboard.map((data, index) => (
+                    <div 
+                      key={`${data.name}-${data.city}-${data.country}`} 
+                      className="flex items-center justify-between p-2.5 rounded-xl bg-white/60 hover:bg-emerald-50/20 border border-emerald-600/5 hover:border-emerald-600/15 hover:translate-x-0.5 hover:shadow-sm transition-all duration-300 text-[11px] group"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className={`w-5 h-5 rounded-full border flex items-center justify-center font-mono text-[10px] shrink-0 select-none transition-all duration-300 ${getRankBadgeClass(index)}`}>
+                          {index + 1}
+                        </span>
+                        <div className="min-w-0 flex flex-col">
+                          <span className="font-bold text-slate-800 truncate group-hover:text-emerald-900 transition-colors">{data.name}</span>
+                          <span className="text-[8px] text-slate-400 truncate font-semibold">{data.city}, {data.country}</span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0 flex flex-col items-end">
+                        <span className="font-mono font-black text-emerald-700 text-[11px] tracking-tight transition-transform duration-300 group-hover:scale-102">
+                          {Number(data.total_count).toLocaleString()}
+                        </span>
+                        <span className="text-[8px] text-slate-400 font-semibold select-none">
+                          {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                )
               )}
             </div>
           </div>
