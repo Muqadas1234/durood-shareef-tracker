@@ -132,7 +132,8 @@ export async function GET() {
         city,
         country,
         SUM(count)::bigint as total_count,
-        COUNT(id)::bigint as submissions
+        COUNT(id)::bigint as submissions,
+        string_agg(DISTINCT name, ', ') as reciters
       FROM ${TABLE_NAME}
       GROUP BY created_at::date, city, country
       ORDER BY date DESC, total_count DESC
@@ -214,7 +215,8 @@ export async function GET() {
       city: r.city,
       country: r.country,
       total_count: Number(r.total_count),
-      submissions: Number(r.submissions)
+      submissions: Number(r.submissions),
+      reciters: r.reciters || ''
     }));
 
     return NextResponse.json({

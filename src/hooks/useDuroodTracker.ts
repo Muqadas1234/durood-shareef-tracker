@@ -42,6 +42,7 @@ export interface DailyLocationStat {
   country: string;
   total_count: number;
   submissions: number;
+  reciters: string;
 }
 
 export function useDuroodTracker() {

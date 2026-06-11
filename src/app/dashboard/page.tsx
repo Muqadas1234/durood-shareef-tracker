@@ -59,6 +59,7 @@ interface GroupedPeriod {
     country: string;
     totalCount: number;
     submissions: number;
+    reciters: string;
   }>;
 }
 
@@ -133,12 +134,17 @@ function getGroupedBreakdown(
         city: item.city,
         country: item.country,
         totalCount: 0,
-        submissions: 0
+        submissions: 0,
+        recitersList: []
       };
     }
 
     groups[periodKey].locations[locKey].totalCount += item.total_count;
     groups[periodKey].locations[locKey].submissions += item.submissions;
+
+    const existingReciters = groups[periodKey].locations[locKey].recitersList;
+    const newReciters = item.reciters ? item.reciters.split(',').map((s) => s.trim()).filter(Boolean) : [];
+    groups[periodKey].locations[locKey].recitersList = Array.from(new Set([...existingReciters, ...newReciters]));
   });
 
   return Object.keys(groups)
@@ -150,7 +156,8 @@ function getGroupedBreakdown(
           city: loc.city,
           country: loc.country,
           totalCount: loc.totalCount,
-          submissions: loc.submissions
+          submissions: loc.submissions,
+          reciters: loc.recitersList.join(', ')
         }));
 
       const totalRecitations = sortedLocations.reduce((sum, loc) => sum + loc.totalCount, 0);
@@ -811,6 +818,14 @@ export default function DashboardPage() {
                             <span className="text-[9px] text-slate-400 font-medium select-none mt-0.5">
                               {loc.submissions} {loc.submissions === 1 ? (language === 'en' ? 'submission' : 'لاگ') : (language === 'en' ? 'submissions' : 'لاگز')}
                             </span>
+                            {loc.reciters && (
+                              <p className="text-[9px] text-slate-500 font-medium mt-1 truncate max-w-[200px] md:max-w-[400px]">
+                                <span className="font-bold text-slate-400">
+                                  {language === 'en' ? 'Reciters: ' : language === 'ur' ? 'پڑھنے والے: ' : 'پڙهندڙ: '}
+                                </span>
+                                {loc.reciters}
+                              </p>
+                            )}
                           </div>
                         </div>
 
