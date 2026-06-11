@@ -29,6 +29,25 @@ function formatTimeAgo(dateString: string) {
   return `${days}d ago`;
 }
 
+// Log Date & Time formatter helper for location breakdown list
+function formatLogDateTime(dateStr: string, language: string) {
+  const date = new Date(dateStr);
+  const locale = language === 'ur' || language === 'sd' ? 'ur-PK' : 'en-US';
+  
+  const formattedDate = date.toLocaleDateString(locale, {
+    month: 'short',
+    day: 'numeric'
+  });
+  
+  const formattedTime = date.toLocaleTimeString(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
+
+  return `${formattedDate} • ${formattedTime}`;
+}
+
 interface CustomTooltipProps {
   active?: boolean;
   payload?: Array<{ value: number }>;
@@ -60,6 +79,11 @@ interface GroupedPeriod {
     totalCount: number;
     submissions: number;
     reciters: string;
+    details: Array<{
+      name: string;
+      count: number;
+      created_at: string;
+    }>;
   }>;
 }
 
@@ -135,7 +159,8 @@ function getGroupedBreakdown(
         country: item.country,
         totalCount: 0,
         submissions: 0,
-        recitersList: []
+        recitersList: [],
+        detailsList: []
       };
     }
 
@@ -145,6 +170,10 @@ function getGroupedBreakdown(
     const existingReciters = groups[periodKey].locations[locKey].recitersList;
     const newReciters = item.reciters ? item.reciters.split(',').map((s) => s.trim()).filter(Boolean) : [];
     groups[periodKey].locations[locKey].recitersList = Array.from(new Set([...existingReciters, ...newReciters]));
+
+    if (item.details) {
+      groups[periodKey].locations[locKey].detailsList.push(...item.details);
+    }
   });
 
   return Object.keys(groups)
@@ -157,7 +186,8 @@ function getGroupedBreakdown(
           country: loc.country,
           totalCount: loc.totalCount,
           submissions: loc.submissions,
-          reciters: loc.recitersList.join(', ')
+          reciters: loc.recitersList.join(', '),
+          details: loc.detailsList.sort((x: any, y: any) => new Date(y.created_at).getTime() - new Date(x.created_at).getTime())
         }));
 
       const totalRecitations = sortedLocations.reduce((sum, loc) => sum + loc.totalCount, 0);
@@ -832,6 +862,31 @@ export default function DashboardPage() {
                                 {loc.submissions} {loc.submissions === 1 ? (language === 'en' ? 'submission' : 'لاگ') : (language === 'en' ? 'submissions' : 'لاگز')}
                               </span>
                             </div>
+
+                            {/* Individual Recitation Logs with Date & Time (Third) */}
+                            {loc.details && loc.details.length > 0 && (
+                              <div className="mt-2.5 space-y-1.5">
+                                {loc.details.slice(0, 5).map((detail, idx) => (
+                                  <div 
+                                    key={idx} 
+                                    className="flex items-center gap-2 text-[10px] md:text-[11px] bg-emerald-50/30 hover:bg-emerald-50/60 border border-emerald-600/5 px-2 py-0.5 rounded-md text-slate-700 w-fit select-none"
+                                  >
+                                    <span className="font-bold text-emerald-850">{detail.name}</span>
+                                    <span className="font-bold text-emerald-700/30">/</span>
+                                    <span className="font-mono font-black text-emerald-750">+{detail.count.toLocaleString()}</span>
+                                    <span className="font-bold text-emerald-700/30">/</span>
+                                    <span className="font-medium text-slate-500 font-mono text-[9px] md:text-[10px]">
+                                      {formatLogDateTime(detail.created_at, language)}
+                                    </span>
+                                  </div>
+                                ))}
+                                {loc.details.length > 5 && (
+                                  <p className="text-[9px] text-slate-400 font-bold pl-1 italic">
+                                    + {loc.details.length - 5} {language === 'en' ? 'more logs' : language === 'ur' ? 'مزید لاگز' : 'وڌيڪ لاگز'}
+                                  </p>
+                                )}
+                              </div>
+                            )}
                           </div>
                         </div>
 

@@ -36,6 +36,12 @@ export interface TrendItem {
   count: number;
 }
 
+export interface DailyLocationDetail {
+  name: string;
+  count: number;
+  created_at: string;
+}
+
 export interface DailyLocationStat {
   date: string;
   city: string;
@@ -43,6 +49,7 @@ export interface DailyLocationStat {
   total_count: number;
   submissions: number;
   reciters: string;
+  details?: DailyLocationDetail[];
 }
 
 export function useDuroodTracker() {

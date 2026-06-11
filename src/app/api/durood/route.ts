@@ -125,7 +125,7 @@ export async function GET() {
       ORDER BY date_trunc('day', created_at) ASC;
     `;
 
-    // 7. Get Daily Location Stats
+    // 7. Get Daily Location Stats (with aggregated log details)
     const dailyLocationQuery = `
       SELECT 
         created_at::date::text as date,
@@ -133,7 +133,12 @@ export async function GET() {
         country,
         SUM(count)::bigint as total_count,
         COUNT(id)::bigint as submissions,
-        string_agg(DISTINCT name, ', ') as reciters
+        string_agg(DISTINCT name, ', ') as reciters,
+        json_agg(json_build_object(
+          'name', name,
+          'count', count,
+          'created_at', created_at
+        ) ORDER BY created_at DESC) as details
       FROM ${TABLE_NAME}
       GROUP BY created_at::date, city, country
       ORDER BY date DESC, total_count DESC
@@ -216,7 +221,8 @@ export async function GET() {
       country: r.country,
       total_count: Number(r.total_count),
       submissions: Number(r.submissions),
-      reciters: r.reciters || ''
+      reciters: r.reciters || '',
+      details: r.details || []
     }));
 
     return NextResponse.json({
