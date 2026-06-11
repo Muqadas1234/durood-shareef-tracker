@@ -93,6 +93,8 @@ const translations: Record<Language, Record<string, string>> = {
     dash_breakdown_total: 'Total Recitations',
     dash_breakdown_submissions: 'Submissions',
     dash_filter_date: 'Filter by Date',
+    dash_filter_week: 'Filter by Week',
+    dash_filter_month: 'Filter by Month',
     dash_clear_filter: 'Clear',
 
     // Log Page
@@ -210,6 +212,8 @@ const translations: Record<Language, Record<string, string>> = {
     dash_breakdown_total: 'کل تلاوتیں',
     dash_breakdown_submissions: 'کل پیشکشیں',
     dash_filter_date: 'تاریخ سے فلٹر',
+    dash_filter_week: 'ہفتہ سے فلٹر',
+    dash_filter_month: 'مہینہ سے فلٹر',
     dash_clear_filter: 'صاف کریں',
 
     // Log Page
@@ -327,6 +331,8 @@ const translations: Record<Language, Record<string, string>> = {
     dash_breakdown_total: 'ڪل تلاوتون',
     dash_breakdown_submissions: 'ڪل پيشڪشون',
     dash_filter_date: 'تاريخ سان فلٽر',
+    dash_filter_week: 'هفتي سان فلٽر',
+    dash_filter_month: 'مهيني سان فلٽر',
     dash_clear_filter: 'صاف ڪريو',
 
     // Log Page
