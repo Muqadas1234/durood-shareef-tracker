@@ -818,15 +818,15 @@ export default function DashboardPage() {
               {getGroupedBreakdown(filteredData, breakdownTab, language).map((period) => (
                 <div key={period.key} className="border border-emerald-600/5 rounded-2xl overflow-hidden bg-white/30 backdrop-blur-sm">
                   {/* Period Header */}
-                  <div className="bg-gradient-to-r from-[#092e20] to-[#0d4430] border-b border-emerald-600/10 px-4 py-3.5 flex items-center justify-between flex-wrap gap-2 text-white">
-                    <span className="font-extrabold text-xs md:text-sm tracking-wide">
+                  <div className="bg-emerald-50/75 border-b border-emerald-600/10 px-4 py-3 flex items-center justify-between flex-wrap gap-2 text-[#092e20]">
+                    <span className="font-extrabold text-xs md:text-sm tracking-wide text-[#092e20]">
                       {period.label}
                     </span>
                     <div className="flex items-center gap-2 select-none">
-                      <span className="text-[10px] bg-[#dfc585] text-[#092e20] font-black px-2.5 py-0.5 rounded-full shadow-xs">
+                      <span className="text-[10px] bg-emerald-600 text-white font-extrabold px-2.5 py-0.5 rounded-full shadow-xs">
                         {period.totalRecitations.toLocaleString()} {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
                       </span>
-                      <span className="text-[10px] bg-emerald-800/60 border border-emerald-600/20 text-emerald-100 font-bold px-2.5 py-0.5 rounded-full">
+                      <span className="text-[10px] bg-emerald-100/80 border border-emerald-200 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">
                         {period.locations.length} {period.locations.length === 1 ? (language === 'en' ? 'Location' : 'مقام') : (language === 'en' ? 'Locations' : 'مقامات')}
                       </span>
                     </div>
