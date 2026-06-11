@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useDuroodTracker } from '@/hooks/useDuroodTracker';
+import { useDuroodTracker, DailyLocationStat } from '@/hooks/useDuroodTracker';
 import { DatabaseAlertBanner } from '@/components/DatabaseAlertBanner';
 import { useLanguage } from '@/context/LanguageContext';
 import { 
   TrendingUp, Clock, RefreshCw, 
-  MapPin, Users, Globe
+  MapPin, Users, Globe, Calendar
 } from 'lucide-react';
 import { 
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, 
@@ -50,6 +50,106 @@ const CustomTooltip = ({ active, payload, label }: CustomTooltipProps) => {
   return null;
 };
 
+interface GroupedPeriod {
+  key: string;
+  label: string;
+  locations: Array<{
+    city: string;
+    country: string;
+    totalCount: number;
+    submissions: number;
+  }>;
+}
+
+function getGroupedBreakdown(
+  data: DailyLocationStat[],
+  viewType: 'daily' | 'weekly' | 'monthly',
+  language: string
+): GroupedPeriod[] {
+  const groups: { [key: string]: { label: string; locations: { [loc: string]: any } } } = {};
+  
+  const locale = language === 'ur' || language === 'sd' ? 'ur-PK' : 'en-US';
+
+  data.forEach((item) => {
+    let periodKey = '';
+    let periodLabel = '';
+
+    const [year, month, day] = item.date.split('-').map(Number);
+    const d = new Date(year, month - 1, day);
+
+    if (viewType === 'daily') {
+      periodKey = item.date;
+      periodLabel = d.toLocaleDateString(locale, { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      });
+    } else if (viewType === 'weekly') {
+      const dayOfWeek = d.getDay();
+      const sunday = new Date(d);
+      sunday.setDate(d.getDate() - dayOfWeek);
+      
+      const saturday = new Date(sunday);
+      saturday.setDate(sunday.getDate() + 6);
+
+      periodKey = sunday.toISOString().split('T')[0];
+
+      const startLabel = sunday.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+      const endLabel = saturday.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
+      
+      periodLabel = language === 'ur' || language === 'sd'
+        ? `${startLabel} تا ${endLabel}`
+        : `${startLabel} - ${endLabel}`;
+    } else {
+      periodKey = item.date.substring(0, 7); // "YYYY-MM"
+      periodLabel = d.toLocaleDateString(locale, { 
+        year: 'numeric', 
+        month: 'long' 
+      });
+    }
+
+    if (!groups[periodKey]) {
+      groups[periodKey] = {
+        label: periodLabel,
+        locations: {}
+      };
+    }
+
+    const locKey = `${item.city.trim().toLowerCase()},${item.country.trim().toLowerCase()}`;
+    if (!groups[periodKey].locations[locKey]) {
+      groups[periodKey].locations[locKey] = {
+        city: item.city,
+        country: item.country,
+        totalCount: 0,
+        submissions: 0
+      };
+    }
+
+    groups[periodKey].locations[locKey].totalCount += item.total_count;
+    groups[periodKey].locations[locKey].submissions += item.submissions;
+  });
+
+  return Object.keys(groups)
+    .sort((a, b) => b.localeCompare(a))
+    .map((key) => {
+      const sortedLocations = Object.values(groups[key].locations)
+        .sort((a: any, b: any) => b.totalCount - a.totalCount)
+        .map((loc: any) => ({
+          city: loc.city,
+          country: loc.country,
+          totalCount: loc.totalCount,
+          submissions: loc.submissions
+        }));
+
+      return {
+        key,
+        label: groups[key].label,
+        locations: sortedLocations
+      };
+    });
+}
+
 export default function DashboardPage() {
   const {
     totalCount,
@@ -58,6 +158,7 @@ export default function DashboardPage() {
     countryData,
     cityData,
     trendData,
+    dailyLocationData,
     loading,
     dbErrorType,
     error,
@@ -67,6 +168,7 @@ export default function DashboardPage() {
   const { t, language } = useLanguage();
 
   const [chartTab, setChartTab] = useState<'countries' | 'cities' | 'trend'>('countries');
+  const [breakdownTab, setBreakdownTab] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [mounted, setMounted] = useState(false);
 
   const getRankBadgeClass = (index: number) => {
@@ -462,6 +564,121 @@ export default function DashboardPage() {
         </section>
 
       </div>
+
+      {/* Date-wise Location Breakdown Card */}
+      <section className="mt-8">
+        <div className="glass-card rounded-2xl p-6 hover:shadow-md transition-shadow duration-300">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-emerald-600/10 pb-4 mb-6">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-750 shrink-0">
+                <Calendar className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#0a3a2f]">
+                  {t('dash_breakdown_title')}
+                </h3>
+                <p className="text-[10px] text-slate-400 font-semibold mt-0.5">
+                  {t('dash_breakdown_desc')}
+                </p>
+              </div>
+            </div>
+
+            {/* Daily/Weekly/Monthly Toggle Buttons */}
+            <div className="flex rounded-xl bg-slate-100 p-0.5 border border-emerald-500/5 select-none text-[11px] self-start sm:self-center font-bold">
+              <button
+                onClick={() => setBreakdownTab('daily')}
+                className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                  breakdownTab === 'daily'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {t('dash_breakdown_daily')}
+              </button>
+              <button
+                onClick={() => setBreakdownTab('weekly')}
+                className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                  breakdownTab === 'weekly'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {t('dash_breakdown_weekly')}
+              </button>
+              <button
+                onClick={() => setBreakdownTab('monthly')}
+                className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer ${
+                  breakdownTab === 'monthly'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                {t('dash_breakdown_monthly')}
+              </button>
+            </div>
+          </div>
+
+          {/* Breakdown Content */}
+          {loading ? (
+            <div className="py-12 text-center">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent mx-auto mb-2"></div>
+              <p className="text-slate-400 text-xs font-semibold">{t('lead_loading')}</p>
+            </div>
+          ) : dailyLocationData.length === 0 ? (
+            <div className="py-12 text-center text-slate-400 text-xs font-semibold">
+              {t('lead_no_records')}
+            </div>
+          ) : (
+            <div className="space-y-6 max-h-[600px] overflow-y-auto pr-1 scrollbar-thin">
+              {getGroupedBreakdown(dailyLocationData, breakdownTab, language).map((period) => (
+                <div key={period.key} className="border border-emerald-600/5 rounded-2xl overflow-hidden bg-white/30 backdrop-blur-sm">
+                  {/* Period Header */}
+                  <div className="bg-emerald-50/60 border-b border-emerald-600/5 px-4 py-3 flex items-center justify-between">
+                    <span className="font-extrabold text-slate-800 text-xs tracking-tight">
+                      {period.label}
+                    </span>
+                    <span className="text-[10px] bg-emerald-100/70 border border-emerald-200 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full select-none">
+                      {period.locations.length} {period.locations.length === 1 ? (language === 'en' ? 'Location' : 'مقام') : (language === 'en' ? 'Locations' : 'مقامات')}
+                    </span>
+                  </div>
+
+                  {/* Locations List */}
+                  <div className="divide-y divide-emerald-600/5">
+                    {period.locations.map((loc) => (
+                      <div 
+                        key={`${loc.city}-${loc.country}`} 
+                        className="flex items-center justify-between p-3.5 hover:bg-emerald-50/15 transition-all text-xs group"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <div className="flex flex-col min-w-0">
+                            <span className="font-bold text-slate-800 truncate group-hover:text-emerald-900 transition-colors">
+                              {loc.city}, {loc.country}
+                            </span>
+                            <span className="text-[9px] text-slate-400 font-medium select-none mt-0.5">
+                              {loc.submissions} {loc.submissions === 1 ? (language === 'en' ? 'submission' : 'لاگ') : (language === 'en' ? 'submissions' : 'لاگز')}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="text-end shrink-0 flex flex-col items-end">
+                          <span className="font-mono font-black text-emerald-700 text-xs tracking-tight transition-transform duration-300 group-hover:scale-102">
+                            {loc.totalCount.toLocaleString()}
+                          </span>
+                          <span className="text-[9px] text-slate-400 font-semibold select-none mt-0.5">
+                            {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
     </div>
   );
 }

@@ -36,6 +36,14 @@ export interface TrendItem {
   count: number;
 }
 
+export interface DailyLocationStat {
+  date: string;
+  city: string;
+  country: string;
+  total_count: number;
+  submissions: number;
+}
+
 export function useDuroodTracker() {
   const [totalCount, setTotalCount] = useState<number>(0);
   const [totalSubmissions, setTotalSubmissions] = useState<number>(0);
@@ -44,6 +52,7 @@ export function useDuroodTracker() {
   const [countryData, setCountryData] = useState<CountryStat[]>([]);
   const [cityData, setCityData] = useState<CityStat[]>([]);
   const [trendData, setTrendData] = useState<TrendItem[]>([]);
+  const [dailyLocationData, setDailyLocationData] = useState<DailyLocationStat[]>([]);
   
   const [loading, setLoading] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -72,6 +81,7 @@ export function useDuroodTracker() {
         setLeaderboard(data.leaderboard);
         setRecentEntries(data.recentEntries);
         setTrendData(data.trendData);
+        setDailyLocationData(data.dailyLocationData || []);
         setIsTableMissing(false);
         setDbErrorType(null);
       } else {
@@ -245,6 +255,7 @@ export function useDuroodTracker() {
     countryData,
     cityData,
     trendData,
+    dailyLocationData,
     loading,
     submitting,
     error,

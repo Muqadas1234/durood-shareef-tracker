@@ -84,6 +84,14 @@ const translations: Record<Language, Record<string, string>> = {
     dash_global_counter: 'Global Counter',
     dash_country_totals: 'Country-wise Summed Totals',
     dash_city_totals: 'City-wise Summed Totals',
+    dash_breakdown_title: 'Date-wise Location Breakdown',
+    dash_breakdown_desc: 'Detailed view of Durood submissions grouped by period and location.',
+    dash_breakdown_daily: 'Daily',
+    dash_breakdown_weekly: 'Weekly',
+    dash_breakdown_monthly: 'Monthly',
+    dash_breakdown_location: 'Location (City, Country)',
+    dash_breakdown_total: 'Total Recitations',
+    dash_breakdown_submissions: 'Submissions',
 
     // Log Page
     log_title: 'Log Recitations',
@@ -191,6 +199,14 @@ const translations: Record<Language, Record<string, string>> = {
     dash_global_counter: 'عالمی کاؤنٹر',
     dash_country_totals: 'ملک وار مجموعی درود',
     dash_city_totals: 'شہر وار مجموعی درود',
+    dash_breakdown_title: 'تاریخ اور مقام وار تفصیل',
+    dash_breakdown_desc: 'مختلف اوقات اور مقامات کے لحاظ سے لاگ کیے گئے درود شریف کی تفصیل۔',
+    dash_breakdown_daily: 'روزانہ',
+    dash_breakdown_weekly: 'ہفتہ وار',
+    dash_breakdown_monthly: 'ماہانہ',
+    dash_breakdown_location: 'مقام (شہر، ملک)',
+    dash_breakdown_total: 'کل تلاوتیں',
+    dash_breakdown_submissions: 'کل پیشکشیں',
 
     // Log Page
     log_title: 'درود لاگ کریں',
@@ -298,6 +314,14 @@ const translations: Record<Language, Record<string, string>> = {
     dash_global_counter: 'عالمي ڪائونٽر',
     dash_country_totals: 'ملڪ وار ڪل درود',
     dash_city_totals: 'شھر وار ڪل درود',
+    dash_breakdown_title: 'تاريخ ۽ مقام وار تفصيل',
+    dash_breakdown_desc: 'مختلف وقتن ۽ جڳهن جي لحاظ کان لاگ ڪيل درود شريف جو تفصيل.',
+    dash_breakdown_daily: 'روزاني',
+    dash_breakdown_weekly: 'هفتيوار',
+    dash_breakdown_monthly: 'مهيني وار',
+    dash_breakdown_location: 'مقام (شهر، ملڪ)',
+    dash_breakdown_total: 'ڪل تلاوتون',
+    dash_breakdown_submissions: 'ڪل پيشڪشون',
 
     // Log Page
     log_title: 'درود لاگ ڪريو',

@@ -125,6 +125,20 @@ export async function GET() {
       ORDER BY date_trunc('day', created_at) ASC;
     `;
 
+    // 7. Get Daily Location Stats
+    const dailyLocationQuery = `
+      SELECT 
+        created_at::date::text as date,
+        city,
+        country,
+        SUM(count)::bigint as total_count,
+        COUNT(id)::bigint as submissions
+      FROM ${TABLE_NAME}
+      GROUP BY created_at::date, city, country
+      ORDER BY date DESC, total_count DESC
+      LIMIT 500;
+    `;
+
     // Execute queries in parallel using connection pool
     const [
       summaryResult,
@@ -132,14 +146,16 @@ export async function GET() {
       cityResult,
       leaderboardResult,
       recentResult,
-      trendResult
+      trendResult,
+      dailyLocationResult
     ] = await Promise.all([
       pool.query(summaryQuery),
       pool.query(countryQuery),
       pool.query(cityQuery),
       pool.query(leaderboardQuery),
       pool.query(recentQuery),
-      pool.query(trendQuery)
+      pool.query(trendQuery),
+      pool.query(dailyLocationQuery)
     ]);
 
     // Parse counts to numbers (pg returns bigint as strings)
@@ -193,6 +209,14 @@ export async function GET() {
       }
     }
 
+    const dailyLocationData = dailyLocationResult.rows.map(r => ({
+      date: r.date,
+      city: r.city,
+      country: r.country,
+      total_count: Number(r.total_count),
+      submissions: Number(r.submissions)
+    }));
+
     return NextResponse.json({
       success: true,
       databaseReady: true,
@@ -202,7 +226,8 @@ export async function GET() {
       cityData,
       leaderboard,
       recentEntries,
-      trendData
+      trendData,
+      dailyLocationData
     });
 
   } catch (err: unknown) {
