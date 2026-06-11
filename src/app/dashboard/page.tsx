@@ -818,15 +818,15 @@ export default function DashboardPage() {
               {getGroupedBreakdown(filteredData, breakdownTab, language).map((period) => (
                 <div key={period.key} className="border border-emerald-600/5 rounded-2xl overflow-hidden bg-white/30 backdrop-blur-sm">
                   {/* Period Header */}
-                  <div className="bg-emerald-50/60 border-b border-emerald-600/5 px-4 py-3 flex items-center justify-between flex-wrap gap-2">
-                    <span className="font-extrabold text-slate-800 text-xs tracking-tight">
+                  <div className="bg-gradient-to-r from-[#092e20] to-[#0d4430] border-b border-emerald-600/10 px-4 py-3.5 flex items-center justify-between flex-wrap gap-2 text-white">
+                    <span className="font-extrabold text-xs md:text-sm tracking-wide">
                       {period.label}
                     </span>
                     <div className="flex items-center gap-2 select-none">
-                      <span className="text-[10px] bg-emerald-600 text-white font-extrabold px-2.5 py-0.5 rounded-full">
+                      <span className="text-[10px] bg-[#dfc585] text-[#092e20] font-black px-2.5 py-0.5 rounded-full shadow-xs">
                         {period.totalRecitations.toLocaleString()} {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
                       </span>
-                      <span className="text-[10px] bg-emerald-100/70 border border-emerald-200 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full">
+                      <span className="text-[10px] bg-emerald-800/60 border border-emerald-600/20 text-emerald-100 font-bold px-2.5 py-0.5 rounded-full">
                         {period.locations.length} {period.locations.length === 1 ? (language === 'en' ? 'Location' : 'مقام') : (language === 'en' ? 'Locations' : 'مقامات')}
                       </span>
                     </div>
@@ -837,68 +837,69 @@ export default function DashboardPage() {
                     {period.locations.map((loc) => (
                       <div 
                         key={`${loc.city}-${loc.country}`} 
-                        className="flex items-center justify-between p-4 hover:bg-emerald-50/25 active:bg-emerald-50/35 transition-all group"
+                        className="p-4 hover:bg-emerald-50/10 active:bg-emerald-50/20 transition-all rounded-xl hover:shadow-xs mb-1 bg-white/10"
                       >
-                        <div className="flex items-start gap-3.5 min-w-0">
-                          {/* Premium Icon Badge */}
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-750 shrink-0 mt-0.5 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 shadow-sm border border-emerald-600/5">
-                            <Users className="w-4.5 h-4.5" />
-                          </div>
-                          
-                          <div className="flex flex-col min-w-0 justify-center">
-                            {/* Reciters Names (First and Larger Font) */}
-                            <span className="text-sm md:text-base font-extrabold text-[#0a3a2f] tracking-tight leading-snug">
-                              {loc.reciters || (language === 'en' ? 'Anonymous Reciters' : language === 'ur' ? 'گمنام تلاوت کرنے والے' : 'گمنام پڙهندڙ')}
-                            </span>
-
-                            {/* City, Country & Submissions (Second) */}
-                            <div className="flex items-center gap-2 mt-1.5 flex-wrap text-slate-500 font-semibold text-[11px] md:text-xs">
-                              <span className="flex items-center gap-1 text-emerald-850 hover:text-emerald-950 transition-colors">
-                                <MapPin className="w-3.5 h-3.5 text-emerald-650 shrink-0" />
+                        {/* Location Header Row */}
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex h-8.5 w-8.5 items-center justify-center rounded-lg bg-emerald-650/10 text-emerald-700 shrink-0">
+                              <MapPin className="w-4 h-4 text-emerald-600" />
+                            </div>
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-extrabold text-slate-800 text-sm md:text-base tracking-tight truncate leading-normal">
                                 {loc.city}, {loc.country}
                               </span>
-                              <span className="inline-block w-1.5 h-1.5 rounded-full bg-slate-300" />
-                              <span className="text-slate-450 font-bold select-none">
-                                {loc.submissions} {loc.submissions === 1 ? (language === 'en' ? 'submission' : 'لاگ') : (language === 'en' ? 'submissions' : 'لاگز')}
+                              <span className="text-[9px] md:text-[10px] text-slate-400 font-bold select-none uppercase tracking-wider mt-0.5">
+                                {loc.submissions} {loc.submissions === 1 ? (language === 'en' ? 'log' : 'لاگ') : (language === 'en' ? 'logs' : 'لاگز')}
                               </span>
                             </div>
+                          </div>
 
-                            {/* Individual Recitation Logs with Date & Time (Third) */}
-                            {loc.details && loc.details.length > 0 && (
-                              <div className="mt-2.5 space-y-1.5">
-                                {loc.details.slice(0, 5).map((detail, idx) => (
-                                  <div 
-                                    key={idx} 
-                                    className="flex items-center gap-2 text-[10px] md:text-[11px] bg-emerald-50/30 hover:bg-emerald-50/60 border border-emerald-600/5 px-2 py-0.5 rounded-md text-slate-700 w-fit select-none"
-                                  >
-                                    <span className="font-bold text-emerald-850">{detail.name}</span>
-                                    <span className="font-bold text-emerald-700/30">/</span>
-                                    <span className="font-mono font-black text-emerald-750">+{detail.count.toLocaleString()}</span>
-                                    <span className="font-bold text-emerald-700/30">/</span>
-                                    <span className="font-medium text-slate-500 font-mono text-[9px] md:text-[10px]">
-                                      {formatLogDateTime(detail.created_at, language)}
-                                    </span>
-                                  </div>
-                                ))}
-                                {loc.details.length > 5 && (
-                                  <p className="text-[9px] text-slate-400 font-bold pl-1 italic">
-                                    + {loc.details.length - 5} {language === 'en' ? 'more logs' : language === 'ur' ? 'مزید لاگز' : 'وڌيڪ لاگز'}
-                                  </p>
-                                )}
-                              </div>
-                            )}
+                          <div className="text-end shrink-0 bg-emerald-50/80 border border-emerald-100 px-3 py-1 rounded-xl shadow-2xs">
+                            <span className="font-mono font-black text-emerald-750 text-sm md:text-base tracking-tight text-glow-emerald">
+                              {loc.totalCount.toLocaleString()}
+                            </span>
+                            <span className="text-[9px] text-slate-450 font-bold block uppercase tracking-wider">
+                              {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
+                            </span>
                           </div>
                         </div>
 
-                        {/* Recitations Count */}
-                        <div className="text-end shrink-0 flex flex-col items-end pl-4 justify-center">
-                          <span className="font-mono font-black text-emerald-700 text-base md:text-lg tracking-tight transition-transform duration-300 group-hover:scale-105 text-glow-emerald">
-                            {loc.totalCount.toLocaleString()}
-                          </span>
-                          <span className="text-[9px] md:text-[10px] text-slate-450 font-bold select-none mt-0.5 uppercase tracking-wider">
-                            {language === 'en' ? 'recitations' : language === 'ur' ? 'تلاوتیں' : 'تلاوتون'}
-                          </span>
-                        </div>
+                        {/* Recitations Log Timeline */}
+                        {loc.details && loc.details.length > 0 && (
+                          <div className="pl-6 border-l-2 border-emerald-600/10 ml-4 mt-2.5 space-y-2">
+                            {loc.details.slice(0, 5).map((detail, idx) => (
+                              <div 
+                                key={idx} 
+                                className="relative flex items-center justify-between gap-3 text-[11px] md:text-xs py-2 px-3 rounded-lg bg-white/45 hover:bg-white/75 border border-emerald-650/5 hover:border-emerald-600/10 transition-all group/item shadow-3xs"
+                              >
+                                {/* Timeline Node Dot */}
+                                <div className="absolute -left-[27px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-500 border border-white group-hover/item:scale-125 transition-transform" />
+
+                                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                  <span className="font-extrabold text-[#092e20] truncate">
+                                    {detail.name}
+                                  </span>
+                                  <span className="text-[9px] md:text-[10px] text-slate-400 font-bold select-none">
+                                    {language === 'en' ? 'recited' : language === 'ur' ? 'نے تلاوت کی' : 'پڙهيو'}
+                                  </span>
+                                  <span className="font-mono font-black text-emerald-700 bg-emerald-50/50 border border-emerald-600/5 px-2 py-0.5 rounded-md text-[10px] md:text-[11px] tracking-tight">
+                                    +{detail.count.toLocaleString()}
+                                  </span>
+                                </div>
+
+                                <div className="text-[9px] md:text-[10px] text-slate-450 font-bold font-mono shrink-0 select-none">
+                                  {formatLogDateTime(detail.created_at, language)}
+                                </div>
+                              </div>
+                            ))}
+                            {loc.details.length > 5 && (
+                              <p className="text-[9px] text-slate-400 font-bold italic pl-2">
+                                + {loc.details.length - 5} {language === 'en' ? 'more contributions' : language === 'ur' ? 'مزید تلاوتیں' : 'وڌيڪ تلاوتون'}
+                              </p>
+                            )}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
