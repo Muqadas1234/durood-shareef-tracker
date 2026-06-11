@@ -654,12 +654,12 @@ export default function DashboardPage() {
                       >
                         {/* Location Header Row */}
                         <div className="flex items-center justify-between mb-3">
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="flex h-8.5 w-8.5 items-center justify-center rounded-lg bg-emerald-650/10 text-emerald-700 shrink-0">
-                              <MapPin className="w-4 h-4 text-emerald-600" />
+                          <div className="flex items-center gap-2 min-w-0">
+                            <div className="flex h-7.5 w-7.5 items-center justify-center rounded-lg bg-emerald-650/10 text-emerald-700 shrink-0">
+                              <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                             </div>
                             <div className="flex flex-col min-w-0">
-                              <span className="font-extrabold text-slate-800 text-sm md:text-base tracking-tight truncate leading-normal">
+                              <span className="font-medium text-slate-600 text-xs md:text-sm tracking-tight truncate leading-normal">
                                 {loc.city}, {loc.country}
                               </span>
                               <span className="text-[9px] md:text-[10px] text-slate-400 font-bold select-none uppercase tracking-wider mt-0.5">
