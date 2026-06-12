@@ -105,7 +105,7 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center p-4 relative overflow-hidden bg-[#fdfaf4]">
+    <div className="min-h-[calc(100vh-64px)] flex flex-col items-center justify-start py-10 px-4 relative overflow-hidden bg-[#fdfaf4]">
       {/* Background decorations */}
       <div className="absolute top-[-10%] right-[-10%] w-[350px] h-[350px] rounded-full bg-emerald-600/5 blur-3xl" />
       <div className="absolute bottom-[-10%] left-[-10%] w-[350px] h-[350px] rounded-full bg-emerald-700/5 blur-3xl" />
