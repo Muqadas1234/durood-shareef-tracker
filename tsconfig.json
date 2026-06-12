@@ -35,6 +35,9 @@
     "GlobalDuroodTrackerMobile",
     "GlobalDuroodTrackerMobileApp",
     "durood-tracker-mobile",
+    "durood-tracker-mobile/**/*",
+    "mobile",
+    "mobile/**/*",
     "flask-auth-system"
   ]
 }
