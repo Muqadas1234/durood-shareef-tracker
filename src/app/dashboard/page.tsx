@@ -587,16 +587,24 @@ export default function DashboardPage() {
                   />
                 ) : breakdownTab === 'weekly' ? (
                   <input
-                    type="week"
-                    value={filterWeek}
-                    onChange={(e) => setFilterWeek(e.target.value)}
+                    type="date"
+                    value={filterDate}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFilterDate(val);
+                      setFilterWeek(val ? getWeekString(val) : '');
+                    }}
                     className="px-2 py-1 rounded-lg border border-emerald-600/15 bg-white text-slate-700 focus:outline-none focus:border-emerald-600/40 text-[11px]"
                   />
                 ) : (
                   <input
-                    type="month"
-                    value={filterMonth}
-                    onChange={(e) => setFilterMonth(e.target.value)}
+                    type="date"
+                    value={filterDate}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFilterDate(val);
+                      setFilterMonth(val ? val.substring(0, 7) : '');
+                    }}
                     className="px-2 py-1 rounded-lg border border-emerald-600/15 bg-white text-slate-700 focus:outline-none focus:border-emerald-600/40 text-[11px]"
                   />
                 )}

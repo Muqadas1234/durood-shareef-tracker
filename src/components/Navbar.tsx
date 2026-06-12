@@ -2,18 +2,35 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Sparkles, Menu, X, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { Sparkles, Menu, X, Plus, LogOut, User, Mail, Shield, Globe, ChevronDown } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
 import { useLanguage, Language } from '@/context/LanguageContext';
+import { useAuth } from '@/context/AuthContext';
+import NotificationBell from './NotificationBell';
 
 export default function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
   const { language, setLanguage, t } = useLanguage();
+  const { user, logout } = useAuth();
+
+  // Close profile dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const links = [
     { name: t('nav_home'), href: '/' },
     { name: t('nav_dashboard'), href: '/dashboard' },
+    { name: 'Events', href: '/events' },
   ];
 
   const isActive = (href: string) => {
@@ -63,16 +80,118 @@ export default function Navbar() {
               <Plus className="w-3.5 h-3.5" /> {t('nav_button')}
             </Link>
 
-            {/* Language Selector */}
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value as Language)}
-              className="bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-600/20 text-emerald-800 text-[11px] font-bold py-1 px-2.5 rounded-lg outline-none cursor-pointer transition-all duration-200"
-            >
-              <option value="en">English</option>
-              <option value="ur">اردو</option>
-              <option value="sd">سنڌي</option>
-            </select>
+            {/* Language Selector (only when logged out) */}
+            {!user && (
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as Language)}
+                className="bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-600/20 text-emerald-800 text-[11px] font-bold py-1 px-2.5 rounded-lg outline-none cursor-pointer transition-all duration-200"
+              >
+                <option value="en">English</option>
+                <option value="ur">اردو</option>
+                <option value="sd">سنڌي</option>
+              </select>
+            )}
+
+            {/* User Profile Dropdown (replaces separate /profile page) */}
+            {user ? (
+              <div className="flex items-center gap-2">
+                <NotificationBell />
+                <div className="relative border-l border-emerald-600/15 pl-4" ref={profileRef}>
+                <button
+                  onClick={() => setProfileOpen(!profileOpen)}
+                  className="flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-emerald-800 transition-colors cursor-pointer"
+                >
+                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 shrink-0">
+                    <User className="w-3.5 h-3.5" />
+                  </div>
+                  <span>{user.fullName.split(' ')[0]}</span>
+                  <ChevronDown className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                {/* Dropdown Panel */}
+                {profileOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-emerald-600/10 bg-white shadow-xl shadow-black/8 animate-fade-in-up z-50 overflow-hidden">
+                    
+                    {/* User Header */}
+                    <div className="px-4 pt-4 pb-3 border-b border-slate-100 bg-gradient-to-b from-emerald-50/60 to-transparent">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 border border-emerald-600/20 shrink-0">
+                          <User className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-[#0a3a2f] truncate">{user.fullName}</p>
+                          <p className="text-[10px] text-slate-500 font-semibold">Durood Tracker</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Details */}
+                    <div className="px-3 py-3 space-y-1.5">
+                      {/* Email */}
+                      <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-slate-50/80">
+                        <Mail className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-[9px] font-bold uppercase text-slate-400 tracking-wider">Email</p>
+                          <p className="text-[11px] font-semibold text-slate-700 truncate">{user.email}</p>
+                        </div>
+                      </div>
+
+                      {/* Admin Link */}
+                      {user.isAdmin && (
+                        <Link href="/admin" onClick={() => setProfileOpen(false)} className="flex items-center justify-between px-2.5 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200/50 hover:bg-emerald-100/80 transition-colors group cursor-pointer">
+                          <div className="flex items-center gap-2.5">
+                            <Shield className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                            <div>
+                              <p className="text-[9px] font-bold uppercase text-emerald-600 tracking-wider">Admin Area</p>
+                              <p className="text-[11px] font-bold text-emerald-900 group-hover:text-emerald-700 transition-colors">Go to Admin Panel</p>
+                            </div>
+                          </div>
+                          <span className="text-[10px] text-emerald-600 font-bold bg-white px-1.5 py-0.5 rounded border border-emerald-100">Open</span>
+                        </Link>
+                      )}
+
+                      {/* Language Picker */}
+                      <div className="px-2.5 py-2 rounded-xl bg-slate-50/80">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <Globe className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                          <p className="text-[9px] font-bold uppercase text-slate-400 tracking-wider">Language / زبان</p>
+                        </div>
+                        <select
+                          value={language}
+                          onChange={(e) => setLanguage(e.target.value as Language)}
+                          className="w-full py-1.5 px-2.5 text-[11px] font-bold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer"
+                        >
+                          <option value="en">English</option>
+                          <option value="ur">اردو (Urdu)</option>
+                          <option value="sd">سنڌي (Sindhi)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Logout Button */}
+                    <div className="px-3 pb-3">
+                      <button
+                        onClick={() => { setProfileOpen(false); logout(); }}
+                        className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 font-bold text-[11px] transition-colors cursor-pointer"
+                      >
+                        <LogOut className="w-3.5 h-3.5" /> Log Out
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+              </div>
+            ) : (
+              <div className="flex items-center border-l border-emerald-600/15 pl-4">
+                <Link
+                  href="/login"
+                  className="px-3.5 py-1.5 rounded-lg border border-emerald-600/30 hover:border-emerald-600/60 hover:bg-emerald-50/20 text-emerald-800 font-bold text-xs transition-all"
+                >
+                  Log In
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -114,19 +233,88 @@ export default function Navbar() {
               <Plus className="w-4 h-4" /> {t('nav_button')}
             </Link>
 
-            {/* Mobile Language Selector */}
-            <div className="flex items-center justify-between text-xs text-slate-500 font-bold px-1 mt-1">
-              <span>Language / زبان:</span>
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as Language)}
-                className="bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-600/20 text-emerald-800 text-[11px] font-bold py-1 px-2.5 rounded-lg outline-none cursor-pointer transition-all duration-200"
-              >
-                <option value="en">English</option>
-                <option value="ur">اردو</option>
-                <option value="sd">سنڌي</option>
-              </select>
-            </div>
+            {/* Mobile: User Profile Info Inline (replaces separate /profile) */}
+            {user ? (
+              <div className="rounded-2xl border border-emerald-600/10 bg-white/80 overflow-hidden">
+                {/* User Header */}
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-emerald-50/60 to-transparent">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 shrink-0">
+                    <User className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#0a3a2f] truncate">{user.fullName}</p>
+                    <p className="text-[10px] text-slate-500 font-semibold truncate">{user.email}</p>
+                  </div>
+                </div>
+                
+                {/* Admin Link */}
+                {user.isAdmin && (
+                  <Link href="/admin" onClick={() => setIsOpen(false)} className="flex items-center justify-between px-4 py-3 border-b border-slate-100 hover:bg-emerald-50/50 transition-colors cursor-pointer">
+                    <div className="flex items-center gap-2">
+                      <Shield className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                      <p className="text-[11px] font-bold text-emerald-800">Go to Admin Panel</p>
+                    </div>
+                    <span className="text-[9px] text-emerald-600 font-bold bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100 uppercase tracking-wider">Open</span>
+                  </Link>
+                )}
+
+                {/* Language Picker */}
+                <div className="px-4 py-2.5 border-b border-slate-100">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Globe className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Language / زبان</p>
+                    </div>
+                    <select
+                      value={language}
+                      onChange={(e) => setLanguage(e.target.value as Language)}
+                      className="bg-emerald-50 border border-emerald-600/20 text-emerald-800 text-[11px] font-bold py-1 px-2 rounded-lg outline-none cursor-pointer"
+                    >
+                      <option value="en">English</option>
+                      <option value="ur">اردو</option>
+                      <option value="sd">سنڌي</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Logout */}
+                <button
+                  onClick={() => { setIsOpen(false); logout(); }}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 text-red-600 font-bold text-[11px] hover:bg-red-50 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" /> Log Out
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Mobile Language Selector */}
+                <div className="flex items-center justify-between text-xs text-slate-500 font-bold px-1 mt-1">
+                  <span>Language / زبان:</span>
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value as Language)}
+                    className="bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-600/20 text-emerald-800 text-[11px] font-bold py-1 px-2.5 rounded-lg outline-none cursor-pointer transition-all duration-200"
+                  >
+                    <option value="en">English</option>
+                    <option value="ur">اردو</option>
+                    <option value="sd">سنڌي</option>
+                  </select>
+                </div>
+
+                {/* Login */}
+                <div className="border-t border-emerald-600/5 pt-2 mt-2">
+                  <div className="pt-1">
+                    <Link
+                      href="/login"
+                      onClick={() => setIsOpen(false)}
+                      className="flex w-full items-center justify-center py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-colors shadow-md shadow-emerald-600/10 cursor-pointer"
+                    >
+                      Log In
+                    </Link>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

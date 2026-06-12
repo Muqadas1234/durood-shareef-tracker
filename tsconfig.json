@@ -30,5 +30,11 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    "GlobalDuroodTrackerMobile",
+    "GlobalDuroodTrackerMobileApp",
+    "durood-tracker-mobile",
+    "flask-auth-system"
+  ]
 }

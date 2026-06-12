@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { AuthProvider } from "@/context/AuthContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,9 +34,11 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-[#fdfaf4]">
         <LanguageProvider>
-          <Navbar />
-          <div className="flex-grow">{children}</div>
-          <Footer />
+          <AuthProvider>
+            <Navbar />
+            <div className="flex-grow">{children}</div>
+            <Footer />
+          </AuthProvider>
         </LanguageProvider>
       </body>
     </html>

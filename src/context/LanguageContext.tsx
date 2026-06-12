@@ -18,6 +18,7 @@ const translations: Record<Language, Record<string, string>> = {
     nav_dashboard: 'Dashboard',
     nav_log: 'Log Durood',
     nav_leaderboard: 'Standings',
+    nav_profile: 'Profile',
     nav_button: 'Log Durood',
 
     // Home Page
@@ -137,6 +138,7 @@ const translations: Record<Language, Record<string, string>> = {
     nav_dashboard: 'ڈیش بورڈ',
     nav_log: 'درود لاگ کریں',
     nav_leaderboard: 'درجہ بندی',
+    nav_profile: 'پروفائل',
     nav_button: 'درود لاگ کریں',
 
     // Home Page
@@ -256,6 +258,7 @@ const translations: Record<Language, Record<string, string>> = {
     nav_dashboard: 'ڊيش بورڊ',
     nav_log: 'درود لاگ ڪريو',
     nav_leaderboard: 'درجه بندي',
+    nav_profile: 'پروفائل',
     nav_button: 'درود لاگ ڪريو',
 
     // Home Page

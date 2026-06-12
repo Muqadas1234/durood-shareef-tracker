@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# mobile app
+durood-tracker-mobile/
+
+# scratch scripts
+scratch/
+make_admin.js
+run_events_migration.js

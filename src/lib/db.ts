@@ -15,10 +15,14 @@ const isLocal = !connectionString || connectionString.includes('localhost') || c
 // Create connection pool
 export const pool = new Pool({
   connectionString,
-  // Disable SSL for local connections, but enable it for cloud databases (like Neon)
   ssl: isLocal ? false : { rejectUnauthorized: false },
-  // Connection limits
-  max: 10,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000
+  max: 20,
+  idleTimeoutMillis: 15000,
+  connectionTimeoutMillis: 15000 // 15 seconds timeout to allow serverless DB to wake up
 });
+
+// Catch pool errors to prevent process terminations
+pool.on('error', (err) => {
+  console.error('Unexpected database pool error:', err);
+});
+

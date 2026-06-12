@@ -10,6 +10,7 @@ import {
   Users, ArrowRight, HelpCircle, Play, Pause
 } from 'lucide-react';
 import Image from 'next/image';
+import FeaturedEvents from '@/components/FeaturedEvents';
 
 export default function Home() {
   const { totalCount, totalSubmissions, loading, dbErrorType, error } = useDuroodTracker();
@@ -219,6 +220,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Featured Events Section */}
+      <FeaturedEvents />
 
       {/* 5. Hadith Quote Section */}
       <section className="max-w-5xl mx-auto w-full mb-16">
