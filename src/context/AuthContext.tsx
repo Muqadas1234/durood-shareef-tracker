@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (data.success) {
         await refetchUser();
-        router.push('/dashboard');
+        router.push('/');
         return { success: true };
       } else {
         return {

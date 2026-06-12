@@ -32,7 +32,7 @@ export default function LoginPage() {
   // Redirect if already authenticated
   useEffect(() => {
     if (user) {
-      router.push('/dashboard');
+      router.push('/');
       router.refresh();
     }
   }, [user, router]);
@@ -47,7 +47,7 @@ export default function LoginPage() {
 
     if (result.success) {
       setSuccess('Logged in successfully!');
-      router.push('/dashboard');
+      router.push('/');
     } else {
       setError(result.error || 'Invalid email or password');
       if (result.requiresVerification) {
@@ -70,7 +70,7 @@ export default function LoginPage() {
     if (result.success) {
       setSuccess('Google OAuth Login successful!');
       setGoogleLoading(false);
-      router.push('/dashboard');
+      router.push('/');
       router.refresh();
     } else {
       setError(result.error || 'Failed to authenticate via Google OAuth');

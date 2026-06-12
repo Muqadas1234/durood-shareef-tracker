@@ -63,7 +63,7 @@ export function middleware(request: NextRequest) {
 
   // 3. If authenticated and trying to hit authentication pages (e.g. login/signup) -> Redirect to /dashboard
   if (isAuthRoute && isAuthenticated) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    return NextResponse.redirect(new URL('/', request.url));
   }
 
   return NextResponse.next();
