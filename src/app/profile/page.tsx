@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage, Language } from '@/context/LanguageContext';
-import { User, Mail, Globe, LogOut, Shield, ChevronLeft, Save, Lock } from 'lucide-react';
+import { User, Globe, LogOut, ChevronLeft, Save, Lock } from 'lucide-react';
 import Link from 'next/link';
 
 export default function ProfilePage() {
@@ -105,13 +105,13 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-64px)] flex flex-col items-center justify-start py-10 px-4 relative overflow-hidden bg-[#fdfaf4]">
+    <div className="min-h-[calc(100vh-64px)] flex items-center justify-center p-4 relative overflow-hidden bg-[#fdfaf4]">
       {/* Background decorations */}
       <div className="absolute top-[-10%] right-[-10%] w-[350px] h-[350px] rounded-full bg-emerald-600/5 blur-3xl" />
       <div className="absolute bottom-[-10%] left-[-10%] w-[350px] h-[350px] rounded-full bg-emerald-700/5 blur-3xl" />
 
       {/* Card container */}
-      <div className="w-full max-w-md p-5 sm:p-6 rounded-2xl border border-emerald-600/10 bg-white/70 backdrop-blur-md shadow-xl z-10 animate-fade-in-up">
+      <div className="w-full max-w-sm p-5 rounded-2xl border border-emerald-600/10 bg-white/70 backdrop-blur-md shadow-xl z-10 animate-fade-in-up">
         
         {/* Back navigation */}
         <Link 
@@ -122,42 +122,17 @@ export default function ProfilePage() {
         </Link>
 
         {/* Header Section */}
-        <div className="text-center mb-6">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 mb-2 border border-emerald-600/20">
-            <User className="h-6 w-6" />
+        <div className="text-center mb-4">
+          <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 mb-1 border border-emerald-600/20">
+            <User className="h-5 w-5" />
           </div>
-          <h2 className="text-lg font-bold tracking-tight text-[#0a3a2f]">{user.fullName}</h2>
-          <p className="text-[11px] text-slate-500 font-semibold mt-0.5">Durood Tracker Settings</p>
-        </div>
-
-        {/* Info Grid (Email / Privilege) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-          {/* Email */}
-          <div className="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 bg-white/40">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 shrink-0">
-              <Mail className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[9px] font-bold uppercase text-slate-400 tracking-wider">Email</p>
-              <p className="text-xs font-semibold text-slate-700 truncate max-w-[120px]">{user.email}</p>
-            </div>
-          </div>
-
-          {/* Account Type */}
-          <div className="flex items-center gap-3 p-2.5 rounded-xl border border-slate-100 bg-white/40">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 shrink-0">
-              <Shield className="h-4 w-4" />
-            </div>
-            <div>
-              <p className="text-[9px] font-bold uppercase text-slate-400 tracking-wider">Role</p>
-              <p className="text-xs font-bold text-slate-700">{user.isAdmin ? 'Administrator' : 'Reciter'}</p>
-            </div>
-          </div>
+          <h2 className="text-base font-bold tracking-tight text-[#0a3a2f]">{user.fullName}</h2>
+          <p className="text-[10px] text-slate-500 font-semibold mt-0.5 truncate">{user.email} • {user.isAdmin ? 'Admin' : 'Reciter'}</p>
         </div>
 
         {/* Edit Username Section */}
-        <form onSubmit={handleUpdateProfile} className="p-3.5 rounded-xl border border-slate-100 bg-white/40 mb-4 space-y-2.5">
-          <label className="block text-[10px] font-bold uppercase text-slate-500 tracking-wider">Update Profile Name</label>
+        <form onSubmit={handleUpdateProfile} className="p-3 rounded-xl border border-slate-100 bg-white/40 mb-3 space-y-2">
+          <label className="block text-[9px] font-bold uppercase text-slate-500 tracking-wider">Update Profile Name</label>
           <div className="flex gap-2">
             <input
               type="text"
@@ -165,27 +140,27 @@ export default function ProfilePage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Your Full Name"
-              className="flex-1 px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+              className="flex-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
             />
             <button
               type="submit"
               disabled={profileLoading}
-              className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors disabled:opacity-50"
+              className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors disabled:opacity-50"
             >
-              <Save className="w-3.5 h-3.5" /> Save
+              <Save className="w-3 h-3" /> Save
             </button>
           </div>
-          {profileSuccess && <p className="text-[10px] text-emerald-700 font-semibold">{profileSuccess}</p>}
-          {profileError && <p className="text-[10px] text-red-600 font-semibold">{profileError}</p>}
+          {profileSuccess && <p className="text-[9px] text-emerald-700 font-semibold">{profileSuccess}</p>}
+          {profileError && <p className="text-[9px] text-red-600 font-semibold">{profileError}</p>}
         </form>
 
         {/* Change Password Section */}
-        <form onSubmit={handleChangePassword} className="p-3.5 rounded-xl border border-slate-100 bg-white/40 mb-5 space-y-2.5">
-          <label className="block text-[10px] font-bold uppercase text-slate-500 tracking-wider">Change Password</label>
+        <form onSubmit={handleChangePassword} className="p-3 rounded-xl border border-slate-100 bg-white/40 mb-3 space-y-2">
+          <label className="block text-[9px] font-bold uppercase text-slate-500 tracking-wider">Change Password</label>
           
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-              <Lock className="h-3.5 w-3.5" />
+            <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
+              <Lock className="h-3 w-3" />
             </span>
             <input
               type="password"
@@ -193,13 +168,13 @@ export default function ProfilePage() {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Current Password"
-              className="w-full pl-9 pr-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+              className="w-full pl-8 pr-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
             />
           </div>
 
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-              <Lock className="h-3.5 w-3.5" />
+            <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
+              <Lock className="h-3 w-3" />
             </span>
             <input
               type="password"
@@ -207,33 +182,33 @@ export default function ProfilePage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="New Password (min 6 chars)"
-              className="w-full pl-9 pr-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+              className="w-full pl-8 pr-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
             />
           </div>
 
           <button
             type="submit"
             disabled={passLoading}
-            className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold cursor-pointer transition-colors disabled:opacity-50"
+            className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold cursor-pointer transition-colors disabled:opacity-50"
           >
-            {passLoading ? 'Updating password...' : 'Update Password'}
+            {passLoading ? 'Updating...' : 'Update Password'}
           </button>
           
-          {passSuccess && <p className="text-[10px] text-emerald-700 font-semibold">{passSuccess}</p>}
-          {passError && <p className="text-[10px] text-red-600 font-semibold">{passError}</p>}
+          {passSuccess && <p className="text-[9px] text-emerald-700 font-semibold">{passSuccess}</p>}
+          {passError && <p className="text-[9px] text-red-600 font-semibold">{passError}</p>}
         </form>
 
         {/* Settings / Language Picker */}
-        <div className="p-3.5 rounded-xl border border-slate-100 bg-white/40 space-y-2.5 mb-5">
-          <label className="block text-[10px] font-bold uppercase text-slate-500 tracking-wider">Language / زبان منتخب کریں</label>
+        <div className="p-3 rounded-xl border border-slate-100 bg-white/40 space-y-2 mb-4">
+          <label className="block text-[9px] font-bold uppercase text-slate-500 tracking-wider">Language / زبان منتخب کریں</label>
           <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-              <Globe className="h-4 w-4" />
+            <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
+              <Globe className="h-3.5 w-3.5" />
             </span>
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value as Language)}
-              className="w-full pl-9 pr-4 py-1.5 text-xs font-bold rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all cursor-pointer"
+              className="w-full pl-8 pr-3 py-1 text-xs font-bold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all cursor-pointer"
             >
               <option value="en">English</option>
               <option value="ur">اردو (Urdu)</option>
@@ -245,9 +220,9 @@ export default function ProfilePage() {
         {/* Action button */}
         <button
           onClick={logout}
-          className="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 font-bold text-xs transition-colors cursor-pointer"
+          className="w-full flex items-center justify-center gap-1.5 py-1.5 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 font-bold text-xs transition-colors cursor-pointer"
         >
-          <LogOut className="w-4 h-4" /> Log Out
+          <LogOut className="w-3.5 h-3.5" /> Log Out
         </button>
 
       </div>
