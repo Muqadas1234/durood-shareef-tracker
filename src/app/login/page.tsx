@@ -16,7 +16,7 @@ const GoogleIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
 );
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const router = useRouter();
 
   // Credentials form states
@@ -28,6 +28,14 @@ export default function LoginPage() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (user) {
+      router.push('/dashboard');
+      router.refresh();
+    }
+  }, [user, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +69,9 @@ export default function LoginPage() {
 
     if (result.success) {
       setSuccess('Google OAuth Login successful!');
+      setGoogleLoading(false);
       router.push('/dashboard');
+      router.refresh();
     } else {
       setError(result.error || 'Failed to authenticate via Google OAuth');
       setGoogleLoading(false);
