@@ -12,6 +12,9 @@ export default function ProfilePage() {
   const { language, setLanguage, t } = useLanguage();
   const router = useRouter();
 
+  // Active Tab state
+  const [activeTab, setActiveTab] = useState<'profile' | 'password' | 'language'>('profile');
+
   // Profile Edit states
   const [fullName, setFullName] = useState('');
   const [profileLoading, setProfileLoading] = useState(false);
@@ -123,98 +126,134 @@ export default function ProfilePage() {
 
         {/* Header Section */}
         <div className="text-center mb-4">
-          <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 mb-1 border border-emerald-600/20">
-            <User className="h-5 w-5" />
+          <div className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600/10 text-emerald-700 mb-1 border border-emerald-600/20">
+            <User className="h-4.5 w-4.5" />
           </div>
           <h2 className="text-base font-bold tracking-tight text-[#0a3a2f]">{user.fullName}</h2>
           <p className="text-[10px] text-slate-500 font-semibold mt-0.5 truncate">{user.email} • {user.isAdmin ? 'Admin' : 'Reciter'}</p>
         </div>
 
-        {/* Edit Username Section */}
-        <form onSubmit={handleUpdateProfile} className="p-3 rounded-xl border border-slate-100 bg-white/40 mb-3 space-y-2">
-          <label className="block text-[9px] font-bold uppercase text-slate-500 tracking-wider">Update Profile Name</label>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              required
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Your Full Name"
-              className="flex-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
-            />
-            <button
-              type="submit"
-              disabled={profileLoading}
-              className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors disabled:opacity-50"
-            >
-              <Save className="w-3 h-3" /> Save
-            </button>
-          </div>
-          {profileSuccess && <p className="text-[9px] text-emerald-700 font-semibold">{profileSuccess}</p>}
-          {profileError && <p className="text-[9px] text-red-600 font-semibold">{profileError}</p>}
-        </form>
-
-        {/* Change Password Section */}
-        <form onSubmit={handleChangePassword} className="p-3 rounded-xl border border-slate-100 bg-white/40 mb-3 space-y-2">
-          <label className="block text-[9px] font-bold uppercase text-slate-500 tracking-wider">Change Password</label>
-          
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
-              <Lock className="h-3 w-3" />
-            </span>
-            <input
-              type="password"
-              required
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="Current Password"
-              className="w-full pl-8 pr-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
-            />
-          </div>
-
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
-              <Lock className="h-3 w-3" />
-            </span>
-            <input
-              type="password"
-              required
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="New Password (min 6 chars)"
-              className="w-full pl-8 pr-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
-            />
-          </div>
-
+        {/* Tabs Control */}
+        <div className="flex border-b border-slate-100 mb-4 text-xs font-bold gap-2">
           <button
-            type="submit"
-            disabled={passLoading}
-            className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold cursor-pointer transition-colors disabled:opacity-50"
+            type="button"
+            onClick={() => setActiveTab('profile')}
+            className={`flex-1 pb-2 text-center transition-colors cursor-pointer ${activeTab === 'profile' ? 'text-emerald-700 border-b-2 border-emerald-600' : 'text-slate-400 hover:text-slate-600'}`}
           >
-            {passLoading ? 'Updating...' : 'Update Password'}
+            Name
           </button>
-          
-          {passSuccess && <p className="text-[9px] text-emerald-700 font-semibold">{passSuccess}</p>}
-          {passError && <p className="text-[9px] text-red-600 font-semibold">{passError}</p>}
-        </form>
+          <button
+            type="button"
+            onClick={() => setActiveTab('password')}
+            className={`flex-1 pb-2 text-center transition-colors cursor-pointer ${activeTab === 'password' ? 'text-emerald-700 border-b-2 border-emerald-600' : 'text-slate-400 hover:text-slate-600'}`}
+          >
+            Password
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('language')}
+            className={`flex-1 pb-2 text-center transition-colors cursor-pointer ${activeTab === 'language' ? 'text-emerald-700 border-b-2 border-emerald-600' : 'text-slate-400 hover:text-slate-600'}`}
+          >
+            Language
+          </button>
+        </div>
 
-        {/* Settings / Language Picker */}
-        <div className="p-3 rounded-xl border border-slate-100 bg-white/40 space-y-2 mb-4">
-          <label className="block text-[9px] font-bold uppercase text-slate-500 tracking-wider">Language / زبان منتخب کریں</label>
-          <div className="relative">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
-              <Globe className="h-3.5 w-3.5" />
-            </span>
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value as Language)}
-              className="w-full pl-8 pr-3 py-1 text-xs font-bold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all cursor-pointer"
-            >
-              <option value="en">English</option>
-              <option value="ur">اردو (Urdu)</option>
-              <option value="sd">سنڌي (Sindhi)</option>
-            </select>
-          </div>
+        {/* Tab Contents */}
+        <div className="mb-5 min-h-[110px] flex flex-col justify-center">
+          
+          {/* Tab 1: Profile Name */}
+          {activeTab === 'profile' && (
+            <form onSubmit={handleUpdateProfile} className="space-y-2 animate-fade-in-up">
+              <label className="block text-[9px] font-bold uppercase text-slate-500 tracking-wider">Update Profile Name</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your Full Name"
+                  className="flex-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
+                />
+                <button
+                  type="submit"
+                  disabled={profileLoading}
+                  className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors disabled:opacity-50 shrink-0"
+                >
+                  <Save className="w-3 h-3" /> Save
+                </button>
+              </div>
+              {profileSuccess && <p className="text-[9px] text-emerald-700 font-semibold mt-1">{profileSuccess}</p>}
+              {profileError && <p className="text-[9px] text-red-600 font-semibold mt-1">{profileError}</p>}
+            </form>
+          )}
+
+          {/* Tab 2: Change Password */}
+          {activeTab === 'password' && (
+            <form onSubmit={handleChangePassword} className="space-y-2 animate-fade-in-up">
+              <label className="block text-[9px] font-bold uppercase text-slate-500 tracking-wider">Change Password</label>
+              
+              <div className="relative">
+                <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
+                  <Lock className="h-3 w-3" />
+                </span>
+                <input
+                  type="password"
+                  required
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Current Password"
+                  className="w-full pl-8 pr-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
+                />
+              </div>
+
+              <div className="relative">
+                <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
+                  <Lock className="h-3 w-3" />
+                </span>
+                <input
+                  type="password"
+                  required
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="New Password (min 6 chars)"
+                  className="w-full pl-8 pr-2.5 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={passLoading}
+                className="w-full py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold cursor-pointer transition-colors disabled:opacity-50"
+              >
+                {passLoading ? 'Updating...' : 'Update Password'}
+              </button>
+              
+              {passSuccess && <p className="text-[9px] text-emerald-700 font-semibold mt-1">{passSuccess}</p>}
+              {passError && <p className="text-[9px] text-red-600 font-semibold mt-1">{passError}</p>}
+            </form>
+          )}
+
+          {/* Tab 3: Language Selector */}
+          {activeTab === 'language' && (
+            <div className="space-y-2 animate-fade-in-up">
+              <label className="block text-[9px] font-bold uppercase text-slate-500 tracking-wider">Language / زبان منتخب کریں</label>
+              <div className="relative">
+                <span className="absolute inset-y-0 left-0 flex items-center pl-2.5 text-slate-400">
+                  <Globe className="h-3.5 w-3.5" />
+                </span>
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value as Language)}
+                  className="w-full pl-8 pr-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all cursor-pointer"
+                >
+                  <option value="en">English</option>
+                  <option value="ur">اردو (Urdu)</option>
+                  <option value="sd">سنڌي (Sindhi)</option>
+                </select>
+              </div>
+            </div>
+          )}
+
         </div>
 
         {/* Action button */}
