@@ -128,6 +128,18 @@ export default function Navbar() {
 
                     {/* Details */}
                     <div className="px-3 py-3 space-y-1.5">
+                      {/* Edit Profile Link */}
+                      <Link href="/profile" onClick={() => setProfileOpen(false)} className="flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-50/80 border border-slate-100 hover:bg-slate-100/80 transition-colors group cursor-pointer">
+                        <div className="flex items-center gap-2.5">
+                          <User className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                          <div>
+                            <p className="text-[9px] font-bold uppercase text-slate-400 tracking-wider">Account Settings</p>
+                            <p className="text-[11px] font-bold text-slate-700 group-hover:text-emerald-800 transition-colors">Edit Profile & Password</p>
+                          </div>
+                        </div>
+                        <span className="text-[10px] text-emerald-600 font-bold bg-white px-1.5 py-0.5 rounded border border-emerald-100">Edit</span>
+                      </Link>
+
                       {/* Email */}
                       <div className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-slate-50/80">
                         <Mail className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
@@ -246,6 +258,15 @@ export default function Navbar() {
                     <p className="text-[10px] text-slate-500 font-semibold truncate">{user.email}</p>
                   </div>
                 </div>
+
+                {/* Edit Profile Link */}
+                <Link href="/profile" onClick={() => setIsOpen(false)} className="flex items-center justify-between px-4 py-3 border-b border-slate-100 hover:bg-emerald-50/50 transition-colors cursor-pointer">
+                  <div className="flex items-center gap-2">
+                    <User className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <p className="text-[11px] font-bold text-slate-700">Account Settings</p>
+                  </div>
+                  <span className="text-[9px] text-emerald-600 font-bold bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100 uppercase tracking-wider">Edit</span>
+                </Link>
                 
                 {/* Admin Link */}
                 {user.isAdmin && (
