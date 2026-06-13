@@ -199,28 +199,28 @@ export default function Home() {
           {/* Virtue 1 */}
           <div className="bg-emerald-50/40 border border-emerald-600/10 shadow-3xs rounded-2xl p-6 text-center hover:scale-102 hover:bg-emerald-50/60 transition-all duration-300">
             <div className="w-12 h-12 rounded-full bg-emerald-600/10 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">1</div>
-            <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
+            <p className="font-urdu text-[13px] md:text-sm text-emerald-950 font-semibold leading-relaxed mb-2">
               {t('home_virtue_1')}
             </p>
-            <p className="text-[11px] text-emerald-850/60 font-semibold">{t('home_virtue_1_sub')}</p>
+            <p className="text-[10px] md:text-[11px] text-slate-500 font-semibold">{t('home_virtue_1_sub')}</p>
           </div>
 
           {/* Virtue 2 */}
           <div className="bg-emerald-50/40 border border-emerald-600/10 shadow-3xs rounded-2xl p-6 text-center hover:scale-102 hover:bg-emerald-50/60 transition-all duration-300">
             <div className="w-12 h-12 rounded-full bg-emerald-600/10 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">2</div>
-            <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
+            <p className="font-urdu text-[13px] md:text-sm text-emerald-950 font-semibold leading-relaxed mb-2">
               {t('home_virtue_2')}
             </p>
-            <p className="text-[11px] text-emerald-850/60 font-semibold">{t('home_virtue_2_sub')}</p>
+            <p className="text-[10px] md:text-[11px] text-slate-500 font-semibold">{t('home_virtue_2_sub')}</p>
           </div>
 
           {/* Virtue 3 */}
           <div className="bg-emerald-50/40 border border-emerald-600/10 shadow-3xs rounded-2xl p-6 text-center hover:scale-102 hover:bg-emerald-50/60 transition-all duration-300">
             <div className="w-12 h-12 rounded-full bg-emerald-600/10 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">3</div>
-            <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
+            <p className="font-urdu text-[13px] md:text-sm text-emerald-950 font-semibold leading-relaxed mb-2">
               {t('home_virtue_3')}
             </p>
-            <p className="text-[11px] text-emerald-850/60 font-semibold">{t('home_virtue_3_sub')}</p>
+            <p className="text-[10px] md:text-[11px] text-slate-500 font-semibold">{t('home_virtue_3_sub')}</p>
           </div>
         </div>
       </section>
