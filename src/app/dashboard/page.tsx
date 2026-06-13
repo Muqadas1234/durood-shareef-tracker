@@ -225,23 +225,53 @@ export default function DashboardPage() {
   const [filterDate, setFilterDate] = useState<string>('');
   const [filterWeek, setFilterWeek] = useState<string>('');
   const [filterMonth, setFilterMonth] = useState<string>('');
+  const [selectedCountry, setSelectedCountry] = useState<string>('');
+  const [selectedCity, setSelectedCity] = useState<string>('');
+  const [expandedLocations, setExpandedLocations] = useState<Record<string, boolean>>({});
   const [mounted, setMounted] = useState(false);
+
+  const toggleLocationExpand = (locKey: string) => {
+    setExpandedLocations((prev) => ({
+      ...prev,
+      [locKey]: !prev[locKey]
+    }));
+  };
 
   const handleBreakdownTabChange = (tab: 'daily' | 'weekly' | 'monthly') => {
     setBreakdownTab(tab);
     setFilterDate('');
     setFilterWeek('');
     setFilterMonth('');
+    setSelectedCountry('');
+    setSelectedCity('');
   };
 
+  const uniqueCountries = Array.from(
+    new Set(dailyLocationData.map((item) => item.country?.trim()))
+  ).filter(Boolean).sort();
+
+  const uniqueCities = Array.from(
+    new Set(
+      dailyLocationData
+        .filter((item) => !selectedCountry || item.country?.trim().toLowerCase() === selectedCountry.toLowerCase())
+        .map((item) => item.city?.trim())
+    )
+  ).filter(Boolean).sort();
+
   const filteredData = dailyLocationData.filter((item) => {
+    let matchesTime = true;
     if (breakdownTab === 'daily') {
-      return filterDate ? item.date === filterDate : true;
+      matchesTime = filterDate ? item.date === filterDate : true;
     } else if (breakdownTab === 'weekly') {
-      return filterWeek ? getWeekString(item.date) === filterWeek : true;
+      matchesTime = filterWeek ? getWeekString(item.date) === filterWeek : true;
     } else {
-      return filterMonth ? item.date.substring(0, 7) === filterMonth : true;
+      matchesTime = filterMonth ? item.date.substring(0, 7) === filterMonth : true;
     }
+
+    const matchesCountry = selectedCountry ? item.country?.trim().toLowerCase() === selectedCountry.toLowerCase() : true;
+    const matchesCity = selectedCity ? item.city?.trim().toLowerCase() === selectedCity.toLowerCase() : true;
+
+    return matchesTime && matchesCountry && matchesCity;
   });
 
   const getRankBadgeClass = (index: number) => {
@@ -569,7 +599,7 @@ export default function DashboardPage() {
               </div>
 
               {/* Date/Week/Month Filter Picker */}
-              <div className="flex items-center gap-2 text-[11px]">
+              <div className="flex items-center gap-2 text-[11px] flex-wrap">
                 <span className="text-slate-500 font-bold">
                   {breakdownTab === 'daily'
                     ? t('dash_filter_date')
@@ -618,6 +648,58 @@ export default function DashboardPage() {
                     className="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 hover:text-red-900 transition-colors font-bold cursor-pointer"
                   >
                     {t('dash_clear_filter')}
+                  </button>
+                )}
+              </div>
+
+              {/* Country & City Dropdowns */}
+              <div className="flex items-center gap-2 text-[11px] flex-wrap border-l border-slate-200 pl-3">
+                {/* Select Country */}
+                <div className="flex items-center gap-1">
+                  <span className="text-slate-500 font-bold">Country:</span>
+                  <select
+                    value={selectedCountry}
+                    onChange={(e) => {
+                      setSelectedCountry(e.target.value);
+                      setSelectedCity('');
+                    }}
+                    className="px-2 py-1 rounded-lg border border-emerald-600/15 bg-white text-slate-700 focus:outline-none focus:border-emerald-600/40 text-[11px] font-semibold"
+                  >
+                    <option value="">All Countries</option>
+                    {uniqueCountries.map((country) => (
+                      <option key={country} value={country}>
+                        {country}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Select City */}
+                <div className="flex items-center gap-1">
+                  <span className="text-slate-500 font-bold">City:</span>
+                  <select
+                    value={selectedCity}
+                    onChange={(e) => setSelectedCity(e.target.value)}
+                    className="px-2 py-1 rounded-lg border border-emerald-600/15 bg-white text-slate-700 focus:outline-none focus:border-emerald-600/40 text-[11px] font-semibold"
+                  >
+                    <option value="">All Cities</option>
+                    {uniqueCities.map((city) => (
+                      <option key={city} value={city}>
+                        {city}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {(selectedCountry || selectedCity) && (
+                  <button
+                    onClick={() => {
+                      setSelectedCountry('');
+                      setSelectedCity('');
+                    }}
+                    className="px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 transition-colors font-bold cursor-pointer"
+                  >
+                    Clear Geo
                   </button>
                 )}
               </div>
@@ -687,40 +769,50 @@ export default function DashboardPage() {
                         </div>
 
                         {/* Recitations Log Timeline */}
-                        {loc.details && loc.details.length > 0 && (
-                          <div className="pl-6 border-l-2 border-emerald-600/10 ml-4 mt-2.5 space-y-2">
-                            {loc.details.slice(0, 5).map((detail, idx) => (
-                              <div 
-                                key={idx} 
-                                className="relative flex items-center justify-between gap-3 text-[11px] md:text-xs py-2 px-3 rounded-lg bg-white/45 hover:bg-white/75 border border-emerald-650/5 hover:border-emerald-600/10 transition-all group/item shadow-3xs"
-                              >
-                                {/* Timeline Node Dot */}
-                                <div className="absolute -left-[27px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-500 border border-white group-hover/item:scale-125 transition-transform" />
+                        {loc.details && loc.details.length > 0 && (() => {
+                          const locKey = `${period.key}-${loc.city.trim()}-${loc.country.trim()}`;
+                          const isExpanded = !!expandedLocations[locKey];
+                          const visibleDetails = isExpanded ? loc.details : loc.details.slice(0, 5);
 
-                                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                                  <span className="font-extrabold text-[#092e20] truncate">
-                                    {detail.name}
-                                  </span>
-                                  <span className="text-[9px] md:text-[10px] text-slate-400 font-bold select-none">
-                                    {language === 'en' ? 'recited' : language === 'ur' ? 'نے تلاوت کی' : 'پڙهيو'}
-                                  </span>
-                                  <span className="font-mono font-black text-emerald-700 bg-emerald-50/50 border border-emerald-600/5 px-2 py-0.5 rounded-md text-[10px] md:text-[11px] tracking-tight">
-                                    +{detail.count.toLocaleString()}
-                                  </span>
-                                </div>
+                          return (
+                            <div className="pl-6 border-l-2 border-emerald-600/10 ml-4 mt-2.5 space-y-2">
+                              {visibleDetails.map((detail, idx) => (
+                                <div 
+                                  key={idx} 
+                                  className="relative flex items-center justify-between gap-3 text-[11px] md:text-xs py-2 px-3 rounded-lg bg-white/45 hover:bg-white/75 border border-emerald-650/5 hover:border-emerald-600/10 transition-all group/item shadow-3xs"
+                                >
+                                  {/* Timeline Node Dot */}
+                                  <div className="absolute -left-[27px] top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-500 border border-white group-hover/item:scale-125 transition-transform" />
 
-                                <div className="text-[9px] md:text-[10px] text-slate-450 font-bold font-mono shrink-0 select-none">
-                                  {formatLogDateTime(detail.created_at, language)}
+                                  <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+                                    <span className="font-extrabold text-[#092e20] truncate">
+                                      {detail.name}
+                                    </span>
+                                    <span className="text-[9px] md:text-[10px] text-slate-400 font-bold select-none">
+                                      {language === 'en' ? 'recited' : language === 'ur' ? 'نے تلاوت کی' : 'پڙهيو'}
+                                    </span>
+                                    <span className="font-mono font-black text-emerald-700 bg-emerald-50/50 border border-emerald-600/5 px-2 py-0.5 rounded-md text-[10px] md:text-[11px] tracking-tight">
+                                      +{detail.count.toLocaleString()}
+                                    </span>
+                                  </div>
+
+                                  <div className="text-[9px] md:text-[10px] text-slate-450 font-bold font-mono shrink-0 select-none">
+                                    {formatLogDateTime(detail.created_at, language)}
+                                  </div>
                                 </div>
-                              </div>
-                            ))}
-                            {loc.details.length > 5 && (
-                              <p className="text-[9px] text-slate-400 font-bold italic pl-2">
-                                + {loc.details.length - 5} {language === 'en' ? 'more contributions' : language === 'ur' ? 'مزید تلاوتیں' : 'وڌيڪ تلاوتون'}
-                              </p>
-                            )}
-                          </div>
-                        )}
+                              ))}
+                              {loc.details.length > 5 && (
+                                <button
+                                  type="button"
+                                  onClick={() => toggleLocationExpand(locKey)}
+                                  className="text-[10px] text-emerald-700 hover:text-emerald-900 font-bold pl-2 flex items-center gap-1 hover:underline cursor-pointer"
+                                >
+                                  {isExpanded ? 'Show Less' : `+ Show ${loc.details.length - 5} More logs`}
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
                     ))}
                   </div>
