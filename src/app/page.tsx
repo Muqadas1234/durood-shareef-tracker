@@ -197,8 +197,8 @@ export default function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Virtue 1 */}
-          <div className="glass-card rounded-2xl p-6 text-center hover:scale-102 transition-all duration-300">
-            <div className="w-12 h-12 rounded-full bg-emerald-650/10 text-emerald-750 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">1</div>
+          <div className="bg-gradient-to-br from-[#f4fbf7] to-emerald-50/30 border border-emerald-650/15 shadow-2xs rounded-2xl p-6 text-center hover:scale-102 transition-all duration-300">
+            <div className="w-12 h-12 rounded-full bg-emerald-655/15 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">1</div>
             <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
               {t('home_virtue_1')}
             </p>
@@ -206,8 +206,8 @@ export default function Home() {
           </div>
 
           {/* Virtue 2 */}
-          <div className="glass-card rounded-2xl p-6 text-center hover:scale-102 transition-all duration-300">
-            <div className="w-12 h-12 rounded-full bg-emerald-650/10 text-emerald-750 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">2</div>
+          <div className="bg-gradient-to-br from-[#f4fbf7] to-emerald-50/30 border border-emerald-650/15 shadow-2xs rounded-2xl p-6 text-center hover:scale-102 transition-all duration-300">
+            <div className="w-12 h-12 rounded-full bg-emerald-655/15 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">2</div>
             <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
               {t('home_virtue_2')}
             </p>
@@ -215,8 +215,8 @@ export default function Home() {
           </div>
 
           {/* Virtue 3 */}
-          <div className="glass-card rounded-2xl p-6 text-center hover:scale-102 transition-all duration-300">
-            <div className="w-12 h-12 rounded-full bg-emerald-650/10 text-emerald-750 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">3</div>
+          <div className="bg-gradient-to-br from-[#f4fbf7] to-emerald-50/30 border border-emerald-650/15 shadow-2xs rounded-2xl p-6 text-center hover:scale-102 transition-all duration-300">
+            <div className="w-12 h-12 rounded-full bg-emerald-655/15 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">3</div>
             <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
               {t('home_virtue_3')}
             </p>
