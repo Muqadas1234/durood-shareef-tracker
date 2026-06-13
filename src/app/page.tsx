@@ -197,8 +197,8 @@ export default function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Virtue 1 */}
-          <div className="bg-white border-t-4 border-emerald-600 shadow-sm shadow-emerald-500/5 rounded-2xl p-6 text-center hover:scale-102 hover:shadow-md hover:shadow-emerald-600/10 transition-all duration-300">
-            <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">1</div>
+          <div className="bg-emerald-50/40 border border-emerald-600/10 shadow-3xs rounded-2xl p-6 text-center hover:scale-102 hover:bg-emerald-50/60 transition-all duration-300">
+            <div className="w-12 h-12 rounded-full bg-emerald-600/10 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">1</div>
             <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
               {t('home_virtue_1')}
             </p>
@@ -206,8 +206,8 @@ export default function Home() {
           </div>
 
           {/* Virtue 2 */}
-          <div className="bg-white border-t-4 border-emerald-600 shadow-sm shadow-emerald-500/5 rounded-2xl p-6 text-center hover:scale-102 hover:shadow-md hover:shadow-emerald-600/10 transition-all duration-300">
-            <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">2</div>
+          <div className="bg-emerald-50/40 border border-emerald-600/10 shadow-3xs rounded-2xl p-6 text-center hover:scale-102 hover:bg-emerald-50/60 transition-all duration-300">
+            <div className="w-12 h-12 rounded-full bg-emerald-600/10 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">2</div>
             <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
               {t('home_virtue_2')}
             </p>
@@ -215,8 +215,8 @@ export default function Home() {
           </div>
 
           {/* Virtue 3 */}
-          <div className="bg-white border-t-4 border-emerald-600 shadow-sm shadow-emerald-500/5 rounded-2xl p-6 text-center hover:scale-102 hover:shadow-md hover:shadow-emerald-600/10 transition-all duration-300">
-            <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">3</div>
+          <div className="bg-emerald-50/40 border border-emerald-600/10 shadow-3xs rounded-2xl p-6 text-center hover:scale-102 hover:bg-emerald-50/60 transition-all duration-300">
+            <div className="w-12 h-12 rounded-full bg-emerald-600/10 text-emerald-800 text-base font-extrabold flex items-center justify-center mb-4 mx-auto font-mono">3</div>
             <p className="font-urdu text-sm md:text-base text-emerald-950 font-bold leading-relaxed mb-2">
               {t('home_virtue_3')}
             </p>
