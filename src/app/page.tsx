@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useDuroodTracker } from '@/hooks/useDuroodTracker';
 import { DatabaseAlertBanner } from '@/components/DatabaseAlertBanner';
 import { useLanguage } from '@/context/LanguageContext';
+import { useAuth } from '@/context/AuthContext';
 import { 
   Award, TrendingUp, Send, BookOpen, 
   Users, ArrowRight, HelpCircle, Play, Pause
@@ -16,6 +17,7 @@ export default function Home() {
   const { totalCount, totalSubmissions, loading, dbErrorType, error } = useDuroodTracker();
   const [mounted, setMounted] = useState(false);
   const { t } = useLanguage();
+  const { user } = useAuth();
 
   const [audioPlaying, setAudioPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -162,27 +164,29 @@ export default function Home() {
       />
 
       {/* 3. Interactive Live Global Impact (Counter) */}
-      <section className="max-w-4xl mx-auto w-full glass-card rounded-3xl p-8 md:p-12 text-center mb-16 relative overflow-hidden box-glow-emerald">
-        <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-indigo-500/5 to-transparent shimmer-bg pointer-events-none" />
-        
-        <p className="text-xs md:text-sm font-bold text-emerald-700 tracking-widest uppercase mb-3">
-          {t('home_counter_title')}
-        </p>
-        
-        {loading ? (
-          <div className="py-4 flex justify-center items-center">
-            <span className="text-4xl md:text-6xl font-extrabold text-slate-300 animate-pulse">0,000,000</span>
-          </div>
-        ) : (
-          <h3 className="text-5xl md:text-7xl font-extrabold text-[#0a3a2f] tracking-tight py-1 text-glow-emerald font-mono">
-            {totalCount.toLocaleString()}
-          </h3>
-        )}
+      {user && (
+        <section className="max-w-4xl mx-auto w-full glass-card rounded-3xl p-8 md:p-12 text-center mb-16 relative overflow-hidden box-glow-emerald">
+          <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 via-indigo-500/5 to-transparent shimmer-bg pointer-events-none" />
+          
+          <p className="text-xs md:text-sm font-bold text-emerald-700 tracking-widest uppercase mb-3">
+            {t('home_counter_title')}
+          </p>
+          
+          {loading ? (
+            <div className="py-4 flex justify-center items-center">
+              <span className="text-4xl md:text-6xl font-extrabold text-slate-300 animate-pulse">0,000,000</span>
+            </div>
+          ) : (
+            <h3 className="text-5xl md:text-7xl font-extrabold text-[#0a3a2f] tracking-tight py-1 text-glow-emerald font-mono">
+              {totalCount.toLocaleString()}
+            </h3>
+          )}
 
-        <p className="text-xs text-slate-500 mt-4 select-none">
-          {t('home_live_sub')} <strong className="text-emerald-750 font-bold">{totalSubmissions.toLocaleString()}</strong>
-        </p>
-      </section>
+          <p className="text-xs text-slate-500 mt-4 select-none">
+            {t('home_live_sub')} <strong className="text-emerald-750 font-bold">{totalSubmissions.toLocaleString()}</strong>
+          </p>
+        </section>
+      )}
 
       {/* 4. Rewards and Virtues Section */}
       <section className="max-w-5xl mx-auto w-full mb-16">
