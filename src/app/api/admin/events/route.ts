@@ -86,13 +86,13 @@ async function createEventHandler(request: Request) {
 
     if (is_published) {
       // Create notification
-      const message = `📍 ${venue} • 📅 ${event_date} at ${start_time}`;
+      const message = `Tap to view details for ${title}`;
       await pool.query(
         `INSERT INTO public.notifications (title, message, event_id, type) VALUES ($1, $2, $3, $4)`,
-        [title, message, eventId, 'event_announcement']
+        ['📢 New Event Announced', message, eventId, 'event_announcement']
       );
-      // Broadcast via Expo Push Notifications with full details
-      await sendExpoPushNotifications(`📢 ${title}`, message);
+      // Broadcast via Expo Push Notifications
+      await sendExpoPushNotifications('📢 New Event Announced', message);
     }
 
     return NextResponse.json({ success: true, message: 'Event created successfully' });
@@ -127,12 +127,12 @@ async function updateEventHandler(request: Request) {
 
     // If it just got published for the first time
     if (is_published && !wasPublished) {
-      const message = `📍 ${venue} • 📅 ${event_date} at ${start_time}`;
+      const message = `Tap to view details for ${title}`;
       await pool.query(
         `INSERT INTO public.notifications (title, message, event_id, type) VALUES ($1, $2, $3, $4)`,
-        [title, message, id, 'event_announcement']
+        ['📢 Event Published', message, id, 'event_announcement']
       );
-      await sendExpoPushNotifications(`📢 ${title}`, message);
+      await sendExpoPushNotifications('📢 Event Published', message);
     }
 
     return NextResponse.json({ success: true, message: 'Event updated successfully' });
