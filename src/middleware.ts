@@ -34,7 +34,7 @@ export function middleware(request: NextRequest) {
     (path) => pathname === path || pathname.startsWith(path + '/')
   );
   
-  const isProtectedRoute = ['/dashboard', '/admin'].some(
+  const isProtectedRoute = ['/dashboard', '/admin', '/log', '/events', '/profile'].some(
     (path) => pathname === path || pathname.startsWith(path + '/')
   );
 
