@@ -10,6 +10,11 @@ export const usePushNotifications = (): PushNotificationState => {
   const [pushyToken, setPushyToken] = useState<string | undefined>();
 
   useEffect(() => {
+    if (!Pushy) {
+      console.warn('Pushy native module is null. Push notifications are disabled (running in Expo Go?).');
+      return;
+    }
+
     // Start Pushy background socket listener
     Pushy.listen();
 

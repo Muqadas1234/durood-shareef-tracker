@@ -19,11 +19,16 @@ import Pushy from 'pushy-react-native';
 import { usePushNotifications } from './src/hooks/usePushNotifications';
 
 // Register Pushy background notification listener (runs when app is closed/backgrounded)
-Pushy.setNotificationListener(async (data) => {
-  const title = data.title || '📿 Global Durood Tracker';
-  const message = data.message || '';
-  Pushy.notify(title, message, data);
-});
+if (Pushy) {
+  Pushy.setNotificationListener(async (data) => {
+    const title = data.title || '📿 Global Durood Tracker';
+    const message = data.message || '';
+    Pushy.notify(title, message, data);
+  });
+} else {
+  console.warn('Pushy native module is null. Push notifications are disabled (running in Expo Go?).');
+}
+
 
 function AppBootstrap() {
   const setLanguage = useAppStore((s) => s.setLanguage);
