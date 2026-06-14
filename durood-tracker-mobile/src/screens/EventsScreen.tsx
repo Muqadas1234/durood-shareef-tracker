@@ -65,7 +65,7 @@ export function EventsScreen() {
         activeOpacity={0.8}
       >
         <ImageBackground
-          source={bannerUri ? { uri: bannerUri } : require('../../assets/madinah.png')}
+          source={bannerUri ? { uri: bannerUri } : require('../../assets/madinah.jpg')}
           style={styles.cardBg}
           imageStyle={styles.cardImage}
         >
