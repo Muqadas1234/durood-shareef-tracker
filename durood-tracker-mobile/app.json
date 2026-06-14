@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Global Durood Tracker",
+    "slug": "global-durood-tracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0a3a2f"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anjuman.globalduroodtracker",
+      "buildNumber": "1"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundColor": "#0a3a2f"
+      },
+      "package": "com.anjuman.globalduroodtracker",
+      "versionCode": 1
+    },
+    "extra": {
+      "apiBaseUrl": "https://durood-shareef-tracker.vercel.app",
+      "eas": {
+        "projectId": "be737a22-9021-48b6-9c16-13ca87f1b5e5"
+      }
+    },
+    "plugins": [
+      "expo-asset",
+      "expo-font",
+      "@react-native-community/datetimepicker"
+    ]
+  }
+}
