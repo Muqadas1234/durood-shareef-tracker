@@ -50,6 +50,12 @@ export function getEventStatus(item: EventMin): 'upcoming' | 'live' | 'completed
   try {
     const startDt = parseEventDateTime(item.event_date, item.start_time);
     const endDt = parseEventDateTime(item.event_date, item.end_time);
+    
+    // Handle midnight/overnight crossing events (e.g. 21:00 to 00:00 or 02:00)
+    if (endDt <= startDt) {
+      endDt.setDate(endDt.getDate() + 1);
+    }
+    
     const now = new Date();
     
     if (now < startDt) {

@@ -17,7 +17,7 @@ export async function GET(request: Request) {
         -- Calculate real-time status
         CASE
           WHEN (event_date + start_time) > NOW() THEN 'upcoming'
-          WHEN (event_date + start_time) <= NOW() AND (event_date + end_time) > NOW() THEN 'live'
+          WHEN (event_date + start_time) <= NOW() AND (event_date + end_time + CASE WHEN end_time <= start_time THEN INTERVAL '1 day' ELSE INTERVAL '0 day' END) > NOW() THEN 'live'
           ELSE 'completed'
         END as status
       FROM public.events
