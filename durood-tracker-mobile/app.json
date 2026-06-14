@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
+    "newArchEnabled": false,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
@@ -19,7 +19,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/android-icon-foreground.png",
+        "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0a3a2f"
       },
       "package": "com.anjuman.globalduroodtracker",
@@ -32,7 +32,9 @@
       }
     },
     "plugins": [
-      "expo-font"
+      "expo-asset",
+      "expo-font",
+      "@react-native-community/datetimepicker"
     ]
   }
 }
