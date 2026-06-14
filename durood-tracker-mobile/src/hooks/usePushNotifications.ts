@@ -1,87 +1,41 @@
-import { useState, useEffect, useRef } from 'react';
-import { Platform } from 'react-native';
-import * as Device from 'expo-device';
-import * as Notifications from 'expo-notifications';
-
-import Constants from 'expo-constants';
+import { useState, useEffect } from 'react';
+import Pushy from 'pushy-react-native';
 
 export interface PushNotificationState {
-  expoPushToken?: Notifications.ExpoPushToken;
-  notification?: Notifications.Notification;
+  expoPushToken?: { data: string }; // Retained property name to minimize changes in App.tsx
+  notification?: any;
 }
 
 export const usePushNotifications = (): PushNotificationState => {
-  const [expoPushToken, setExpoPushToken] = useState<Notifications.ExpoPushToken | undefined>();
-  const [notification, setNotification] = useState<Notifications.Notification | undefined>();
-
-  const notificationListener = useRef<Notifications.Subscription | null>(null);
-  const responseListener = useRef<Notifications.Subscription | null>(null);
-
-  async function registerForPushNotificationsAsync() {
-    let token;
-    if (Device.isDevice) {
-      const { status: existingStatus } = await Notifications.getPermissionsAsync();
-      let finalStatus = existingStatus;
-      
-      if (existingStatus !== 'granted') {
-        const { status } = await Notifications.requestPermissionsAsync();
-        finalStatus = status;
-      }
-      
-      if (finalStatus !== 'granted') {
-        console.warn('Permission to receive push notifications was denied!');
-        return;
-      }
-      
-      try {
-        const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
-        token = await Notifications.getExpoPushTokenAsync({
-          projectId: projectId || undefined,
-        });
-      } catch (err) {
-        console.warn('Failed to get Expo push token:', err);
-      }
-    } else {
-      console.log('Must use physical device for Push Notifications');
-    }
-
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'default',
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#059669',
-      });
-    }
-
-    return token;
-  }
+  const [pushyToken, setPushyToken] = useState<string | undefined>();
 
   useEffect(() => {
-    registerForPushNotificationsAsync().then((token) => {
-      setExpoPushToken(token);
-    });
+    // Start Pushy background socket listener
+    Pushy.listen();
 
-    notificationListener.current = Notifications.addNotificationReceivedListener((notification) => {
-      setNotification(notification);
-    });
+    // Register the device and fetch the Pushy Token
+    Pushy.register()
+      .then((deviceToken) => {
+        console.log('Pushy Device Token registered:', deviceToken);
+        setPushyToken(deviceToken);
+      })
+      .catch((err) => {
+        console.warn('Pushy registration failed:', err);
+      });
 
-    responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
-      console.log(response);
+    // Listen to incoming notifications in the foreground
+    Pushy.setNotificationListener((data) => {
+      console.log('Received notification in foreground:', data);
+      
+      const title = data.title || '📿 Global Durood Tracker';
+      const message = data.message || '';
+      
+      // Present a local notification on the screen with sound
+      Pushy.notify(title, message, data);
     });
-
-    return () => {
-      if (notificationListener.current) {
-        notificationListener.current.remove();
-      }
-      if (responseListener.current) {
-        responseListener.current.remove();
-      }
-    };
   }, []);
 
   return {
-    expoPushToken,
-    notification,
+    expoPushToken: pushyToken ? { data: pushyToken } : undefined,
   };
 };

@@ -2,45 +2,50 @@ import { NextResponse } from 'next/server';
 import { pool } from '@/lib/db';
 import { withAdminLoginRequired } from '@/lib/auth-guards';
 
-async function sendExpoPushNotifications(title: string, message: string) {
+async function sendPushyNotifications(title: string, message: string) {
   try {
-    // 1. Get all expo push tokens from DB
+    const PUSHY_API_KEY = process.env.PUSHY_SECRET_API_KEY;
+    if (!PUSHY_API_KEY) {
+      console.warn('⚠️ PUSHY_SECRET_API_KEY is missing in environment variables. Pushy notifications will not be sent.');
+      return;
+    }
+
+    // 1. Get all pushy tokens from DB (we store pushy tokens in the expo_push_token column)
     const res = await pool.query('SELECT expo_push_token FROM public.users WHERE expo_push_token IS NOT NULL');
     const tokens = res.rows.map(r => r.expo_push_token).filter(Boolean);
 
     if (tokens.length === 0) {
-      console.log('No registered expo push tokens found.');
+      console.log('No registered pushy tokens found.');
       return;
     }
 
-    // 2. Prepare notification payloads
-    const payloads = tokens.map(token => ({
-      to: token,
-      sound: 'default',
-      title,
-      body: message,
-      priority: 'high',
-      channelId: 'default',
-    }));
+    // 2. Prepare payload for Pushy API
+    const body = {
+      to: tokens,
+      data: {
+        title,
+        message,
+      },
+      notification: {
+        title,
+        body: message,
+        sound: 'default',
+      },
+    };
 
-    // 3. Send to Expo Push API in chunks of 100
-    const chunkSize = 100;
-    for (let i = 0; i < payloads.length; i += chunkSize) {
-      const chunk = payloads.slice(i, i + chunkSize);
-      const response = await fetch('https://exp.host/--/api/v2/push/send', {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-          'Accept-Encoding': 'gzip, deflate',
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(chunk),
-      });
-      const data = await response.json();
-      console.log('Expo Push response chunk:', data);
-    }
+    // 3. Send to Pushy API
+    const response = await fetch(`https://api.pushy.me/push?api_key=${PUSHY_API_KEY}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+    
+    const data = await response.json();
+    console.log('Pushy API response:', data);
   } catch (err) {
-    console.error('Expo Push API error:', err);
+    console.error('Pushy API error:', err);
   }
 }
 
@@ -91,8 +96,8 @@ async function createEventHandler(request: Request) {
         `INSERT INTO public.notifications (title, message, event_id, type) VALUES ($1, $2, $3, $4)`,
         ['📢 New Event Announced', message, eventId, 'event_announcement']
       );
-      // Broadcast via Expo Push Notifications
-      await sendExpoPushNotifications('📢 New Event Announced', message);
+      // Broadcast via Pushy Notifications
+      await sendPushyNotifications('📢 New Event Announced', message);
     }
 
     return NextResponse.json({ success: true, message: 'Event created successfully' });
@@ -132,7 +137,7 @@ async function updateEventHandler(request: Request) {
         `INSERT INTO public.notifications (title, message, event_id, type) VALUES ($1, $2, $3, $4)`,
         ['📢 Event Published', message, id, 'event_announcement']
       );
-      await sendExpoPushNotifications('📢 Event Published', message);
+      await sendPushyNotifications('📢 Event Published', message);
     }
 
     return NextResponse.json({ success: true, message: 'Event updated successfully' });

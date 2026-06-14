@@ -15,17 +15,14 @@ import { verifyApiConnection, apiFetch } from './src/api/client';
 import { Colors } from './src/constants/colors';
 import { LanguageProvider } from './src/context/LanguageContext';
 import i18n from './src/i18n';
-import * as Notifications from 'expo-notifications';
+import Pushy from 'pushy-react-native';
 import { usePushNotifications } from './src/hooks/usePushNotifications';
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowAlert: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-    shouldShowBanner: true,
-    shouldShowList: true,
-  }),
+// Register Pushy background notification listener (runs when app is closed/backgrounded)
+Pushy.setNotificationListener(async (data) => {
+  const title = data.title || '📿 Global Durood Tracker';
+  const message = data.message || '';
+  Pushy.notify(title, message, data);
 });
 
 function AppBootstrap() {
