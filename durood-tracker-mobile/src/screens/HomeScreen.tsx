@@ -14,6 +14,7 @@ import { useAuthStore } from '@/store/authStore';
 import { ActionGrid } from '@/components/ui/ActionGrid';
 import { apiFetch } from '@/api/client';
 import { API_BASE_URL } from '@/constants/config';
+import { getEventStatus, parseEventDateTime } from '@/utils/format';
 
 const { width } = Dimensions.get('window');
 
@@ -23,6 +24,13 @@ export function HomeScreen() {
   const { data, isLoading, isFetching, refetch } = useDashboardData();
   const { data: events } = useEvents();
   const user = useAuthStore((s) => s.user);
+
+  const activeEvents = events
+    ? events
+        .filter((e) => getEventStatus(e) !== 'completed')
+        .slice(0, 3)
+    : [];
+
 
   const handlePressProtected = (screenName: string, params?: any) => {
     const isAuthenticated = useAuthStore.getState().isAuthenticated;
@@ -213,7 +221,7 @@ export function HomeScreen() {
           showsHorizontalScrollIndicator={false}
           decelerationRate="fast"
           contentContainerStyle={{ paddingBottom: 24 }}
-          data={events ? events.slice(0, 3) : []}
+          data={activeEvents}
           keyExtractor={(item) => item.id}
           ListEmptyComponent={
             <View style={{ width: width, alignItems: 'center' }}>
@@ -225,7 +233,7 @@ export function HomeScreen() {
           }
           renderItem={({ item, index }) => {
             const bannerUri = resolveBannerUri(item.banner_image);
-            const hasMore = events && index < events.slice(0, 3).length - 1;
+            const hasMore = index < activeEvents.length - 1;
             return (
               <View style={{ width: width, alignItems: 'center' }}>
                 <TouchableOpacity 
@@ -246,7 +254,7 @@ export function HomeScreen() {
                     )}
                     <Text style={styles.eventTitle} numberOfLines={1}>{item.title}</Text>
                     <Text style={styles.eventDate}>
-                      {new Date(item.event_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} • {item.start_time}
+                      {parseEventDateTime(item.event_date, item.start_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} • {item.start_time}
                     </Text>
                     {hasMore && (
                       <View style={styles.swipeArrow}>

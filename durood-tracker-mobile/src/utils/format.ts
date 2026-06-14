@@ -24,3 +24,43 @@ export function formatLogDateTime(dateStr: string, language: string): string {
   const formattedTime = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: true });
   return `${formattedDate} • ${formattedTime}`;
 }
+
+export function parseEventDateTime(dateStr: string, timeStr: string): Date {
+  // dateStr is formatted as "YYYY-MM-DD" or similar ISO string
+  const datePart = dateStr.substring(0, 10);
+  const [year, month, day] = datePart.split('-').map(Number);
+  
+  // timeStr is formatted as "HH:mm:ss" or "HH:mm"
+  const parts = timeStr.split(':');
+  const hours = Number(parts[0] || 0);
+  const minutes = Number(parts[1] || 0);
+  const seconds = Number(parts[2] || 0);
+  
+  // Creates date in local time zone
+  return new Date(year, month - 1, day, hours, minutes, seconds);
+}
+
+export interface EventMin {
+  event_date: string;
+  start_time: string;
+  end_time: string;
+}
+
+export function getEventStatus(item: EventMin): 'upcoming' | 'live' | 'completed' {
+  try {
+    const startDt = parseEventDateTime(item.event_date, item.start_time);
+    const endDt = parseEventDateTime(item.event_date, item.end_time);
+    const now = new Date();
+    
+    if (now < startDt) {
+      return 'upcoming';
+    } else if (now >= startDt && now < endDt) {
+      return 'live';
+    } else {
+      return 'completed';
+    }
+  } catch (e) {
+    return 'upcoming';
+  }
+}
+

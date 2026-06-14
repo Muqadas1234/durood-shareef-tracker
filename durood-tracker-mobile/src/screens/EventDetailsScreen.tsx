@@ -11,6 +11,8 @@ import { useEventDetails } from '@/hooks/useEvents';
 import { Colors } from '@/constants/colors';
 import { API_BASE_URL } from '@/constants/config';
 
+import { getEventStatus, parseEventDateTime } from '@/utils/format';
+
 const { width } = Dimensions.get('window');
 const BANNER_HEIGHT = 280;
 
@@ -54,21 +56,8 @@ export function EventDetailsScreen() {
 
   const bannerUri = resolveBannerUri(event.banner_image);
 
-  // Compute status dynamically in local time to prevent database timezone offset issues
-  let status: 'upcoming' | 'live' | 'completed' = event.status as any || 'upcoming';
-  try {
-    const dateOnly = event.event_date.split('T')[0];
-    const startDt = new Date(`${dateOnly}T${event.start_time}`);
-    const endDt = new Date(`${dateOnly}T${event.end_time}`);
-    const now = new Date();
-    if (now < startDt) {
-      status = 'upcoming';
-    } else if (now >= startDt && now < endDt) {
-      status = 'live';
-    } else {
-      status = 'completed';
-    }
-  } catch (e) {}
+  // Compute status dynamically in local time using shared utility
+  const status = getEventStatus(event);
 
   const statusColor =
     status === 'live' ? '#ef4444' :
@@ -137,7 +126,7 @@ export function EventDetailsScreen() {
               <View style={styles.infoText}>
                 <Text style={styles.infoLabel}>Date</Text>
                 <Text style={styles.infoValue}>
-                  {new Date(event.event_date).toLocaleDateString('en-GB', {
+                  {parseEventDateTime(event.event_date, event.start_time).toLocaleDateString('en-GB', {
                     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
                   })}
                 </Text>

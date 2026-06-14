@@ -8,39 +8,9 @@ import { useEvents, Event } from '@/hooks/useEvents';
 import { Colors } from '@/constants/colors';
 import { API_BASE_URL } from '@/constants/config';
 import { LinearGradient } from 'expo-linear-gradient';
+import { getEventStatus, parseEventDateTime } from '@/utils/format';
 
 const { width } = Dimensions.get('window');
-
-function getEventStatus(item: Event): 'upcoming' | 'live' | 'completed' {
-  try {
-    const datePart = item.event_date.substring(0, 10);
-    const padTime = (t: string) => {
-      const parts = t.split(':');
-      if (parts.length === 2) return `${t}:00`;
-      return t;
-    };
-    const startTimeStr = padTime(item.start_time);
-    const endTimeStr = padTime(item.end_time);
-
-    const [year, month, day] = datePart.split('-').map(Number);
-    const [startH, startM, startS] = startTimeStr.split(':').map(Number);
-    const [endH, endM, endS] = endTimeStr.split(':').map(Number);
-
-    const startDt = new Date(year, month - 1, day, startH, startM, startS || 0);
-    const endDt = new Date(year, month - 1, day, endH, endM, endS || 0);
-    const now = new Date();
-
-    if (now < startDt) {
-      return 'upcoming';
-    } else if (now >= startDt && now < endDt) {
-      return 'live';
-    } else {
-      return 'completed';
-    }
-  } catch (e) {
-    return 'upcoming';
-  }
-}
 
 export function EventsScreen() {
   const { t } = useTranslation();
@@ -60,49 +30,52 @@ export function EventsScreen() {
 
     return (
       <TouchableOpacity 
-        style={styles.cardContainer} 
-        onPress={() => navigation.navigate('EventDetails', { id: item.id })}
-        activeOpacity={0.8}
-      >
-        <ImageBackground
-          source={bannerUri ? { uri: bannerUri } : require('../../assets/madinah.jpg')}
-          style={styles.cardBg}
-          imageStyle={styles.cardImage}
-        >
-          <LinearGradient
-            colors={['transparent', 'rgba(0,0,0,0.8)']}
-            style={styles.gradient}
-          />
-          
-          <View style={styles.badgeContainer}>
-            <View style={[
-              styles.badge,
-              status === 'upcoming' ? styles.badgeUpcoming :
-              status === 'live' ? styles.badgeLive : styles.badgeCompleted
-            ]}>
-              <Text style={styles.badgeText}>
-                {status === 'live' ? t('events_live_now', 'Live Now') : 
-                 status === 'upcoming' ? t('events_upcoming', 'Upcoming') : 
-                 t('events_completed', 'Completed')}
-              </Text>
-            </View>
-          </View>
-          
-          <View style={styles.content}>
-            <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
-            <View style={styles.infoRow}>
-              <Ionicons name="calendar" size={14} color={Colors.emeraldLight} />
-              <Text style={styles.infoText}>{new Date(item.event_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} • {item.start_time}</Text>
-            </View>
-            <View style={styles.infoRow}>
-              <Ionicons name="location" size={14} color={Colors.emeraldLight} />
-              <Text style={styles.infoText} numberOfLines={1}>{item.venue}</Text>
-            </View>
-          </View>
-        </ImageBackground>
-      </TouchableOpacity>
+         style={styles.cardContainer} 
+         onPress={() => navigation.navigate('EventDetails', { id: item.id })}
+         activeOpacity={0.8}
+       >
+         <ImageBackground
+           source={bannerUri ? { uri: bannerUri } : require('../../assets/madinah.jpg')}
+           style={styles.cardBg}
+           imageStyle={styles.cardImage}
+         >
+           <LinearGradient
+             colors={['transparent', 'rgba(0,0,0,0.8)']}
+             style={styles.gradient}
+           />
+           
+           <View style={styles.badgeContainer}>
+             <View style={[
+               styles.badge,
+               status === 'upcoming' ? styles.badgeUpcoming :
+               status === 'live' ? styles.badgeLive : styles.badgeCompleted
+             ]}>
+               <Text style={styles.badgeText}>
+                 {status === 'live' ? t('events_live_now', 'Live Now') : 
+                  status === 'upcoming' ? t('events_upcoming', 'Upcoming') : 
+                  t('events_completed', 'Completed')}
+               </Text>
+             </View>
+           </View>
+           
+           <View style={styles.content}>
+             <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
+             <View style={styles.infoRow}>
+               <Ionicons name="calendar" size={14} color={Colors.emeraldLight} />
+               <Text style={styles.infoText}>
+                 {parseEventDateTime(item.event_date, item.start_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} • {item.start_time}
+               </Text>
+             </View>
+             <View style={styles.infoRow}>
+               <Ionicons name="location" size={14} color={Colors.emeraldLight} />
+               <Text style={styles.infoText} numberOfLines={1}>{item.venue}</Text>
+             </View>
+           </View>
+         </ImageBackground>
+       </TouchableOpacity>
     );
   };
+
 
   const sortedEvents = events ? [...events].sort((a, b) => {
     const statusA = getEventStatus(a);
@@ -156,7 +129,7 @@ const styles = StyleSheet.create({
   cardImage: { borderRadius: 24 },
   gradient: { ...StyleSheet.absoluteFillObject, borderRadius: 24, top: '40%' },
   
-  badgeContainer: { position: 'absolute', top: 16, right: 16 },
+  badgeContainer: { position: 'absolute', top: 16, left: 16 },
   badge: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 },
   badgeUpcoming: { backgroundColor: 'rgba(59, 130, 246, 0.8)' },
   badgeLive: { backgroundColor: 'rgba(239, 68, 68, 0.9)' },
