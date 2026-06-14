@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ImageBackground, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ImageBackground, Dimensions, RefreshControl } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -89,18 +89,27 @@ export function EventsScreen() {
   }) : [];
 
   return (
-    <SafeScreen onRefresh={refetch} refreshing={isLoading}>
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>{t('events_title', 'Religious Events')}</Text>
-          <Text style={styles.headerSubtitle}>{t('events_subtitle', 'Discover Mehfils and Programs')}</Text>
-        </View>
-
+    <SafeScreen scrollable={false}>
         <FlatList
           data={sortedEvents}
           keyExtractor={(item) => item.id}
           renderItem={renderEvent}
           contentContainerStyle={styles.listContainer}
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isLoading}
+              onRefresh={refetch}
+              tintColor={Colors.emerald}
+              colors={[Colors.emerald]}
+            />
+          }
+          ListHeaderComponent={
+            <View style={styles.header}>
+              <Text style={styles.headerTitle}>{t('events_title', 'Religious Events')}</Text>
+              <Text style={styles.headerSubtitle}>{t('events_subtitle', 'Discover Mehfils and Programs')}</Text>
+            </View>
+          }
           ListEmptyComponent={
             !isLoading ? (
               <View style={styles.emptyContainer}>
