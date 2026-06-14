@@ -11,8 +11,9 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
         TO_CHAR(event_date, 'YYYY-MM-DD') as event_date,
         start_time, end_time, venue, organizer, contact_number,
         CASE
-          WHEN (event_date + start_time) > NOW() THEN 'upcoming'
-          WHEN (event_date + start_time) <= NOW() AND (event_date + end_time + CASE WHEN end_time <= start_time THEN INTERVAL '1 day' ELSE INTERVAL '0 day' END) > NOW() THEN 'live'
+          WHEN ((event_date + start_time) AT TIME ZONE 'Asia/Karachi') > NOW() THEN 'upcoming'
+          WHEN ((event_date + start_time) AT TIME ZONE 'Asia/Karachi') <= NOW() AND 
+               ((event_date + end_time + CASE WHEN end_time <= start_time THEN INTERVAL '1 day' ELSE INTERVAL '0 day' END) AT TIME ZONE 'Asia/Karachi') > NOW() THEN 'live'
           ELSE 'completed'
         END as status
       FROM public.events
