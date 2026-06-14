@@ -78,7 +78,7 @@ export default function FeaturedEvents() {
               <div className="space-y-1.5 mt-auto text-sm font-medium text-slate-500">
                 <div className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>{new Date(event.event_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} at {event.start_time}</span>
+                  <span>{new Date(event.event_date.replace(/-/g, '/')).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} at {event.start_time}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />

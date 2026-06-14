@@ -88,7 +88,7 @@ export default function EventDetailsPage() {
               </span>
               <span className="text-emerald-300 text-sm font-bold tracking-widest uppercase flex items-center gap-1.5">
                 <Calendar className="w-4 h-4" />
-                {new Date(event.event_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                {new Date(event.event_date.replace(/-/g, '/')).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
               </span>
             </div>
             <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight leading-tight mb-2">
@@ -134,7 +134,7 @@ export default function EventDetailsPage() {
                   <div>
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Date</p>
                     <p className="text-sm font-semibold text-slate-800">
-                      {new Date(event.event_date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                      {new Date(event.event_date.replace(/-/g, '/')).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>
                   </div>
                 </div>

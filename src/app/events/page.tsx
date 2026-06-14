@@ -90,7 +90,7 @@ export default function EventsPage() {
                   <div className="space-y-2 mb-6">
                     <div className="flex items-center gap-2 text-slate-600 text-sm font-medium">
                       <Calendar className="w-4 h-4 text-emerald-600" />
-                      <span>{new Date(event.event_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                      <span>{new Date(event.event_date.replace(/-/g, '/')).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
                     </div>
                     <div className="flex items-center gap-2 text-slate-600 text-sm font-medium">
                       <Clock className="w-4 h-4 text-emerald-600" />
