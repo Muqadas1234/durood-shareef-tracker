@@ -20,7 +20,7 @@ import { usePushNotifications } from './src/hooks/usePushNotifications';
 
 // Register Pushy background notification listener (runs when app is closed/backgrounded)
 if (Pushy) {
-  Pushy.setNotificationListener(async (data) => {
+  Pushy.setNotificationListener(async (data: any) => {
     const title = data.title || '📿 Global Durood Tracker';
     const message = data.message || '';
     Pushy.notify(title, message, data);

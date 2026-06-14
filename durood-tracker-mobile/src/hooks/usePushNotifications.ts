@@ -29,7 +29,7 @@ export const usePushNotifications = (): PushNotificationState => {
       });
 
     // Listen to incoming notifications in the foreground
-    Pushy.setNotificationListener((data) => {
+    Pushy.setNotificationListener(async (data: any) => {
       console.log('Received notification in foreground:', data);
       
       const title = data.title || '📿 Global Durood Tracker';
