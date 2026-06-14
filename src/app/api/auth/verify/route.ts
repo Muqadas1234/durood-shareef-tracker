@@ -54,14 +54,15 @@ export async function POST(request: Request) {
     `;
     await pool.query(updateQuery, [user.id]);
 
-    // 6. Send Welcome Email in background (non-blocking for fast API response)
-    sendWelcomeEmail(cleanEmail, user.full_name).then((emailSent) => {
+    // 6. Send Welcome Email (awaited for serverless compatibility)
+    try {
+      const emailSent = await sendWelcomeEmail(cleanEmail, user.full_name);
       if (!emailSent) {
         console.warn(`Failed to dispatch welcome email to ${cleanEmail}`);
       }
-    }).catch((err) => {
+    } catch (err) {
       console.error(`Error sending welcome email to ${cleanEmail}:`, err);
-    });
+    }
 
     return NextResponse.json({
       success: true,

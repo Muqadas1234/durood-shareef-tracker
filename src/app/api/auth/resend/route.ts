@@ -59,14 +59,15 @@ export async function POST(request: Request) {
     `;
     await pool.query(updateQuery, [newCode, newExpiry, user.id]);
 
-    // 6. Resend Email in background (non-blocking for fast API response)
-    sendVerificationEmail(cleanEmail, user.full_name, newCode).then((emailSent) => {
+    // 6. Resend Email (awaited for serverless compatibility)
+    try {
+      const emailSent = await sendVerificationEmail(cleanEmail, user.full_name, newCode);
       if (!emailSent) {
         console.warn(`Failed to dispatch verification email to ${cleanEmail}`);
       }
-    }).catch((err) => {
+    } catch (err) {
       console.error(`Error sending verification email to ${cleanEmail}:`, err);
-    });
+    }
 
     return NextResponse.json({
       success: true,

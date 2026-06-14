@@ -80,14 +80,15 @@ export async function POST(request: Request) {
     
     const result = await pool.query(insertQuery, values);
 
-    // 8. Send Verification Code via Email in background (non-blocking for fast API response)
-    sendVerificationEmail(cleanEmail, name, verificationCode).then((emailSent) => {
+    // 8. Send Verification Code via Email (awaited for serverless compatibility)
+    try {
+      const emailSent = await sendVerificationEmail(cleanEmail, name, verificationCode);
       if (!emailSent) {
         console.warn(`Failed to dispatch verification email to ${cleanEmail}`);
       }
-    }).catch((err) => {
+    } catch (err) {
       console.error(`Error sending verification email to ${cleanEmail}:`, err);
-    });
+    }
 
     return NextResponse.json({
       success: true,
