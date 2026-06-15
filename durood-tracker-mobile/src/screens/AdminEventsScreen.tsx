@@ -235,135 +235,141 @@ export function AdminEventsScreen() {
         </View>
       </SafeAreaView>
 
-      {/* Create / Edit Modal - Compact One-Screen Form */}
-      <Modal visible={isModalVisible} animationType="slide" presentationStyle="pageSheet">
-        <View style={styles.modalHeader}>
-          <Text style={styles.modalTitle}>{editingId ? 'Edit Event' : 'Create Event'}</Text>
-          <TouchableOpacity onPress={() => setModalVisible(false)} style={styles.closeBtn}>
-            <Ionicons name="close" size={24} color={Colors.slate600} />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.modalForm}>
-          {/* Row 1: Title (full width) */}
-          <View style={styles.formRow}>
-            <Text style={styles.label}>Event Title *</Text>
-            <TextInput style={styles.input} value={formData.title} onChangeText={t => setFormData({...formData, title: t})} placeholder="e.g. Weekly Milad" />
-          </View>
-
-          {/* Row 2: Date | Venue */}
-          <View style={styles.twoCol}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.label}>Date *</Text>
-              <TouchableOpacity style={styles.datePickerBtn} onPress={() => setShowDatePicker(true)}>
-                <Text style={styles.datePickerText}>{formData.event_date || 'Select'}</Text>
-                <Ionicons name="calendar-outline" size={14} color={Colors.slate500} />
+      {/* Create / Edit Modal - Centered Form Card */}
+      <Modal visible={isModalVisible} animationType="fade" transparent={true} onRequestClose={() => setModalVisible(false)}>
+        <View style={styles.modalOverlay}>
+          <GlassCard style={styles.modalContentCard}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{editingId ? 'Edit Event' : 'Create Event'}</Text>
+              <TouchableOpacity onPress={() => setModalVisible(false)} style={styles.closeBtn}>
+                <Ionicons name="close" size={20} color={Colors.slate600} />
               </TouchableOpacity>
-              {showDatePicker && (
-                <DateTimePicker
-                  value={formData.event_date ? new Date(formData.event_date) : new Date()}
-                  mode="date" display="default"
-                  onChange={(event, selectedDate) => {
-                    setShowDatePicker(false);
-                    if (selectedDate) setFormData({...formData, event_date: selectedDate.toISOString().split('T')[0]});
-                  }}
-                />
-              )}
             </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.label}>Venue</Text>
-              <TextInput style={styles.input} value={formData.venue} onChangeText={t => setFormData({...formData, venue: t})} placeholder="Location" />
-            </View>
-          </View>
 
-          {/* Row 3: Start Time | End Time */}
-          <View style={styles.twoCol}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.label}>Start Time</Text>
-              <TouchableOpacity style={styles.datePickerBtn} onPress={() => setShowStartTimePicker(true)}>
-                <Text style={styles.datePickerText}>{formData.start_time || '14:00'}</Text>
-                <Ionicons name="time-outline" size={14} color={Colors.slate500} />
-              </TouchableOpacity>
-              {showStartTimePicker && (
-                <DateTimePicker
-                  value={new Date(`2026-01-01T${formData.start_time || '14:00'}:00`)}
-                  mode="time" is24Hour={true} display="default"
-                  onChange={(event, selectedDate) => {
-                    setShowStartTimePicker(false);
-                    if (selectedDate) setFormData({...formData, start_time: selectedDate.toTimeString().split(' ')[0].substring(0, 5)});
-                  }}
-                />
-              )}
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.label}>End Time</Text>
-              <TouchableOpacity style={styles.datePickerBtn} onPress={() => setShowEndTimePicker(true)}>
-                <Text style={styles.datePickerText}>{formData.end_time || '16:00'}</Text>
-                <Ionicons name="time-outline" size={14} color={Colors.slate500} />
-              </TouchableOpacity>
-              {showEndTimePicker && (
-                <DateTimePicker
-                  value={new Date(`2026-01-01T${formData.end_time || '16:00'}:00`)}
-                  mode="time" is24Hour={true} display="default"
-                  onChange={(event, selectedDate) => {
-                    setShowEndTimePicker(false);
-                    if (selectedDate) setFormData({...formData, end_time: selectedDate.toTimeString().split(' ')[0].substring(0, 5)});
-                  }}
-                />
-              )}
-            </View>
-          </View>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.modalScrollContent}>
+              <View style={styles.modalForm}>
+                {/* Row 1: Title (full width) */}
+                <View style={styles.formRow}>
+                  <Text style={styles.label}>Event Title *</Text>
+                  <TextInput style={styles.input} value={formData.title} onChangeText={t => setFormData({...formData, title: t})} placeholder="e.g. Weekly Milad" />
+                </View>
 
-          {/* Row 4: Organizer | Contact */}
-          <View style={styles.twoCol}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.label}>Organizer</Text>
-              <TextInput style={styles.input} value={formData.organizer} onChangeText={t => setFormData({...formData, organizer: t})} placeholder="Name" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.label}>Contact No</Text>
-              <TextInput style={styles.input} value={formData.contact_number} onChangeText={t => setFormData({...formData, contact_number: t})} placeholder="Phone" keyboardType="phone-pad" />
-            </View>
-          </View>
+                {/* Row 2: Date | Venue */}
+                <View style={styles.twoCol}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>Date *</Text>
+                    <TouchableOpacity style={styles.datePickerBtn} onPress={() => setShowDatePicker(true)}>
+                      <Text style={styles.datePickerText}>{formData.event_date || 'Select'}</Text>
+                      <Ionicons name="calendar-outline" size={14} color={Colors.slate500} />
+                    </TouchableOpacity>
+                    {showDatePicker && (
+                      <DateTimePicker
+                        value={formData.event_date ? new Date(formData.event_date) : new Date()}
+                        mode="date" display="default"
+                        onChange={(event, selectedDate) => {
+                          setShowDatePicker(false);
+                          if (selectedDate) setFormData({...formData, event_date: selectedDate.toISOString().split('T')[0]});
+                        }}
+                      />
+                    )}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>Venue</Text>
+                    <TextInput style={styles.input} value={formData.venue} onChangeText={t => setFormData({...formData, venue: t})} placeholder="Location" />
+                  </View>
+                </View>
 
-          {/* Row 5: Banner Image + Description */}
-          <View style={styles.twoCol}>
-            <TouchableOpacity style={[styles.imagePickerBtn, { flex: 1 }]} onPress={pickImage}>
-              <Ionicons name="image-outline" size={16} color={Colors.emerald600} />
-              <Text style={styles.imagePickerText}>{formData.banner_image ? 'Change Image' : 'Add Banner'}</Text>
-            </TouchableOpacity>
-            {formData.banner_image ? (
-              <Image source={{ uri: formData.banner_image }} style={styles.imagePreview} />
-            ) : null}
-          </View>
+                {/* Row 3: Start Time | End Time */}
+                <View style={styles.twoCol}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>Start Time</Text>
+                    <TouchableOpacity style={styles.datePickerBtn} onPress={() => setShowStartTimePicker(true)}>
+                      <Text style={styles.datePickerText}>{formData.start_time || '14:00'}</Text>
+                      <Ionicons name="time-outline" size={14} color={Colors.slate500} />
+                    </TouchableOpacity>
+                    {showStartTimePicker && (
+                      <DateTimePicker
+                        value={new Date(`2026-01-01T${formData.start_time || '14:00'}:00`)}
+                        mode="time" is24Hour={true} display="default"
+                        onChange={(event, selectedDate) => {
+                          setShowStartTimePicker(false);
+                          if (selectedDate) setFormData({...formData, start_time: selectedDate.toTimeString().split(' ')[0].substring(0, 5)});
+                        }}
+                      />
+                    )}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>End Time</Text>
+                    <TouchableOpacity style={styles.datePickerBtn} onPress={() => setShowEndTimePicker(true)}>
+                      <Text style={styles.datePickerText}>{formData.end_time || '16:00'}</Text>
+                      <Ionicons name="time-outline" size={14} color={Colors.slate500} />
+                    </TouchableOpacity>
+                    {showEndTimePicker && (
+                      <DateTimePicker
+                        value={new Date(`2026-01-01T${formData.end_time || '16:00'}:00`)}
+                        mode="time" is24Hour={true} display="default"
+                        onChange={(event, selectedDate) => {
+                          setShowEndTimePicker(false);
+                          if (selectedDate) setFormData({...formData, end_time: selectedDate.toTimeString().split(' ')[0].substring(0, 5)});
+                        }}
+                      />
+                    )}
+                  </View>
+                </View>
 
-          {/* Row 6: Description (compact) */}
-          <View style={styles.formRow}>
-            <Text style={styles.label}>Description</Text>
-            <TextInput
-              style={[styles.input, { height: 56, textAlignVertical: 'top' }]}
-              multiline
-              value={formData.description}
-              onChangeText={t => setFormData({...formData, description: t})}
-              placeholder="Event details..."
-            />
-          </View>
+                {/* Row 4: Organizer | Contact */}
+                <View style={styles.twoCol}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>Organizer</Text>
+                    <TextInput style={styles.input} value={formData.organizer} onChangeText={t => setFormData({...formData, organizer: t})} placeholder="Name" />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.label}>Contact No</Text>
+                    <TextInput style={styles.input} value={formData.contact_number} onChangeText={t => setFormData({...formData, contact_number: t})} placeholder="Phone" keyboardType="phone-pad" />
+                  </View>
+                </View>
 
-          {/* Row 7: Publish switch + Save button */}
-          <View style={styles.bottomRow}>
-            <View style={styles.switchRow}>
-              <Text style={styles.switchLabel}>Publish</Text>
-              <Switch
-                value={formData.is_published}
-                onValueChange={v => setFormData({...formData, is_published: v})}
-                trackColor={{ true: Colors.emerald }}
-              />
-            </View>
-            <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={saving}>
-              <Ionicons name={saving ? 'hourglass' : 'checkmark-circle'} size={18} color="white" />
-              <Text style={styles.saveBtnText}>{saving ? 'Saving...' : (editingId ? 'Update' : 'Create')}</Text>
-            </TouchableOpacity>
-          </View>
+                {/* Row 5: Banner Image + Description */}
+                <View style={styles.twoCol}>
+                  <TouchableOpacity style={[styles.imagePickerBtn, { flex: 1 }]} onPress={pickImage}>
+                    <Ionicons name="image-outline" size={16} color={Colors.emerald600} />
+                    <Text style={styles.imagePickerText}>{formData.banner_image ? 'Change Image' : 'Add Banner'}</Text>
+                  </TouchableOpacity>
+                  {formData.banner_image ? (
+                    <Image source={{ uri: formData.banner_image }} style={styles.imagePreview} />
+                  ) : null}
+                </View>
+
+                {/* Row 6: Description */}
+                <View style={styles.formRow}>
+                  <Text style={styles.label}>Description</Text>
+                  <TextInput
+                    style={[styles.input, { height: 60, textAlignVertical: 'top' }]}
+                    multiline
+                    value={formData.description}
+                    onChangeText={t => setFormData({...formData, description: t})}
+                    placeholder="Event details..."
+                  />
+                </View>
+
+                {/* Row 7: Publish switch + Save button */}
+                <View style={styles.bottomRow}>
+                  <View style={styles.switchRow}>
+                    <Text style={styles.switchLabel}>Publish</Text>
+                    <Switch
+                      value={formData.is_published}
+                      onValueChange={v => setFormData({...formData, is_published: v})}
+                      trackColor={{ true: Colors.emerald }}
+                    />
+                  </View>
+                  <TouchableOpacity style={styles.saveBtn} onPress={handleSave} disabled={saving}>
+                    <Ionicons name={saving ? 'hourglass' : 'checkmark-circle'} size={18} color="white" />
+                    <Text style={styles.saveBtnText}>{saving ? 'Saving...' : (editingId ? 'Update' : 'Create')}</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </ScrollView>
+          </GlassCard>
         </View>
       </Modal>
     </LinearGradient>
@@ -389,11 +395,13 @@ const styles = StyleSheet.create({
   deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fef2f2', borderRadius: 8 },
   deleteBtnText: { fontSize: 13, fontWeight: '700', color: '#dc2626' },
   
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f1f5f9', backgroundColor: 'white' },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 16 },
+  modalContentCard: { width: '95%', maxHeight: '82%', backgroundColor: 'white', borderRadius: 24, overflow: 'hidden', padding: 2 },
+  modalScrollContent: { flexGrow: 1 },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 18, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#f1f5f9', backgroundColor: 'white' },
   modalTitle: { fontSize: 18, fontWeight: '800', color: Colors.primaryDark },
   closeBtn: { padding: 4 },
-  modalScroll: { backgroundColor: '#fdfaf4' },
-  modalForm: { padding: 12, gap: 8, backgroundColor: '#fdfaf4', flex: 1 },
+  modalForm: { padding: 16, gap: 10, flex: 1 },
   formRow: { gap: 2 },
   twoCol: { flexDirection: 'row', gap: 8 },
   bottomRow: { flexDirection: 'row', gap: 8, alignItems: 'center', marginTop: 4 },
