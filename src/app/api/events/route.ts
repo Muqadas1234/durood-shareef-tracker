@@ -23,7 +23,7 @@ export async function GET(request: Request) {
         END as status
       FROM public.events
       WHERE is_published = TRUE
-      ORDER BY event_date ASC, start_time ASC
+      ORDER BY event_date DESC, start_time DESC
       LIMIT $1
     `;
     

@@ -85,7 +85,7 @@ export function EventsScreen() {
     if (statusPriority[statusA] !== statusPriority[statusB]) {
       return statusPriority[statusA] - statusPriority[statusB];
     }
-    return new Date(a.event_date).getTime() - new Date(b.event_date).getTime();
+    return new Date(b.event_date).getTime() - new Date(a.event_date).getTime();
   }) : [];
 
   return (
