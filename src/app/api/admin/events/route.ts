@@ -53,18 +53,25 @@ async function listEventsHandler() {
   try {
     const query = `
       SELECT 
-        id, title, description, banner_image, 
-        TO_CHAR(event_date, 'YYYY-MM-DD') as event_date,
-        start_time, end_time, venue, organizer, contact_number, is_published,
+        e.id, e.title, e.description, e.banner_image, 
+        TO_CHAR(e.event_date, 'YYYY-MM-DD') as event_date,
+        e.start_time, e.end_time, e.venue, e.organizer, e.contact_number, e.is_published,
         CASE
-          WHEN ((event_date + start_time) AT TIME ZONE 'Asia/Karachi') > NOW() THEN 'upcoming'
-          WHEN ((event_date + start_time) AT TIME ZONE 'Asia/Karachi') <= NOW() AND 
-               ((event_date + end_time + CASE WHEN end_time <= start_time THEN INTERVAL '1 day' ELSE INTERVAL '0 day' END) AT TIME ZONE 'Asia/Karachi') > NOW() THEN 'live'
+          WHEN ((e.event_date + e.start_time) AT TIME ZONE 'Asia/Karachi') > NOW() THEN 'upcoming'
+          WHEN ((e.event_date + e.start_time) AT TIME ZONE 'Asia/Karachi') <= NOW() AND 
+               ((e.event_date + e.end_time + CASE WHEN e.end_time <= e.start_time THEN INTERVAL '1 day' ELSE INTERVAL '0 day' END) AT TIME ZONE 'Asia/Karachi') > NOW() THEN 'live'
           ELSE 'completed'
         END as status,
-        created_at
-      FROM public.events
-      ORDER BY created_at DESC
+        e.created_at,
+        COALESCE(att.submission_count, 0)::int as submission_count,
+        COALESCE(att.attendance_count, 0)::int as attendance_count
+      FROM public.events e
+      LEFT JOIN (
+        SELECT event_id, COUNT(*) as submission_count, SUM(COALESCE(members, 1)) as attendance_count
+        FROM public.event_attendance
+        GROUP BY event_id
+      ) att ON att.event_id = e.id
+      ORDER BY e.created_at DESC
     `;
     const result = await pool.query(query);
     return NextResponse.json({ success: true, data: result.rows });

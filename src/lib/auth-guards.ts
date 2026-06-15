@@ -7,6 +7,17 @@ export type AuthenticatedHandler = (
 ) => Promise<Response> | Response;
 
 /**
+ * Helper: resolve params from Next.js context.
+ * In Next.js 16+, params is a Promise; in earlier versions it's a plain object.
+ */
+async function resolveParams(context: any): Promise<Record<string, string>> {
+  if (context?.params && typeof context.params.then === 'function') {
+    return await context.params;
+  }
+  return context?.params || {};
+}
+
+/**
  * Route guard wrapper requiring a valid user session.
  * Rejects with 401 Unauthorized if not logged in.
  */
@@ -19,7 +30,8 @@ export function withLoginRequired(handler: AuthenticatedHandler) {
         { status: 401 }
       );
     }
-    return handler(request, { ...context, user });
+    const params = await resolveParams(context);
+    return handler(request, { params, user });
   };
 }
 
@@ -36,7 +48,8 @@ export function withApiLoginRequired(handler: AuthenticatedHandler) {
         { status: 401 }
       );
     }
-    return handler(request, { ...context, user });
+    const params = await resolveParams(context);
+    return handler(request, { params, user });
   };
 }
 
@@ -59,6 +72,7 @@ export function withAdminLoginRequired(handler: AuthenticatedHandler) {
         { status: 403 }
       );
     }
-    return handler(request, { ...context, user });
+    const params = await resolveParams(context);
+    return handler(request, { params, user });
   };
 }

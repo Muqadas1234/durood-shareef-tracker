@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Calendar, MapPin, Clock, User, Phone, ArrowLeft, Share2 } from 'lucide-react';
+import { Calendar, MapPin, Clock, User, Phone, ArrowLeft, Share2, Check, Users, MessageSquare } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import { formatEventTime } from '@/utils/format';
 import { useLanguage } from '@/context/LanguageContext';
@@ -29,6 +29,17 @@ export default function EventDetailsPage() {
   const [loading, setLoading] = useState(true);
   const { t, tDynamic } = useLanguage();
 
+  // Attendance Form States
+  const [hasAttended, setHasAttended] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [name, setName] = useState('');
+  const [city, setCity] = useState('');
+  const [members, setMembers] = useState(1);
+  const [feedback, setFeedback] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [error, setError] = useState('');
+
   useEffect(() => {
     const fetchEvent = async () => {
       try {
@@ -45,13 +56,69 @@ export default function EventDetailsPage() {
         setLoading(false);
       }
     };
-    if (id) fetchEvent();
+    if (id) {
+      fetchEvent();
+      // Check if user has already marked as attended in local storage
+      const attendedKey = `event_attended_${id}`;
+      if (localStorage.getItem(attendedKey) === 'true') {
+        setHasAttended(true);
+      }
+      
+      // Auto-fill form fields if cached in localStorage
+      setName(localStorage.getItem('durood_tracker_name') || '');
+      setCity(localStorage.getItem('durood_tracker_city') || '');
+    }
   }, [id, router]);
+
+  const handleAttendSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !city.trim()) {
+      setError('Please fill in both Name and City fields.');
+      return;
+    }
+
+    setSubmitting(true);
+    setError('');
+
+    try {
+      const res = await fetch(`/api/events/${id}/attend`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          city: city.trim(),
+          members: Number(members) || 1,
+          feedback: feedback.trim() || null,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        setSubmitSuccess(true);
+        setHasAttended(true);
+        setShowForm(false);
+        localStorage.setItem(`event_attended_${id}`, 'true');
+        
+        // Cache name/city for future forms
+        localStorage.setItem('durood_tracker_name', name.trim());
+        localStorage.setItem('durood_tracker_city', city.trim());
+      } else {
+        setError(data.error || 'Failed to submit attendance');
+      }
+    } catch (err) {
+      console.error('Attendance submit error:', err);
+      setError('A network error occurred. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (loading) {
     return (
       <main className="min-h-screen bg-[#fdfaf4]">
-        
         <div className="flex justify-center items-center py-32">
           <div className="w-10 h-10 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
         </div>
@@ -63,7 +130,6 @@ export default function EventDetailsPage() {
 
   return (
     <main className="min-h-screen bg-[#fdfaf4] pb-20">
-      
       
       {/* Banner Section */}
       <div className="w-full h-64 md:h-96 relative bg-slate-900">
@@ -116,12 +182,125 @@ export default function EventDetailsPage() {
           
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
+            
+            {/* Event Description */}
             <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
               <h2 className="text-xl font-bold text-[#0a3a2f] mb-4 border-b border-slate-100 pb-2">{t('settings_about').replace(/About/i, 'About This Event')}</h2>
               <div className="prose prose-emerald max-w-none text-slate-600 whitespace-pre-wrap leading-relaxed">
                 {tDynamic(event.description) || t('dash_no_data').replace(/No data/i, 'No description provided')}
               </div>
             </div>
+
+            {/* Attendance Logging Box */}
+            <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
+              <h2 className="text-xl font-bold text-[#0a3a2f] mb-4 border-b border-slate-100 pb-2 flex items-center gap-2 select-none">
+                <Check className="w-5 h-5 text-emerald-600" /> Track Gathering Attendance
+              </h2>
+              
+              {hasAttended ? (
+                <div className="bg-emerald-50/50 border border-emerald-600/10 rounded-2xl p-6 text-center animate-fade-in-up">
+                  <div className="w-12 h-12 rounded-full bg-emerald-600/10 text-emerald-700 flex items-center justify-center mx-auto mb-3">
+                    <Check className="w-6 h-6" />
+                  </div>
+                  <h4 className="text-base font-bold text-emerald-900 mb-1">Attendance Registered!</h4>
+                  <p className="text-xs text-emerald-850 font-semibold leading-relaxed">
+                    Thank you for marking your attendance at this spiritual gathering. May you be rewarded.
+                  </p>
+                </div>
+              ) : !showForm ? (
+                <div className="text-center py-4">
+                  <p className="text-sm text-slate-500 font-semibold mb-4 leading-relaxed">
+                    Did you attend or are you currently attending this gathering? Click below to record your attendance.
+                  </p>
+                  <button
+                    onClick={() => setShowForm(true)}
+                    className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-md transition-all duration-300 hover:scale-102 active:scale-98 cursor-pointer"
+                  >
+                    Event Attended
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleAttendSubmit} className="space-y-4 animate-fade-in-up">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Name */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-[#0a3a2f]">Your Name / Handle</label>
+                      <input
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder="Enter your name"
+                        className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-850 text-sm focus:border-emerald-600 outline-none"
+                      />
+                    </div>
+
+                    {/* City */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-[#0a3a2f]">City</label>
+                      <input
+                        type="text"
+                        required
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder="Enter your city"
+                        className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-850 text-sm focus:border-emerald-600 outline-none"
+                      />
+                    </div>
+
+                    {/* Guest Count */}
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-[#0a3a2f]">Total Members Attended</label>
+                      <select
+                        value={members}
+                        onChange={(e) => setMembers(Number(e.target.value))}
+                        className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-850 text-sm focus:border-emerald-600 outline-none bg-white"
+                      >
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
+                          <option key={n} value={n}>
+                            {n} {n === 1 ? 'Person' : 'People'}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Optional Feedback */}
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold text-[#0a3a2f] flex items-center gap-1"><MessageSquare className="w-3.5 h-3.5 text-slate-400" /> Feedback / Comments (Optional)</label>
+                    <textarea
+                      value={feedback}
+                      onChange={(e) => setFeedback(e.target.value)}
+                      placeholder="Share your thoughts or feedback about the gathering..."
+                      rows={3}
+                      className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-850 text-sm focus:border-emerald-600 outline-none resize-none"
+                    />
+                  </div>
+
+                  {error && (
+                    <p className="text-xs text-red-600 font-bold">{error}</p>
+                  )}
+
+                  <div className="flex justify-end gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowForm(false)}
+                      className="px-4 py-2 rounded-xl border border-slate-200 text-slate-650 hover:bg-slate-50 text-xs font-bold transition-all cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {submitting ? 'Submitting...' : 'Submit Attendance'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+
           </div>
 
           {/* Sidebar */}
@@ -200,7 +379,7 @@ export default function EventDetailsPage() {
                   navigator.share({ title: event.title, text: 'Check out this event!', url: window.location.href });
                 }
               }}
-              className="w-full flex items-center justify-center gap-2 py-3.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-2xl transition-colors"
+              className="w-full flex items-center justify-center gap-2 py-3.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-2xl transition-colors cursor-pointer"
             >
               <Share2 className="w-4 h-4" /> {t('lead_logs').replace(/Logs:/i, 'Share Event')}
             </button>
