@@ -94,7 +94,7 @@ async function exportPdfHandler(
         COALESCE(att.submission_count, 0)::int as submission_count,
         COALESCE(att.total_attendees, 0)::int as total_attendees
       FROM public.events e
-      LEFT JOIN (
+      INNER JOIN (
         SELECT event_id, COUNT(*) as submission_count, SUM(COALESCE(members, 1)) as total_attendees
         FROM public.event_attendance
         GROUP BY event_id
