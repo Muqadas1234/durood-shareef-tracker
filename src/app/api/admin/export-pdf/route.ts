@@ -221,114 +221,116 @@ async function exportPdfHandler(
       if (eventsResult.rows.length > 0) {
         doc.addPage();
 
-        doc.fontSize(20).fillColor('#059669').font('Helvetica-Bold')
-          .text('Event Attendance Report', { align: 'center' });
-        doc.moveDown(0.3);
-        doc.fontSize(10).fillColor('#94a3b8').font('Helvetica')
-          .text(`${eventsResult.rows.length} event(s) found`, { align: 'center' });
+        // Section title — same style as "Executive Summary"
+        doc.fontSize(24).fillColor('#059669').text('Event Attendance Report', { align: 'center' });
         doc.moveDown(0.5);
-        doc.moveTo(50, doc.y).lineTo(550, doc.y).strokeColor('#e2e8f0').lineWidth(1).stroke();
-        doc.moveDown(1.5);
+        doc.fontSize(12).fillColor('#64748b').text(`${eventsResult.rows.length} Published Event(s)`, { align: 'center' });
+        doc.moveDown(2);
 
         for (const evt of eventsResult.rows) {
-          if (doc.y > 500) doc.addPage();
+          if (doc.y > 450) doc.addPage();
 
-          // Event Title
-          doc.fontSize(14).fillColor('#0a3a2f').font('Helvetica-Bold').text(evt.title);
-          doc.moveDown(0.2);
-          doc.moveTo(50, doc.y).lineTo(250, doc.y).strokeColor('#059669').lineWidth(1.5).stroke();
-          doc.moveDown(0.6);
+          // Event title — same style as "Monthly Recitation Trend" etc.
+          doc.fontSize(16).fillColor('#0f172a').text(evt.title);
+          doc.moveTo(50, doc.y + 5).lineTo(550, doc.y + 5).strokeColor('#e2e8f0').stroke();
+          doc.moveDown(1);
 
-          // Event Details
-          doc.fontSize(9).fillColor('#94a3b8').font('Helvetica-Bold').text('DATE');
+          // Event details as inline text — same style as Executive Summary
           const evtDate = new Date(evt.event_date);
-          doc.fontSize(10).fillColor('#334155').font('Helvetica')
-            .text(evtDate.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
-          doc.moveDown(0.3);
+          const dateStr = evtDate.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-          doc.fontSize(9).fillColor('#94a3b8').font('Helvetica-Bold').text('TIME');
-          doc.fontSize(10).fillColor('#334155').font('Helvetica')
-            .text(`${evt.start_time} — ${evt.end_time}`);
+          doc.fontSize(10).fillColor('#334155');
+          doc.text(`Date:  ${dateStr}`);
           doc.moveDown(0.3);
-
-          doc.fontSize(9).fillColor('#94a3b8').font('Helvetica-Bold').text('VENUE');
-          doc.fontSize(10).fillColor('#334155').font('Helvetica').text(evt.venue);
+          doc.text(`Time:  ${evt.start_time} - ${evt.end_time}`);
           doc.moveDown(0.3);
-
+          doc.text(`Venue:  ${evt.venue}`);
           if (evt.organizer) {
-            doc.fontSize(9).fillColor('#94a3b8').font('Helvetica-Bold').text('ORGANIZER');
-            doc.fontSize(10).fillColor('#334155').font('Helvetica').text(evt.organizer);
             doc.moveDown(0.3);
+            doc.text(`Organizer:  ${evt.organizer}`);
           }
-
           if (evt.contact_number) {
-            doc.fontSize(9).fillColor('#94a3b8').font('Helvetica-Bold').text('CONTACT');
-            doc.fontSize(10).fillColor('#334155').font('Helvetica').text(evt.contact_number);
             doc.moveDown(0.3);
+            doc.text(`Contact:  ${evt.contact_number}`);
           }
-
           if (evt.description) {
-            doc.fontSize(9).fillColor('#94a3b8').font('Helvetica-Bold').text('DESCRIPTION');
-            doc.fontSize(9).fillColor('#475569').font('Helvetica').text(evt.description);
             doc.moveDown(0.3);
+            doc.fontSize(9).fillColor('#64748b').text(`Description:  ${evt.description}`);
           }
+          doc.moveDown(1);
 
-          doc.moveDown(0.5);
+          // Attendance stats — same style as Executive Summary stats
+          doc.fontSize(12).fillColor('#334155');
+          doc.text(`Total Registrations: ${evt.submission_count}`);
+          doc.moveDown(0.3);
+          doc.text(`Total People Attended: ${evt.total_attendees}`);
+          doc.moveDown(1.5);
 
-          // Attendance Breakdown
+          // Registration breakdown table — using same drawTable style
           if (evt.submission_count > 0) {
             const regs = eventRegistrations[evt.id] || [];
 
-            doc.fontSize(9).fillColor('#94a3b8').font('Helvetica-Bold')
-              .text('REGISTRATIONS BREAKDOWN');
-            doc.moveDown(0.3);
+            if (doc.y > 600) doc.addPage();
 
-            const startX = 60;
+            // Table title
+            doc.fontSize(12).fillColor('#0f172a').text('Registrations Breakdown');
+            doc.moveTo(50, doc.y + 5).lineTo(550, doc.y + 5).strokeColor('#e2e8f0').stroke();
+            doc.moveDown(1);
+
+            const startX = 50;
             let cy = doc.y;
 
-            // Table headers
-            doc.fontSize(8).fillColor('#64748b').font('Helvetica-Bold');
-            doc.text('#', startX, cy, { width: 20 });
-            doc.text('Name', startX + 25, cy, { width: 140 });
-            doc.text('City', startX + 170, cy, { width: 110 });
-            doc.text('Members', startX + 285, cy, { width: 50, align: 'center' });
-            doc.text('Feedback', startX + 340, cy, { width: 140 });
+            // Headers — same style as drawTable headers
+            doc.fontSize(10).fillColor('#64748b');
+            doc.text('#', startX, cy, { width: 30 });
+            doc.text('Name', startX + 35, cy, { width: 150 });
+            doc.text('City', startX + 190, cy, { width: 120 });
+            doc.text('Members', startX + 315, cy, { width: 55, align: 'right' });
+            doc.text('Feedback', startX + 380, cy, { width: 120 });
 
-            cy += 13;
-            doc.moveTo(startX, cy).lineTo(540, cy).strokeColor('#e2e8f0').lineWidth(0.5).stroke();
-            cy += 6;
+            cy += 15;
+            doc.moveTo(startX, cy).lineTo(550, cy).strokeColor('#cbd5e1').stroke();
+            cy += 10;
 
-            doc.font('Helvetica').fillColor('#334155').fontSize(8);
+            // Rows — same style as drawTable rows
+            doc.fillColor('#0f172a').fontSize(10);
             regs.forEach((reg: any, idx: number) => {
               if (cy > 730) {
                 doc.addPage();
                 cy = 50;
               }
-              doc.text((idx + 1).toString(), startX, cy, { width: 20 });
-              doc.text(reg.name, startX + 25, cy, { width: 140, lineBreak: false });
-              doc.text(reg.city || '-', startX + 170, cy, { width: 110, lineBreak: false });
-              doc.text((reg.members || 1).toString(), startX + 285, cy, { width: 50, align: 'center' });
-              doc.text(reg.feedback || '-', startX + 340, cy, { width: 140, lineBreak: false });
-              cy += 14;
+              doc.text((idx + 1).toString(), startX, cy, { width: 30 });
+              doc.text(reg.name, startX + 35, cy, { width: 150, lineBreak: false });
+              doc.text(reg.city || '-', startX + 190, cy, { width: 120, lineBreak: false });
+              doc.text((reg.members || 1).toString(), startX + 315, cy, { width: 55, align: 'right' });
+              doc.text(reg.feedback || '-', startX + 380, cy, { width: 120, lineBreak: false });
+              cy += 15;
             });
 
-            doc.y = cy + 5;
+            // Total row
+            cy += 5;
+            doc.moveTo(startX, cy).lineTo(550, cy).strokeColor('#cbd5e1').stroke();
+            cy += 10;
+            doc.fontSize(10).fillColor('#059669').font('Helvetica-Bold');
+            doc.text('TOTAL', startX, cy, { width: 30 });
+            doc.text('', startX + 35, cy, { width: 150 });
+            doc.text('', startX + 190, cy, { width: 120 });
+            doc.text(evt.total_attendees.toString(), startX + 315, cy, { width: 55, align: 'right' });
+            doc.font('Helvetica');
+            cy += 15;
 
-            // Total line
-            doc.moveTo(startX, doc.y).lineTo(540, doc.y).strokeColor('#059669').lineWidth(1).stroke();
-            doc.moveDown(0.5);
-
-            doc.fontSize(11).fillColor('#059669').font('Helvetica-Bold')
-              .text(`Total Registrations: ${evt.submission_count}    |    Total People Attended: ${evt.total_attendees}`);
+            doc.y = cy + 10;
           } else {
-            doc.fontSize(10).fillColor('#94a3b8').font('Helvetica')
-              .text('No attendance recorded for this event.');
+            doc.fontSize(10).fillColor('#94a3b8').text('No attendance recorded for this event.');
+            doc.moveDown(1);
           }
 
-          // Separator between events
-          doc.moveDown(1.5);
-          doc.moveTo(50, doc.y).lineTo(550, doc.y).strokeColor('#f1f5f9').lineWidth(0.5).stroke();
-          doc.moveDown(1.5);
+          // Spacing between events
+          doc.moveDown(1);
+          if (doc.y < 700) {
+            doc.moveTo(50, doc.y).lineTo(550, doc.y).strokeColor('#e2e8f0').lineWidth(0.5).stroke();
+            doc.moveDown(1.5);
+          }
         }
       }
 
