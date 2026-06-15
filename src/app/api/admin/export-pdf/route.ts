@@ -312,10 +312,7 @@ async function exportPdfHandler(
             doc.moveTo(startX, cy).lineTo(550, cy).strokeColor('#cbd5e1').stroke();
             cy += 10;
             doc.fontSize(10).fillColor('#059669').font('Helvetica-Bold');
-            doc.text('TOTAL', startX, cy, { width: 30 });
-            doc.text('', startX + 35, cy, { width: 150 });
-            doc.text('', startX + 190, cy, { width: 120 });
-            doc.text(evt.total_attendees.toString(), startX + 315, cy, { width: 55, align: 'right' });
+            doc.text(`TOTAL PEOPLE ATTENDED:  ${evt.total_attendees}`, startX, cy);
             doc.font('Helvetica');
             cy += 15;
 
