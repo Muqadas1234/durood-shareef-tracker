@@ -311,17 +311,7 @@ export default function AdminEventsPage() {
                     <div className="bg-emerald-50/50 border border-emerald-600/5 p-4 rounded-2xl text-center">
                       <span className="block text-[9px] text-slate-450 font-bold uppercase tracking-widest">Total Headcount</span>
                       <span className="text-2xl font-black text-emerald-855 font-mono">{attendanceData.totalAttendees}</span>
-                    </div>
                   </div>
-
-                  {/* Actions Header */}
-                  <div className="flex justify-end mb-4">
-                    <a
-                      href={`/api/admin/events/${attendanceData.event.id}/export-attendance-pdf`}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md shadow-emerald-600/5 transition-all cursor-pointer"
-                    >
-                      Download Attendance PDF
-                    </a>
                   </div>
 
                   {/* Table area */}
