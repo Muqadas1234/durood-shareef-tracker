@@ -25,6 +25,17 @@ interface Event {
   contact_number: string;
   is_published: boolean;
   status: string;
+  submission_count?: number;
+  attendance_count?: number;
+}
+
+interface Attendee {
+  id: string;
+  name: string;
+  city: string;
+  members: number;
+  feedback: string | null;
+  created_at: string;
 }
 
 export function AdminEventsScreen() {
@@ -57,6 +68,13 @@ export function AdminEventsScreen() {
   const [showStartTimePicker, setShowStartTimePicker] = useState(false);
   const [showEndTimePicker, setShowEndTimePicker] = useState(false);
 
+  // Attendance modal state
+  const [attendanceModal, setAttendanceModal] = useState(false);
+  const [attendanceLoading, setAttendanceLoading] = useState(false);
+  const [attendanceEvent, setAttendanceEvent] = useState<Event | null>(null);
+  const [attendees, setAttendees] = useState<Attendee[]>([]);
+  const [attendanceTotals, setAttendanceTotals] = useState({ submissions: 0, headcount: 0 });
+
   const fetchEvents = async () => {
     setLoading(true);
     try {
@@ -73,6 +91,29 @@ export function AdminEventsScreen() {
       Alert.alert('Error', 'Connection error');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const openAttendance = async (evt: Event) => {
+    setAttendanceEvent(evt);
+    setAttendanceModal(true);
+    setAttendanceLoading(true);
+    try {
+      const res = await fetch(`${baseUrl}/api/admin/events/${evt.id}/attendance`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (data.success) {
+        setAttendees(data.attendance || []);
+        setAttendanceTotals({
+          submissions: data.individualSubmissions || 0,
+          headcount: data.totalAttendees || 0,
+        });
+      }
+    } catch {
+      Alert.alert('Error', 'Failed to load attendance data');
+    } finally {
+      setAttendanceLoading(false);
     }
   };
 
@@ -212,7 +253,23 @@ export function AdminEventsScreen() {
                       <Text style={styles.detailText}><Ionicons name="location" size={12} /> {evt.venue || t('no_venue', 'No venue')}</Text>
                     </View>
 
+                    {/* Attendance Badge */}
+                    {(evt.submission_count != null && evt.submission_count > 0) && (
+                      <View style={styles.attendanceBadgeRow}>
+                        <View style={styles.attendanceBadge}>
+                          <Ionicons name="people" size={14} color={Colors.emerald700} />
+                          <Text style={styles.attendanceBadgeText}>
+                            {evt.submission_count} registrations • {evt.attendance_count || 0} people
+                          </Text>
+                        </View>
+                      </View>
+                    )}
+
                     <View style={styles.actionRow}>
+                      <TouchableOpacity style={styles.viewAttBtn} onPress={() => openAttendance(evt)}>
+                        <Ionicons name="people" size={16} color="#2563eb" />
+                        <Text style={styles.viewAttBtnText}>Attendance</Text>
+                      </TouchableOpacity>
                       <TouchableOpacity style={styles.editBtn} onPress={() => openEditModal(evt)}>
                         <Ionicons name="pencil" size={16} color={Colors.emerald700} />
                         <Text style={styles.editBtnText}>{t('edit', 'Edit')}</Text>
@@ -378,6 +435,75 @@ export function AdminEventsScreen() {
           </GlassCard>
         </View>
       </Modal>
+
+      {/* Attendance Modal */}
+      <Modal visible={attendanceModal} animationType="slide" transparent={true} onRequestClose={() => setAttendanceModal(false)}>
+        <View style={styles.modalOverlay}>
+          <GlassCard style={styles.attendanceModalCard}>
+            <View style={styles.modalHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modalTitle}>Attendance</Text>
+                {attendanceEvent && (
+                  <Text style={styles.attendanceSubtitle} numberOfLines={1}>{attendanceEvent.title}</Text>
+                )}
+              </View>
+              <TouchableOpacity onPress={() => setAttendanceModal(false)} style={styles.closeBtn}>
+                <Ionicons name="close" size={20} color={Colors.slate600} />
+              </TouchableOpacity>
+            </View>
+
+            {attendanceLoading ? (
+              <View style={styles.attendanceLoadingBox}>
+                <ActivityIndicator size="large" color={Colors.emerald} />
+                <Text style={styles.attendanceLoadingText}>Loading attendance...</Text>
+              </View>
+            ) : (
+              <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 20 }}>
+                {/* Summary Cards */}
+                <View style={styles.attendanceSummaryRow}>
+                  <View style={styles.summaryCard}>
+                    <Text style={styles.summaryLabel}>Registrations</Text>
+                    <Text style={styles.summaryValue}>{attendanceTotals.submissions}</Text>
+                  </View>
+                  <View style={styles.summaryCard}>
+                    <Text style={styles.summaryLabel}>Total People</Text>
+                    <Text style={styles.summaryValue}>{attendanceTotals.headcount}</Text>
+                  </View>
+                </View>
+
+                {/* Attendee List */}
+                {attendees.length === 0 ? (
+                  <View style={styles.noAttendanceBox}>
+                    <Ionicons name="people-outline" size={36} color={Colors.slate300} />
+                    <Text style={styles.noAttendanceText}>No attendance recorded yet</Text>
+                  </View>
+                ) : (
+                  <View style={styles.attendeeList}>
+                    {attendees.map((att, idx) => (
+                      <View key={att.id} style={styles.attendeeRow}>
+                        <View style={styles.attendeeIndex}>
+                          <Text style={styles.attendeeIndexText}>{idx + 1}</Text>
+                        </View>
+                        <View style={styles.attendeeInfo}>
+                          <Text style={styles.attendeeName}>{att.name}</Text>
+                          <Text style={styles.attendeeCity}>{att.city}</Text>
+                          {att.feedback ? (
+                            <Text style={styles.attendeeFeedback}>"{att.feedback}"</Text>
+                          ) : null}
+                        </View>
+                        <View style={styles.attendeeMembers}>
+                          <Text style={styles.memberCount}>{att.members}</Text>
+                          <Text style={styles.memberLabel}>people</Text>
+                        </View>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </ScrollView>
+            )}
+          </GlassCard>
+        </View>
+      </Modal>
     </LinearGradient>
   );
 }
@@ -400,6 +526,32 @@ const styles = StyleSheet.create({
   editBtnText: { fontSize: 13, fontWeight: '700', color: Colors.emerald700 },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#fef2f2', borderRadius: 8 },
   deleteBtnText: { fontSize: 13, fontWeight: '700', color: '#dc2626' },
+  viewAttBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: '#eff6ff', borderRadius: 8 },
+  viewAttBtnText: { fontSize: 13, fontWeight: '700', color: '#2563eb' },
+  attendanceBadgeRow: { marginBottom: 12 },
+  attendanceBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: Colors.emerald50, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, alignSelf: 'flex-start' },
+  attendanceBadgeText: { fontSize: 12, fontWeight: '700', color: Colors.emerald700 },
+  attendanceModalCard: { width: '95%', maxHeight: '85%', backgroundColor: 'white', borderRadius: 24, overflow: 'hidden', padding: 2 },
+  attendanceSubtitle: { fontSize: 12, fontWeight: '600', color: Colors.slate500, marginTop: 2 },
+  attendanceLoadingBox: { paddingVertical: 60, alignItems: 'center', gap: 12 },
+  attendanceLoadingText: { fontSize: 13, fontWeight: '600', color: Colors.slate500 },
+  attendanceSummaryRow: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 8 },
+  summaryCard: { flex: 1, backgroundColor: Colors.emerald50, borderRadius: 14, padding: 16, alignItems: 'center', borderWidth: 1, borderColor: 'rgba(5,150,105,0.1)' },
+  summaryLabel: { fontSize: 10, fontWeight: '800', color: Colors.slate500, textTransform: 'uppercase', letterSpacing: 0.5 },
+  summaryValue: { fontSize: 28, fontWeight: '900', color: Colors.primaryDark, marginTop: 2 },
+  noAttendanceBox: { paddingVertical: 40, alignItems: 'center', gap: 8 },
+  noAttendanceText: { fontSize: 14, fontWeight: '600', color: Colors.slate400 },
+  attendeeList: { paddingHorizontal: 16, gap: 8, paddingTop: 8 },
+  attendeeRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#f8fafc', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: '#f1f5f9' },
+  attendeeIndex: { width: 28, height: 28, borderRadius: 8, backgroundColor: Colors.emerald50, justifyContent: 'center', alignItems: 'center' },
+  attendeeIndexText: { fontSize: 12, fontWeight: '800', color: Colors.emerald700 },
+  attendeeInfo: { flex: 1, gap: 2 },
+  attendeeName: { fontSize: 14, fontWeight: '700', color: Colors.primaryDark },
+  attendeeCity: { fontSize: 12, fontWeight: '600', color: Colors.slate500 },
+  attendeeFeedback: { fontSize: 11, fontWeight: '500', color: Colors.slate400, fontStyle: 'italic', marginTop: 2 },
+  attendeeMembers: { alignItems: 'center' },
+  memberCount: { fontSize: 18, fontWeight: '900', color: Colors.emerald },
+  memberLabel: { fontSize: 9, fontWeight: '700', color: Colors.slate400, textTransform: 'uppercase' },
   
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center', padding: 16 },
   modalContentCard: { width: '95%', maxHeight: '82%', backgroundColor: 'white', borderRadius: 24, overflow: 'hidden', padding: 2 },
