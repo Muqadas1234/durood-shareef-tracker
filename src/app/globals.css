@@ -14,7 +14,7 @@
 
 .font-urdu {
   font-family: 'Noto Nastaliq Urdu', 'Noto Sans Arabic', Tahoma, sans-serif;
-  line-height: 2.2;
+  line-height: 1.6;
 }
 
 
@@ -118,3 +118,25 @@ body {
     transform: translateX(0) scale(1);
   }
 }
+
+/* Custom styles for native date/time picker calendar icons & popups */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  filter: invert(34%) sepia(85%) saturate(405%) hue-rotate(114deg) brightness(85%) contrast(98%); /* Matches emerald-600 */
+  transition: transform 0.2s ease;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  transform: scale(1.15);
+}
+
+/* Custom standard input overrides for date/time fields */
+input[type="date"]:focus,
+input[type="time"]:focus {
+  outline: none;
+  border-color: #059669; /* emerald-600 */
+  box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.15);
+}
+

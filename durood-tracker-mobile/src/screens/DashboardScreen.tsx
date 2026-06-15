@@ -322,6 +322,8 @@ export default function DashboardScreen() {
             value={selectedDate || new Date()}
             mode="date"
             display="default"
+            accentColor={Colors.emerald}
+            textColor={Colors.slate800}
             onChange={(event, date) => {
               setShowDatePicker(false);
               if (date) setSelectedDate(date);

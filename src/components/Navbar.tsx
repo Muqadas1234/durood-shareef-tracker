@@ -13,7 +13,7 @@ export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
-  const { language, setLanguage, t } = useLanguage();
+  const { language, setLanguage, t, isRtl } = useLanguage();
   const { user, logout } = useAuth();
 
   // Close profile dropdown when clicking outside
@@ -30,7 +30,7 @@ export default function Navbar() {
   const links = [
     { name: t('nav_home'), href: '/' },
     { name: t('nav_dashboard'), href: '/dashboard' },
-    { name: 'Events', href: '/events' },
+    { name: t('nav_events'), href: '/events' },
   ];
 
   const isActive = (href: string) => {
@@ -111,7 +111,7 @@ export default function Navbar() {
 
                 {/* Dropdown Panel */}
                 {profileOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-72 rounded-2xl border border-emerald-600/10 bg-white shadow-xl shadow-black/8 animate-fade-in-up z-50 overflow-hidden">
+                  <div className={`absolute ${isRtl ? 'left-0' : 'right-0'} top-full mt-2 w-72 rounded-2xl border border-emerald-600/10 bg-white shadow-xl shadow-black/8 animate-fade-in-up z-50 overflow-hidden`}>
                     
                     {/* User Header */}
                     <div className="px-4 pt-4 pb-3 border-b border-slate-100 bg-gradient-to-b from-emerald-50/60 to-transparent">

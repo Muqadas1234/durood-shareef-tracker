@@ -7,6 +7,7 @@ interface LanguageContextProps {
   language: Language;
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
+  tDynamic: (text: string | null | undefined) => string;
   isRtl: boolean;
 }
 
@@ -18,6 +19,7 @@ const translations: Record<Language, Record<string, string>> = {
     nav_log: 'Log Durood',
     nav_leaderboard: 'Standings',
     nav_button: 'Log Durood',
+    nav_events: 'Events',
 
     // Home / Hero elements
     org_name: 'Anjuman Ghulaman-e-Qalandar',
@@ -137,6 +139,7 @@ const translations: Record<Language, Record<string, string>> = {
     nav_log: 'درود لاگ کریں',
     nav_leaderboard: 'درجہ بندی',
     nav_button: 'درود لاگ کریں',
+    nav_events: 'پروگرام',
 
     // Home / Hero elements
     org_name: 'انجمن غلامانِ قلندر',
@@ -256,6 +259,7 @@ const translations: Record<Language, Record<string, string>> = {
     nav_log: 'درود لاگ ڪريو',
     nav_leaderboard: 'درجه بندي',
     nav_button: 'درود لاگ ڪريو',
+    nav_events: 'پروگرام',
 
     // Home / Hero elements
     org_name: 'انجمن غلامانِ قلندر',
@@ -391,10 +395,238 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     return translations[language][key] || translations['en'][key] || key;
   };
 
+  const dynamicTranslations: Record<Language, Record<string, string>> = {
+    en: {},
+    ur: {
+      // Common Country Names
+      'pakistan': 'پاکستان',
+      'saudi arabia': 'سعودی عرب',
+      'united arab emirates': 'متحدہ عرب امارات',
+      'united kingdom': 'برطانیہ',
+      'united states': 'امریکہ',
+      'canada': 'کینیڈا',
+      'australia': 'آسٹریلیا',
+      'india': 'بھارت',
+      
+      // Common City Names
+      'karachi': 'کراچی',
+      'lahore': 'لاہور',
+      'islamabad': 'اسلام آباد',
+      'rawalpindi': 'راولپنڈی',
+      'faisalabad': 'فیصل آباد',
+      'multan': 'ملتان',
+      'peshawar': 'پشاور',
+      'quetta': 'کوئٹہ',
+      'hyderabad': 'حیدرآباد',
+      'sukkur': 'سکھر',
+      'mecca': 'مکہ مکرمہ',
+      'medina': 'مدینہ منورہ',
+      'jeddah': 'جدہ',
+      'riyadh': 'ریاض',
+      'london': 'لندن',
+      'new york': 'نیویارک',
+      'anonymous': 'گمنام',
+
+      // Event titles
+      'annually mehfil october 2026': 'سالانہ محفل اکتوبر ۲۰۲۶',
+      'mehfil-e-milad-un-nabi (ﷺ) - noor-e-hidayat': 'محفلِ میلاد النبی ﷺ - نورِ ہدایت',
+      'mehfil-e-milad-un-nabi (ﷺ) - noor-e-hidayat ': 'محفلِ میلاد النبی ﷺ - نورِ ہدایت',
+      ' mehfil-e-milad-un-nabi (ﷺ) - noor-e-hidayat': 'محفلِ میلاد النبی ﷺ - نورِ ہدایت',
+      'weekly durood gathering': 'ہفتہ وار درود اجتماع',
+      'special durood & dhikr mehfil': 'خصوصی محفلِ درود و ذکر',
+      'millad': 'میلاد',
+      'upcoming': 'آنے والا',
+      'completed': 'مکمل',
+      'live': 'لائیو',
+
+      // Event Venues
+      'lal bagh sehwan sharif': 'لال باغ سیہون شریف',
+      'rehmani nagar': 'رحمانی نگر',
+      'markaz anjuman ghulaman-e-qalandar': 'مرکز انجمن غلامانِ قلندر',
+      'madinah masjid, karachi': 'مدینہ مسجد، کراچی',
+      
+      // Event Organizers
+      'agq': 'انجمن غلامانِ قلندر',
+      'anjuman ghulaman-e-qalandar': 'انجمن غلامانِ قلندر',
+      'anjuman durood shareef': 'انجمن درود شریف',
+
+      // Event descriptions
+      'an evening of spiritual reflection, collective remembrance (zikr), and recitation of durood sharif. the event features beautiful naat recitations by guest reciters, followed by a special collective dua for peace and prosperity. separate seating is arranged for sisters.':
+        'روحانی غور و فکر، اجتماعی ذکر اور درود شریف کی تلاوت کی ایک شام۔ اس پروگرام میں مہمان نعت خوانوں کی طرف سے خوبصورت نعت خوانی پیش کی جائے گی، جس کے بعد امن اور خوشحالی کے لیے خصوصی اجتماعی دعا ہوگی۔ خواتین کے لیے بیٹھنے کا الگ انتظام ہے۔',
+      'this is a test event scheduled for tomorrow to verify the \'upcoming\' state works as expected.':
+        'یہ ایک آزمائشی پروگرام ہے جو کل کے لیے شیڈول ہے تاکہ تصدیق کی جا سکے کہ \'آنے والا\' اسٹیٹس توقع کے مطابق کام کر رہا ہے۔',
+      'a beautiful spiritual gathering for recitation of durood shareef, naat shareef, and collective prayers.':
+        'درود شریف، نعت شریف کی تلاوت اور اجتماعی دعاؤں کے لیے ایک خوبصورت روحانی اجتماع۔',
+      'we cordially invite all lovers of the prophet (ﷺ) to join us for a blessed and spiritually uplifting mehfil-e-milad. in this sacred gathering, renowned naat reciters will offer their tributes to the holy prophet (ﷺ), and distinguished scholars will shed light on beautiful aspects of seerat-un-nabi (ﷺ) (the prophetic life). \ncommences with the recitation of the holy quran • heart-touching naat recitations by esteemed guests • special lecture on the life and teachings of the prophet (ﷺ) • concluding with heartfelt durood-o-salam and special prayers • niaz / langar (community dinner) will be served at the end\n\nbring your family and friends to participate in this luminous gathering and receive the immense blessings of reciting durood-o-salam together.':
+        'ہم دل کی گہرائیوں سے تمام عاشقانِ رسول ﷺ کو ایک بابرکت اور روحانی طور پر بلند کرنے والی محفلِ میلاد میں شرکت کی دعوت دیتے ہیں۔ اس مقدس اجتماع میں نامور نعت خوان حضورِ اکرم ﷺ کی بارگاہ میں عقیدت کے پھول پیش کریں گے، اور ممتاز علماءِ کرام سیرتِ رسول ﷺ کے خوبصورت پہلوؤں پر روشنی ڈالیں گے۔\nقرآن پاک کی تلاوت سے آغاز • معزز مہمانوں کی دل چھو لینے والی نعتیں • رسول اکرم ﷺ کی حیات طیبہ اور تعلیمات پر خصوصی خطاب • درود و سلام اور خصوصی دعاؤں پر اختتام • نیاز / لنگر (اجتماعی کھانا) آخر میں پیش کیا جائے گا\n\nاس نورانی محفل میں شرکت کے لیے اپنے خاندان اور دوستوں کو ساتھ لائیں اور مل کر درود و سلام پڑھنے کی بے پناہ برکات حاصل کریں۔',
+
+      'weekly milad': 'ہفتہ وار محفلِ میلادِ مصطفیٰ ﷺ',
+      'weekly gathering': 'ہفتہ وار روحانی اجتماع',
+      'mehfil e milad': 'ہفتہ وار محفلِ میلادِ مصطفیٰ ﷺ',
+      'monthly program': 'ماہانہ روحانی پروگرام',
+      'weekly halqa e dhikr': 'ہفتہ وار حلقۂ ذکر',
+      'weekly halqa e zikr': 'ہفتہ وار حلقۂ ذکر',
+      'shab e barat': 'شبِ برات اجتماع',
+      'ramadan program': 'رمضان المبارک روحانی پروگرام',
+      'laylatul qadr': 'لیلۃ القدر روحانی اجتماع',
+      'weekly milad program': 'ہفتہ وار محفلِ میلادِ مصطفیٰ ﷺ',
+      'no description provided for this event.': 'اس پروگرام کے لیے کوئی تفصیل فراہم نہیں کی گئی ہے۔',
+      'no description': 'کوئی تفصیل نہیں'
+    },
+    sd: {
+      // Common Country Names
+      'pakistan': 'پاڪستان',
+      'saudi arabia': 'سعودي عرب',
+      'united arab emirates': 'گڏيل عرب امارات',
+      'united kingdom': 'برطانيا',
+      'united states': 'آمريڪا',
+      'canada': 'ڪينيڊا',
+      'australia': 'آسٽريليا',
+      'india': 'انڊيا',
+      
+      // Common City Names
+      'karachi': 'ڪراچي',
+      'lahore': 'لاهور',
+      'islamabad': 'اسلام آباد',
+      'rawalpindi': 'راولپنڊي',
+      'faisalabad': 'فيصل آباد',
+      'multan': 'ملتان',
+      'peshawar': 'پشاور',
+      'quetta': 'ڪوئيٽا',
+      'hyderabad': 'حيدرآباد',
+      'sukkur': 'سکر',
+      'mecca': 'مڪو پاڪ',
+      'medina': 'مدينو پاڪ',
+      'jeddah': 'جده',
+      'riyadh': 'رياض',
+      'london': 'لنڊن',
+      'new york': 'نيويارڪ',
+      'anonymous': 'گمنام',
+
+      // Event titles
+      'annually mehfil october 2026': 'سالياني محفل آڪٽوبر ۲۰۲۶',
+      'mehfil-e-milad-un-nabi (ﷺ) - noor-e-hidayat': 'محفلِ ميلاد النبي ﷺ - نورِ هدايت',
+      'mehfil-e-milad-un-nabi (ﷺ) - noor-e-hidayat ': 'محفلِ ميلاد النبي ﷺ - نورِ هدايت',
+      ' mehfil-e-milad-un-nabi (ﷺ) - noor-e-hidayat': 'محفلِ ميلاد النبي ﷺ - نورِ هدايت',
+      'weekly durood gathering': 'هفتيوار درود اجتماع',
+      'special durood & dhikr mehfil': 'خصوصي محفلِ درود ۽ ذڪر',
+      'millad': 'ميلاد',
+      'upcoming': 'ايندڙ',
+      'completed': 'مکمل',
+      'live': 'لائيو',
+
+      // Event Venues
+      'lal bagh sehwan sharif': 'لال باغ سهڻو شريف',
+      'rehmani nagar': 'رحماني نگر',
+      'markaz anjuman ghulaman-e-qalandar': 'مرڪز انجمن غلامانِ قلندر',
+      'madinah masjid, karachi': 'مدينو مسجد، ڪراچي',
+      
+      // Event Organizers
+      'agq': 'انجمن غلامانِ قلندر',
+      'anjuman ghulaman-e-qalandar': 'انجمن غلامانِ قلندر',
+      'anjuman durood shareef': 'انجمن درود شريف',
+
+      // Event descriptions
+      'an evening of spiritual reflection, collective remembrance (zikr), and recitation of durood sharif. the event features beautiful naat recitations by guest reciters, followed by a special collective dua for peace and prosperity. separate seating is arranged for sisters.':
+        'روحاني غور ۽ فڪر, اجتماعي ذڪر ۽ درود شريف جي تلاوت جي هڪ شام. هن پروگرام ۾ مهمان نعت خوانن پاران خوبصورت نعت خواني پيش ڪئي ويندي، جنهن کان پوءِ امن ۽ خوشحالي لاءِ خاص اجتماعي دعا ٿيندي. عورتن لاءِ ويهڻ جو الڳ بندوبست آهي.',
+      'this is a test event scheduled for tomorrow to verify the \'upcoming\' state works as expected.':
+        'هي هڪ آزمائشي پروگرام آهي جيڪو سڀاڻي لاءِ شيڊول ڪيو ويو آهي ته جيئن تصديق ڪري سگهجي ته \'ايندڙ\' اسٽيٽس صحيح ڪم ڪري رهيو آهي.',
+      'a beautiful spiritual gathering for recitation of durood shareef, naat shareef, and collective prayers.':
+        'درود شريف، نعت شريف جي تلاوت ۽ اجتماعي دعائن لاءِ هڪ خوبصورت روحاني گڏجاڻي.',
+      'we cordially invite all lovers of the prophet (ﷺ) to join us for a blessed and spiritually uplifting mehfil-e-milad. in this sacred gathering, renowned naat reciters will offer their tributes to the holy prophet (ﷺ), and distinguished scholars will shed light on beautiful aspects of seerat-un-nabi (ﷺ) (the prophetic life). \ncommences with the recitation of the holy quran • heart-touching naat recitations by esteemed guests • special lecture on the life and teachings of the prophet (ﷺ) • concluding with heartfelt durood-o-salam and special prayers • niaz / langar (community dinner) will be served at the end\n\nbring your family and friends to participate in this luminous gathering and receive the immense blessings of reciting durood-o-salam together.':
+        'اسان دل جي گهرائين سان سمورن عاشقِ رسول ﷺ کي هڪ بابرڪت ۽ روحاني محفلِ ميلاد ۾ شرڪت جي دعوت ڏيون ٿا. هن مقدس ميڙ ۾ نامور نعت خوان حضورِ اڪرم ﷺ جي بارگاهه ۾ عقيدت جا گل پيش ڪندا، ۽ ناميارا عالم سڳورا سيرتِ رسول ﷺ جي خوبصورت پهلوئن تي روشني وجهندا.\nقرآن پاڪ جي تلاوت سان شروعات • معزز مهمانن پاران دل کي ڇهندڙ نعتون • رسول اڪرم ﷺ جي حيات طيبه ۽ تعليمات تي خاص خطاب • درود ۽ سلام ۽ خاص دعائن تي پڄاڻي • نياز / لنگر (اجتماعي ماني) آخر ۾ پيش ڪئي ويندي\n\nهن نوراني محفل ۾ شرڪت لاءِ پنهنجي خاندان ۽ دوستن کي گڏ آڻيو ۽ گڏجي درود و سلام پڙهڻ جون بي پناهه برڪتون حاصل ڪريو.',
+
+      'weekly milad': 'هفتيوار محفلِ ميلادِ مصطفيٰ ﷺ',
+      'weekly gathering': 'هفتيوار روحاني اجتماع',
+      'mehfil e milad': 'هفتيوار محفلِ ميلادِ مصطفيٰ ﷺ',
+      'monthly program': 'مهينيوار روحاني پروگرام',
+      'weekly halqa e dhikr': 'هفتيوار حلقو ذڪر',
+      'weekly halqa e zikr': 'هفتيوار حلقو ذڪر',
+      'shab e barat': 'شبِ برات اجتماع',
+      'ramadan program': 'رمضان المبارڪ روحاني پروگرام',
+      'laylatul qadr': 'ليلة قدر روحاني اجتماع',
+      'weekly milad program': 'هفتيوار محفلِ ميلادِ مصطفيٰ ﷺ',
+      'no description provided for this event.': 'هن پروگرام لاءِ ڪو به تفصيل فراهم نه ڪيو ويو آهي.',
+      'no description': 'ڪو به تفصيل ناهي'
+    }
+  };
+
+  const tDynamic = (text: string | null | undefined): string => {
+    if (!text) return '';
+    const cleanText = text.trim();
+    const lowerText = cleanText.toLowerCase();
+    
+    // Check direct translations mapping first
+    if (dynamicTranslations[language][lowerText]) {
+      return dynamicTranslations[language][lowerText];
+    }
+
+    let translated = cleanText;
+
+    if (language === 'ur' || language === 'sd') {
+      const isUr = language === 'ur';
+      
+      // Perform weekday translations
+      const weekdays = isUr ? {
+        'Monday': 'پیر', 'Tuesday': 'منگل', 'Wednesday': 'بدھ', 'Thursday': 'جمعرات',
+        'Friday': 'جمعہ', 'Saturday': 'ہفتہ', 'Sunday': 'اتوار'
+      } : {
+        'Monday': 'سومر', 'Tuesday': 'اڱارو', 'Wednesday': 'اربع', 'Thursday': 'خميس',
+        'Friday': 'جمعو', 'Saturday': 'ڇنڇر', 'Sunday': 'آچر'
+      };
+
+      // Perform month translations
+      const months = isUr ? {
+        'January': 'جنوری', 'February': 'فروری', 'March': 'مارچ', 'April': 'اپریل',
+        'May': 'مئی', 'June': 'جون', 'July': 'جولائی', 'August': 'اگست',
+        'September': 'ستمبر', 'October': 'اکتوبر', 'November': 'نومبر', 'December': 'دسمبر',
+        'Jan': 'جنوری', 'Feb': 'فروری', 'Mar': 'مارچ', 'Apr': 'اپریل',
+        'Jun': 'جون', 'Jul': 'جولائی', 'Aug': 'اگست', 'Sep': 'ستمبر',
+        'Oct': 'اکتوبر', 'Nov': 'نومبر', 'Dec': 'دسمبر'
+      } : {
+        'January': 'جنوري', 'February': 'فيبروري', 'March': 'مارچ', 'April': 'اپريل',
+        'May': 'مئي', 'June': 'جون', 'July': 'جولاءِ', 'August': 'آگسٽ',
+        'September': 'سيپٽمبر', 'October': 'آڪٽوبر', 'November': 'نومبر', 'December': 'ڊسمبر',
+        'Jan': 'جنوري', 'Feb': 'فيبروري', 'Mar': 'مارچ', 'Apr': 'اپريل',
+        'Jun': 'جون', 'Jul': 'جولاءِ', 'Aug': 'آگسٽ', 'Sep': 'سيپٽمبر',
+        'Oct': 'آڪٽوبر', 'Nov': 'نومبر', 'Dec': 'ڊسمبر'
+      };
+
+      // Replace days
+      for (const [eng, langVal] of Object.entries(weekdays)) {
+        translated = translated.replace(new RegExp(eng, 'gi'), langVal);
+      }
+      
+      // Replace months
+      for (const [eng, langVal] of Object.entries(months)) {
+        translated = translated.replace(new RegExp(eng, 'gi'), langVal);
+      }
+
+      // Replace AM/PM and "at"
+      translated = translated
+        .replace(/\bat\b/gi, isUr ? 'بجے' : 'تي')
+        .replace(/\bAM\b/gi, isUr ? 'صبح' : 'صبح')
+        .replace(/\bPM\b/gi, isUr ? 'شام' : 'شام');
+
+      // Replace digits if the string is predominantly a date or time or count
+      const hasNumbers = /\d/.test(translated);
+      const isDateOrTime = hasNumbers && (
+        /بجے|صبح|شام|تي|:|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|جنوری|فروری|مارچ|اپریل|مئی|جون|جولائی|اگست|ستمبر|اکتوبر|نومبر|دسمبر|جنوري|فيبروري|اپريل|مئي|جولاءِ|آگسٽ|سيپٽمبر|آڪٽوبر|ڊسمبر/i.test(translated)
+      );
+      
+      if (isDateOrTime || /^\d+$/.test(cleanText)) {
+        const arabicDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        translated = translated.replace(/\d/g, (d) => arabicDigits[parseInt(d)]);
+      }
+    }
+
+    return translated;
+  };
+
   const isRtl = language === 'ur' || language === 'sd';
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t, isRtl }}>
+    <LanguageContext.Provider value={{ language, setLanguage, t, tDynamic, isRtl }}>
       {children}
     </LanguageContext.Provider>
   );

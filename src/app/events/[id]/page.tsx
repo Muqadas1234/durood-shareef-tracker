@@ -5,6 +5,8 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Calendar, MapPin, Clock, User, Phone, ArrowLeft, Share2 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
+import { formatEventTime } from '@/utils/format';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface Event {
   id: string;
@@ -25,6 +27,7 @@ export default function EventDetailsPage() {
   const router = useRouter();
   const [event, setEvent] = useState<Event | null>(null);
   const [loading, setLoading] = useState(true);
+  const { t, tDynamic } = useLanguage();
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -76,7 +79,7 @@ export default function EventDetailsPage() {
         <div className="absolute bottom-0 w-full">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <Link href="/events" className="inline-flex items-center gap-2 text-white/80 hover:text-white mb-4 text-sm font-bold transition-colors">
-              <ArrowLeft className="w-4 h-4" /> Back to Events
+              <ArrowLeft className="w-4 h-4" /> {t('nav_home').replace(/Home/i, 'Back to Events')}
             </Link>
             <div className="flex flex-wrap items-center gap-3 mb-3">
               <span className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider ${
@@ -84,7 +87,7 @@ export default function EventDetailsPage() {
                 event.status === 'live' ? 'bg-red-500 text-white animate-pulse' :
                 'bg-slate-700 text-white'
               }`}>
-                {event.status === 'live' ? '🔴 Live Now' : event.status}
+                {event.status === 'live' ? t('events_live_now') : tDynamic(event.status)}
               </span>
               <span className="text-emerald-300 text-sm font-bold tracking-widest uppercase flex items-center gap-1.5">
                 <Calendar className="w-4 h-4" />
@@ -92,16 +95,16 @@ export default function EventDetailsPage() {
               </span>
             </div>
             <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight leading-tight mb-2">
-              {event.title}
+              {tDynamic(event.title)}
             </h1>
             <div className="flex items-center gap-4 text-white/90 text-sm md:text-base font-medium">
               <div className="flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-emerald-400" />
-                {event.start_time} - {event.end_time}
+                {formatEventTime(event.start_time)} - {formatEventTime(event.end_time)}
               </div>
               <div className="flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-emerald-400" />
-                {event.venue}
+                {tDynamic(event.venue)}
               </div>
             </div>
           </div>
@@ -114,9 +117,9 @@ export default function EventDetailsPage() {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-8">
             <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-slate-100">
-              <h2 className="text-xl font-bold text-[#0a3a2f] mb-4 border-b border-slate-100 pb-2">About This Event</h2>
+              <h2 className="text-xl font-bold text-[#0a3a2f] mb-4 border-b border-slate-100 pb-2">{t('settings_about').replace(/About/i, 'About This Event')}</h2>
               <div className="prose prose-emerald max-w-none text-slate-600 whitespace-pre-wrap leading-relaxed">
-                {event.description || 'No description provided for this event.'}
+                {tDynamic(event.description) || t('dash_no_data').replace(/No data/i, 'No description provided')}
               </div>
             </div>
           </div>
@@ -124,7 +127,7 @@ export default function EventDetailsPage() {
           {/* Sidebar */}
           <div className="space-y-6">
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-              <h3 className="text-lg font-bold text-[#0a3a2f] mb-4">Event Details</h3>
+              <h3 className="text-lg font-bold text-[#0a3a2f] mb-4">{t('dash_location_breakdown').replace(/Location Breakdown/i, 'Event Details')}</h3>
               
               <div className="space-y-4">
                 <div className="flex gap-4">
@@ -132,7 +135,7 @@ export default function EventDetailsPage() {
                     <Calendar className="w-5 h-5 text-emerald-600" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Date</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('dash_filter_date').replace(/Filter by /i, '')}</p>
                     <p className="text-sm font-semibold text-slate-800">
                       {new Date(event.event_date.replace(/-/g, '/')).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
                     </p>
@@ -144,8 +147,8 @@ export default function EventDetailsPage() {
                     <Clock className="w-5 h-5 text-emerald-600" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Time</p>
-                    <p className="text-sm font-semibold text-slate-800">{event.start_time} - {event.end_time}</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('nav_settings').replace(/Settings/i, 'Time')}</p>
+                    <p className="text-sm font-semibold text-slate-800">{formatEventTime(event.start_time)} - {formatEventTime(event.end_time)}</p>
                   </div>
                 </div>
 
@@ -154,15 +157,15 @@ export default function EventDetailsPage() {
                     <MapPin className="w-5 h-5 text-emerald-600" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Venue</p>
-                    <p className="text-sm font-semibold text-slate-800">{event.venue}</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('dash_breakdown_location').split(' ')[0]}</p>
+                    <p className="text-sm font-semibold text-slate-800">{tDynamic(event.venue)}</p>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-              <h3 className="text-lg font-bold text-[#0a3a2f] mb-4">Organizer Contact</h3>
+              <h3 className="text-lg font-bold text-[#0a3a2f] mb-4">{t('log_field_name').replace(/Name \/ Handle/i, 'Organizer Contact')}</h3>
               
               <div className="space-y-4">
                 <div className="flex gap-4 items-center">
@@ -170,8 +173,8 @@ export default function EventDetailsPage() {
                     <User className="w-5 h-5 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Organized By</p>
-                    <p className="text-sm font-semibold text-slate-800">{event.organizer || 'N/A'}</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('footer_presented_by').replace(/Presented by /i, 'Organized By')}</p>
+                    <p className="text-sm font-semibold text-slate-800">{tDynamic(event.organizer) || 'N/A'}</p>
                   </div>
                 </div>
 
@@ -180,7 +183,7 @@ export default function EventDetailsPage() {
                     <Phone className="w-5 h-5 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Contact</p>
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('log_presets').replace(/Quick Presets:/i, 'Contact')}</p>
                     {event.contact_number ? (
                       <a href={`tel:${event.contact_number}`} className="text-sm font-bold text-blue-600 hover:underline">{event.contact_number}</a>
                     ) : (
@@ -199,7 +202,7 @@ export default function EventDetailsPage() {
               }}
               className="w-full flex items-center justify-center gap-2 py-3.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold rounded-2xl transition-colors"
             >
-              <Share2 className="w-4 h-4" /> Share Event
+              <Share2 className="w-4 h-4" /> {t('lead_logs').replace(/Logs:/i, 'Share Event')}
             </button>
           </div>
 

@@ -300,7 +300,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="pb-16 px-4 md:px-8 max-w-7xl mx-auto flex flex-col justify-between pt-8 animate-fade-in-up">
+    <div className="w-full max-w-6xl mx-auto px-6 md:px-12 pb-16 pt-8 animate-fade-in-up flex flex-col justify-between">
       
       {/* Dev alerts container */}
       <div className="flex flex-col gap-4 mb-6">

@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Calendar, MapPin, ArrowRight } from 'lucide-react';
+import { formatEventTime } from '@/utils/format';
+import { useLanguage } from '@/context/LanguageContext';
 
 interface Event {
   id: string;
@@ -17,6 +19,7 @@ interface Event {
 export default function FeaturedEvents() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const { t, tDynamic } = useLanguage();
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -42,10 +45,10 @@ export default function FeaturedEvents() {
       <div className="flex items-center justify-between mb-8 px-2">
         <h2 className="text-xl md:text-2xl font-extrabold text-[#0a3a2f] flex items-center gap-2">
           <Calendar className="w-6 h-6 text-emerald-600" />
-          Upcoming Events
+          {t('events_title')}
         </h2>
         <Link href="/events" className="text-sm font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-1 transition-colors">
-          View All <ArrowRight className="w-4 h-4" />
+          {t('view_all')} <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
 
@@ -66,23 +69,23 @@ export default function FeaturedEvents() {
                   event.status === 'live' ? 'bg-red-500/90 text-white animate-pulse' :
                   'bg-slate-800/80 text-white'
                 }`}>
-                  {event.status === 'live' ? '🔴 Live Now' : event.status}
+                  {event.status === 'live' ? t('events_live_now') : tDynamic(event.status)}
                 </span>
               </div>
             </div>
             
             <div className="p-5 flex-1 flex flex-col">
               <h3 className="text-base font-extrabold text-[#0a3a2f] mb-2 line-clamp-2 group-hover:text-emerald-700 transition-colors">
-                {event.title}
+                {tDynamic(event.title)}
               </h3>
               <div className="space-y-1.5 mt-auto text-sm font-medium text-slate-500">
                 <div className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>{new Date(event.event_date.replace(/-/g, '/')).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} at {event.start_time}</span>
+                  <span>{new Date(event.event_date.replace(/-/g, '/')).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} at {formatEventTime(event.start_time)}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span className="truncate">{event.venue}</span>
+                  <span className="truncate">{tDynamic(event.venue)}</span>
                 </div>
               </div>
             </div>

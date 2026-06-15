@@ -232,3 +232,45 @@ export async function sendPasswordChangedEmail(
     return false;
   }
 }
+
+/**
+ * Sends a Support Ticket / Contact Message details to the administration mail desk
+ */
+export async function sendSupportEmail(
+  fromName: string,
+  fromEmail: string,
+  messageText: string
+): Promise<boolean> {
+  const content = `
+    <h2>New Support Inquiry Received</h2>
+    <p>You have received a new contact support request from the web portal.</p>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+      <tr>
+        <td style="padding: 8px; font-weight: bold; width: 120px; border-bottom: 1px solid #e2e8f0;">Name:</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${fromName}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px; font-weight: bold; border-bottom: 1px solid #e2e8f0;">Email:</td>
+        <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${fromEmail}</td>
+      </tr>
+    </table>
+    <div style="margin-top: 20px; padding: 15px; background-color: #f1f5f9; border-radius: 8px; border-left: 4px solid #059669;">
+      <p style="margin: 0; font-style: italic;">"${messageText}"</p>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"Support Form" <${SMTP_USER}>`,
+      to: SMTP_USER, // Sends to the organization's email address
+      replyTo: fromEmail,
+      subject: `✉️ Support Inquiry from ${fromName}`,
+      html: EMAIL_TEMPLATE_LAYOUT('Support Inquiry', content),
+    });
+    return true;
+  } catch (err) {
+    console.error('SMTP support inquiry email error:', err);
+    return false;
+  }
+}
+

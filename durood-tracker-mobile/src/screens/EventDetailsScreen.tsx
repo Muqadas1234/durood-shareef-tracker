@@ -11,10 +11,12 @@ import { useEventDetails } from '@/hooks/useEvents';
 import { Colors } from '@/constants/colors';
 import { API_BASE_URL } from '@/constants/config';
 
-import { getEventStatus, parseEventDateTime } from '@/utils/format';
+import { getEventStatus, parseEventDateTime, formatEventTime } from '@/utils/format';
+import { useLanguage } from '@/context/LanguageContext';
 
 const { width } = Dimensions.get('window');
 const BANNER_HEIGHT = 280;
+
 
 function resolveBannerUri(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -27,6 +29,7 @@ export function EventDetailsScreen() {
   const navigation = useNavigation<any>();
   const { id } = route.params;
   const { data: event, isLoading } = useEventDetails(id);
+  const { tDynamic } = useLanguage();
 
   if (isLoading) {
     return (
@@ -49,7 +52,7 @@ export function EventDetailsScreen() {
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `Join me at ${event.title} on ${new Date(event.event_date).toLocaleDateString()}!\nVenue: ${event.venue}`,
+        message: `Join me at ${tDynamic(event.title)} on ${new Date(event.event_date).toLocaleDateString()}!\nVenue: ${tDynamic(event.venue)}`,
       });
     } catch {}
   };
@@ -66,7 +69,7 @@ export function EventDetailsScreen() {
 
   const statusLabel =
     status === 'live' ? 'Live Now' :
-    status === 'upcoming' ? 'Upcoming' : 'Completed';
+    status === 'upcoming' ? tDynamic('upcoming') : tDynamic('completed');
 
   return (
     <View style={styles.container}>
@@ -112,7 +115,7 @@ export function EventDetailsScreen() {
         {/* ── SINGLE CONTENT CARD ── */}
         <View style={styles.card}>
           {/* Title */}
-          <Text style={styles.eventTitle}>{event.title}</Text>
+          <Text style={styles.eventTitle}>{tDynamic(event.title)}</Text>
 
           {/* Divider */}
           <View style={styles.divider} />
@@ -126,9 +129,9 @@ export function EventDetailsScreen() {
               <View style={styles.infoText}>
                 <Text style={styles.infoLabel}>Date</Text>
                 <Text style={styles.infoValue}>
-                  {parseEventDateTime(event.event_date, event.start_time).toLocaleDateString('en-GB', {
+                  {tDynamic(parseEventDateTime(event.event_date, event.start_time).toLocaleDateString('en-GB', {
                     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-                  })}
+                  }))}
                 </Text>
               </View>
             </View>
@@ -139,7 +142,7 @@ export function EventDetailsScreen() {
               </View>
               <View style={styles.infoText}>
                 <Text style={styles.infoLabel}>Time</Text>
-                <Text style={styles.infoValue}>{event.start_time} — {event.end_time}</Text>
+                <Text style={styles.infoValue}>{tDynamic(formatEventTime(event.start_time))} — {tDynamic(formatEventTime(event.end_time))}</Text>
               </View>
             </View>
 
@@ -150,7 +153,7 @@ export function EventDetailsScreen() {
                 </View>
                 <View style={styles.infoText}>
                   <Text style={styles.infoLabel}>Venue</Text>
-                  <Text style={styles.infoValue}>{event.venue}</Text>
+                  <Text style={styles.infoValue}>{tDynamic(event.venue)}</Text>
                 </View>
               </View>
             ) : null}
@@ -162,7 +165,7 @@ export function EventDetailsScreen() {
                 </View>
                 <View style={styles.infoText}>
                   <Text style={styles.infoLabel}>Organizer</Text>
-                  <Text style={styles.infoValue}>{event.organizer}</Text>
+                  <Text style={styles.infoValue}>{tDynamic(event.organizer)}</Text>
                 </View>
               </View>
             ) : null}
@@ -191,7 +194,7 @@ export function EventDetailsScreen() {
                   </View>
                   <Text style={styles.aboutTitle}>About Event</Text>
                 </View>
-                <Text style={styles.description}>{event.description}</Text>
+                <Text style={styles.description}>{tDynamic(event.description)}</Text>
               </View>
             </>
           ) : null}

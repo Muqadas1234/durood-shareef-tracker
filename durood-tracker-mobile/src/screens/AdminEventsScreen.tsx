@@ -266,6 +266,8 @@ export function AdminEventsScreen() {
                       <DateTimePicker
                         value={formData.event_date ? new Date(formData.event_date) : new Date()}
                         mode="date" display="default"
+                        accentColor={Colors.emerald}
+                        textColor={Colors.slate800}
                         onChange={(event, selectedDate) => {
                           setShowDatePicker(false);
                           if (selectedDate) setFormData({...formData, event_date: selectedDate.toISOString().split('T')[0]});
@@ -291,6 +293,8 @@ export function AdminEventsScreen() {
                       <DateTimePicker
                         value={new Date(`2026-01-01T${formData.start_time || '14:00'}:00`)}
                         mode="time" is24Hour={true} display="default"
+                        accentColor={Colors.emerald}
+                        textColor={Colors.slate800}
                         onChange={(event, selectedDate) => {
                           setShowStartTimePicker(false);
                           if (selectedDate) setFormData({...formData, start_time: selectedDate.toTimeString().split(' ')[0].substring(0, 5)});
@@ -308,6 +312,8 @@ export function AdminEventsScreen() {
                       <DateTimePicker
                         value={new Date(`2026-01-01T${formData.end_time || '16:00'}:00`)}
                         mode="time" is24Hour={true} display="default"
+                        accentColor={Colors.emerald}
+                        textColor={Colors.slate800}
                         onChange={(event, selectedDate) => {
                           setShowEndTimePicker(false);
                           if (selectedDate) setFormData({...formData, end_time: selectedDate.toTimeString().split(' ')[0].substring(0, 5)});

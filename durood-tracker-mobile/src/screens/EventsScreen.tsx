@@ -8,7 +8,8 @@ import { useEvents, Event } from '@/hooks/useEvents';
 import { Colors } from '@/constants/colors';
 import { API_BASE_URL } from '@/constants/config';
 import { LinearGradient } from 'expo-linear-gradient';
-import { getEventStatus, parseEventDateTime } from '@/utils/format';
+import { getEventStatus, parseEventDateTime, formatEventTime } from '@/utils/format';
+import { useLanguage } from '@/context/LanguageContext';
 
 const { width } = Dimensions.get('window');
 
@@ -16,6 +17,7 @@ export function EventsScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<any>();
   const { data: events, isLoading, refetch } = useEvents();
+  const { tDynamic } = useLanguage();
 
   const renderEvent = ({ item }: { item: Event }) => {
     const status = getEventStatus(item);
@@ -52,23 +54,23 @@ export function EventsScreen() {
              ]}>
                <Text style={styles.badgeText}>
                  {status === 'live' ? t('events_live_now', 'Live Now') : 
-                  status === 'upcoming' ? t('events_upcoming', 'Upcoming') : 
-                  t('events_completed', 'Completed')}
+                  status === 'upcoming' ? tDynamic('upcoming') : 
+                  tDynamic('completed')}
                </Text>
              </View>
            </View>
            
            <View style={styles.content}>
-             <Text style={styles.title} numberOfLines={2}>{item.title}</Text>
+             <Text style={styles.title} numberOfLines={2}>{tDynamic(item.title)}</Text>
              <View style={styles.infoRow}>
                <Ionicons name="calendar" size={14} color={Colors.emeraldLight} />
                <Text style={styles.infoText}>
-                 {parseEventDateTime(item.event_date, item.start_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} • {item.start_time}
+                 {tDynamic(parseEventDateTime(item.event_date, item.start_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))} • {tDynamic(formatEventTime(item.start_time))}
                </Text>
              </View>
              <View style={styles.infoRow}>
                <Ionicons name="location" size={14} color={Colors.emeraldLight} />
-               <Text style={styles.infoText} numberOfLines={1}>{item.venue}</Text>
+               <Text style={styles.infoText} numberOfLines={1}>{tDynamic(item.venue)}</Text>
              </View>
            </View>
          </ImageBackground>

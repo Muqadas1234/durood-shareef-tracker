@@ -14,7 +14,8 @@ import { useAuthStore } from '@/store/authStore';
 import { ActionGrid } from '@/components/ui/ActionGrid';
 import { apiFetch } from '@/api/client';
 import { API_BASE_URL } from '@/constants/config';
-import { getEventStatus, parseEventDateTime } from '@/utils/format';
+import { getEventStatus, parseEventDateTime, formatEventTime } from '@/utils/format';
+import { useLanguage } from '@/context/LanguageContext';
 
 const { width } = Dimensions.get('window');
 
@@ -24,6 +25,8 @@ export function HomeScreen() {
   const { data, isLoading, isFetching, refetch } = useDashboardData();
   const { data: events } = useEvents();
   const user = useAuthStore((s) => s.user);
+
+  const { tDynamic } = useLanguage();
 
   const activeEvents = events
     ? events
@@ -252,9 +255,9 @@ export function HomeScreen() {
                         <Ionicons name="calendar" size={32} color={Colors.emeraldDark} />
                       </View>
                     )}
-                    <Text style={styles.eventTitle} numberOfLines={1}>{item.title}</Text>
+                    <Text style={styles.eventTitle} numberOfLines={1}>{tDynamic(item.title)}</Text>
                     <Text style={styles.eventDate}>
-                      {parseEventDateTime(item.event_date, item.start_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} • {item.start_time}
+                      {tDynamic(parseEventDateTime(item.event_date, item.start_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }))} • {tDynamic(formatEventTime(item.start_time))}
                     </Text>
                     {hasMore && (
                       <View style={styles.swipeArrow}>
