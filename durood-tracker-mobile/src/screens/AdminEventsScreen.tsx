@@ -104,10 +104,11 @@ export function AdminEventsScreen() {
       });
       const data = await res.json();
       if (data.success) {
-        setAttendees(data.attendance || []);
+        const d = data.data || data;
+        setAttendees(d.attendance || []);
         setAttendanceTotals({
-          submissions: data.individualSubmissions || 0,
-          headcount: data.totalAttendees || 0,
+          submissions: d.individualSubmissions || 0,
+          headcount: d.totalAttendees || 0,
         });
       }
     } catch {
