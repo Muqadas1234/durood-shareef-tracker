@@ -20,7 +20,7 @@ async function listEventAttendanceHandler(
     // Fetch attendance list
     const query = `
       SELECT 
-        id, name, city, members, feedback,
+        id, name, phone, city, members, transport_required, accommodation_required, feedback,
         TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI:SS') as created_at
       FROM public.event_attendance
       WHERE event_id = $1
