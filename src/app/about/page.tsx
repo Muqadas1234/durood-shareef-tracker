@@ -13,7 +13,7 @@ export default function AboutPage() {
 
   const content = {
     en: {
-      title: 'About Us',
+      title: 'About',
       subtitle: 'Hazrat Baba Sain Ahmed Ali Qureshi Qalandar (RA)',
       intro_title: 'Introduction',
       intro_desc: 'Hazrat Baba Sain Ahmed Ali Qureshi Qalandar (Rahmatullah Alaih), popular known as Meeral Sain, was a distinguished Sufi saint, spiritual guide, scholar, educator, and preacher who dedicated his life to the service of Islam, the promotion of Durood-o-Salam, and the spiritual development of humanity. Among his followers, devotees, and admirers, he inspired countless individuals through his wisdom, humility, and devotion to the teachings of Islam. His lifelong commitment to spreading the love of Allah and His Beloved Prophet Muhammad ﷺ earned him immense respect and admiration throughout Pakistan and beyond.',
@@ -76,7 +76,7 @@ export default function AboutPage() {
       legacy_desc: 'Hazrat Baba Sain Ahmed Ali Qureshi Qalandar (RA) left behind a lasting legacy of faith, knowledge, spirituality, and service. Through his teachings, writings, educational contributions, promotion of Durood-o-Salam, and spiritual guidance, he touched the lives of countless individuals. His mission continues through his family, followers, and organizations dedicated to preserving and spreading his message of love, peace, devotion, and remembrance of Allah and His Beloved Prophet Muhammad ﷺ.'
     },
     ur: {
-      title: 'تعارف (About Us)',
+      title: 'تعارف (About)',
       subtitle: 'حضرت بابا سائیں احمد علی قریشی قلندر (رح)',
       intro_title: 'تعارف',
       intro_desc: 'حضرت بابا سائیں احمد علی قریشی قلندر (رحمۃ اللہ علیہ)، جو کہ میرل سائیں کے نام سے مشہور ہیں، ایک ممتاز صوفی بزرگ، روحانی پیشوا، عالم، ماہرِ تعلیم، اور مبلغ تھے جنہوں نے اپنی زندگی اسلام کی خدمت، درود و سلام کے فروغ، اور انسانیت کی روحانی ترقی کے لیے وقف کر دی۔ آپ نے اپنی حکمت، عاجزی اور اسلامی تعلیمات سے وابستگی کے ذریعے لاتعداد افراد کو متاثر کیا۔ آپ کی اللہ اور اس کے پیارے نبی محمد ﷺ سے محبت پھیلانے کی اس طویل وابستگی نے آپ کو پاکستان اور دنیا بھر میں بے پناہ عزت و احترام بخشا۔',
@@ -139,7 +139,7 @@ export default function AboutPage() {
       legacy_desc: 'حضرت بابا سائیں احمد علی قریشی قلندر (رح) نے ایمان، علم، روحانیت اور خدمت کا ایک لازوال ورثہ چھوڑا ہے۔ اپنی تعلیمات، تصانیف، تعلیمی خدمات، درود و سلام کے فروغ، اور روحانی رہنمائی کے ذریعے آپ نے لاتعداد لوگوں کی زندگیوں کو چھوا۔ آپ کا یہ مشن آپ کے خاندان، پیروکاروں اور ان تنظیموں کے ذریعے آج بھی جاری ہے جو اللہ اور اس کے پیارے نبی محمد ﷺ کی یاد، امن، محبت اور عقیدت کا پیغام پھیلانے کے لیے کوشاں ہیں۔'
     },
     sd: {
-      title: 'تعارف (About Us)',
+      title: 'تعارف (About)',
       subtitle: 'حضرت بابا سائين احمد علي قريشي قلندر (رح)',
       intro_title: 'تعارف',
       intro_desc: 'حضرت بابا سائين احمد علي قريشي قلندر (رحمت الله عليه)، جيڪو ميرل سائين جي نالي سان مشهور آهي، هڪ اعليٰ صوفي بزرگ، روحاني پيشوا، عالم، تعليم دان ۽ مبلغ هو جنهن پنهنجي زندگي اسلام جي خدمت، درود ۽ سلام جي واڌاري ۽ انسانيت جي روحاني ترقيءَ لاءِ وقف ڪري ڇڏي. سندس حڪمت، نماڻائي ۽ اسلامي تعليمات سان وابستگيءَ بيشمار ماڻهن کي متاثر ڪيو. اللہ ۽ ان جي پياري نبي محمد ﷺ سان محبت ڦهلائڻ جي سندس حياتي جي ڪوشش کيس پاڪستان ۽ ان کان ٻاهر بي انتها عزت بخشي.',

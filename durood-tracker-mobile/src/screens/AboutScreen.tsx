@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, SafeAreaView, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, SafeAreaView, Platform, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
 import { useLanguage } from '@/context/LanguageContext';
@@ -208,12 +208,20 @@ export function AboutScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Custom Mobile Header */}
+      <View style={styles.appHeader}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton} activeOpacity={0.7}>
+          <Ionicons name={isRTL ? "chevron-forward" : "chevron-back"} size={28} color={Colors.emeraldDark} />
+        </TouchableOpacity>
+        <Text style={styles.appHeaderTitle}>{current.title}</Text>
+        <View style={styles.headerSpacer} />
+      </View>
+
       <ScrollView contentContainerStyle={styles.scrollContent}>
         
-        {/* Header Content */}
+        {/* Sub Header Content */}
         <View style={styles.header}>
           <Text style={styles.bismillah}>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</Text>
-          <Text style={styles.title}>{current.title}</Text>
           <Text style={[styles.subtitle, isRTL && styles.fontUrdu]}>{current.subtitle}</Text>
         </View>
 
@@ -352,6 +360,38 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 40,
   },
+  appHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    backgroundColor: Colors.background,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.slate100,
+  },
+  backButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: Colors.slate400,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  appHeaderTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: Colors.emeraldDark,
+    textTransform: 'uppercase',
+  },
+  headerSpacer: {
+    width: 44,
+  },
   header: {
     alignItems: 'center',
     marginBottom: 24,
@@ -363,13 +403,6 @@ const styles = StyleSheet.create({
     color: Colors.emerald,
     marginBottom: 12,
     textAlign: 'center',
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: Colors.emeraldDark,
-    textTransform: 'uppercase',
-    marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,

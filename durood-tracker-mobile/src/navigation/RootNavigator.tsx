@@ -59,7 +59,7 @@ export function RootNavigator() {
       <Stack.Screen
         name="About"
         component={AboutScreen}
-        options={{ headerShown: true, headerTintColor: Colors.emerald, title: 'About Us' }}
+        options={{ headerShown: false }}
       />
     </Stack.Navigator>
   );
