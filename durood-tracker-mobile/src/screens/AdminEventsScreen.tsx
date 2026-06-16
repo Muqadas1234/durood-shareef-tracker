@@ -492,10 +492,7 @@ export function AdminEventsScreen() {
                           <View style={styles.attendeeMainInfo}>
                             <Text style={styles.attendeeName}>{att.name}</Text>
                             <View style={styles.attendeeMetaRow}>
-                              <Ionicons name="call-outline" size={12} color={Colors.slate500} />
-                              <Text style={styles.attendeeMetaText}>{att.phone}</Text>
-                              <Text style={styles.metaDot}>•</Text>
-                              <Ionicons name="location-outline" size={12} color={Colors.slate500} />
+                              <Ionicons name="location-outline" size={14} color={Colors.emerald} />
                               <Text style={styles.attendeeMetaText}>{att.city}</Text>
                             </View>
                           </View>
@@ -506,24 +503,12 @@ export function AdminEventsScreen() {
                             <Ionicons name="people" size={14} color={Colors.emerald} />
                             <Text style={styles.badgeText}>{att.members} {att.members === 1 ? 'Person' : 'People'}</Text>
                           </View>
-                          {att.transport_required && (
-                            <View style={[styles.attendeeBadge, { backgroundColor: '#e0f2fe' }]}>
-                              <Ionicons name="bus" size={14} color="#0284c7" />
-                              <Text style={[styles.badgeText, { color: '#0284c7' }]}>Transport</Text>
-                            </View>
-                          )}
-                          {att.accommodation_required && (
-                            <View style={[styles.attendeeBadge, { backgroundColor: '#fef3c7' }]}>
-                              <Ionicons name="bed" size={14} color="#d97706" />
-                              <Text style={[styles.badgeText, { color: '#d97706' }]}>Stay</Text>
-                            </View>
-                          )}
                         </View>
 
                         {att.feedback ? (
                           <View style={styles.feedbackBox}>
                             <Ionicons name="chatbubble-ellipses-outline" size={14} color={Colors.slate400} />
-                            <Text style={styles.attendeeFeedback}>"{att.feedback}"</Text>
+                            <Text style={styles.attendeeFeedback}>&quot;{att.feedback}&quot;</Text>
                           </View>
                         ) : null}
                         
@@ -574,15 +559,15 @@ const styles = StyleSheet.create({
   summaryValue: { fontSize: 28, fontWeight: '900', color: Colors.primaryDark, marginTop: 2 },
   noAttendanceBox: { paddingVertical: 40, alignItems: 'center', gap: 8 },
   noAttendanceText: { fontSize: 14, fontWeight: '600', color: Colors.slate400 },
-  attendeeList: { paddingHorizontal: 16, gap: 8, paddingTop: 8 },
-  attendeeRow: { backgroundColor: '#f8fafc', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#f1f5f9', gap: 12 },
-  attendeeCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  attendeeIndex: { width: 32, height: 32, borderRadius: 10, backgroundColor: Colors.emerald50, justifyContent: 'center', alignItems: 'center' },
-  attendeeIndexText: { fontSize: 13, fontWeight: '800', color: Colors.emerald700 },
+  attendeeList: { paddingHorizontal: 16, gap: 12, paddingTop: 8 },
+  attendeeRow: { backgroundColor: '#ffffff', borderRadius: 20, padding: 18, borderWidth: 1, borderColor: '#f1f5f9', shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.04, shadowRadius: 12, elevation: 2, gap: 12 },
+  attendeeCardHeader: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  attendeeIndex: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.emerald50, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(5,150,105,0.1)' },
+  attendeeIndexText: { fontSize: 16, fontWeight: '800', color: Colors.emerald },
   attendeeMainInfo: { flex: 1, gap: 4 },
-  attendeeName: { fontSize: 16, fontWeight: '800', color: Colors.primaryDark },
+  attendeeName: { fontSize: 17, fontWeight: '800', color: Colors.primaryDark },
   attendeeMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
-  attendeeMetaText: { fontSize: 13, fontWeight: '600', color: Colors.slate500 },
+  attendeeMetaText: { fontSize: 14, fontWeight: '600', color: Colors.slate500 },
   metaDot: { fontSize: 12, color: Colors.slate400, marginHorizontal: 2 },
   attendeeBadgesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   attendeeBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: Colors.emerald50, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
