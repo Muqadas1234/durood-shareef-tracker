@@ -341,7 +341,7 @@ export function AboutScreen({ navigation }: Props) {
               <View style={styles.contactIconCircle}>
                 <Ionicons name="mail" size={24} color={Colors.white} />
               </View>
-              <Text style={styles.contactEmailText}>{current.contact_email}</Text>
+              <Text style={styles.contactEmailText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5}>{current.contact_email}</Text>
             </TouchableOpacity>
           </SectionCard>
 
@@ -589,7 +589,7 @@ const styles = StyleSheet.create({
   },
   contactEmailText: {
     flex: 1,
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     color: Colors.emeraldDark,
   },
