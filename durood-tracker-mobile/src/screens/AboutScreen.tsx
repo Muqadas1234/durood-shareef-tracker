@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, SafeAreaView, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, SafeAreaView, Platform, TouchableOpacity, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
 import { useLanguage } from '@/context/LanguageContext';
@@ -73,7 +73,10 @@ export function AboutScreen({ navigation }: Props) {
       selected_durood_translation: '"O Allah, send blessings upon our master Muhammad, the unlettered Prophet, and upon his family and companions, and grant them Your blessings and peace."',
   
       legacy_title: 'Legacy',
-      legacy_desc: 'Hazrat Baba Sain Ahmed Ali Qureshi Qalandar (RA) left behind a lasting legacy of faith, knowledge, spirituality, and service. Through his teachings, writings, educational contributions, promotion of Durood-o-Salam, and spiritual guidance, he touched the lives of countless individuals. His mission continues through his family, followers, and organizations dedicated to preserving and spreading his message of love, peace, devotion, and remembrance of Allah and His Beloved Prophet Muhammad ﷺ.'
+      legacy_desc: 'Hazrat Baba Sain Ahmed Ali Qureshi Qalandar (RA) left behind a lasting legacy of faith, knowledge, spirituality, and service. Through his teachings, writings, educational contributions, promotion of Durood-o-Salam, and spiritual guidance, he touched the lives of countless individuals. His mission continues through his family, followers, and organizations dedicated to preserving and spreading his message of love, peace, devotion, and remembrance of Allah and His Beloved Prophet Muhammad ﷺ.',
+      contact_title: 'Contact',
+      contact_desc: 'For inquiries or to reach out to the organization, you can email us at:',
+      contact_email: 'anjumanghulamaneqalandar@gmail.com'
     },
     ur: {
       title: 'تعارف (About)',
@@ -136,7 +139,10 @@ export function AboutScreen({ navigation }: Props) {
       selected_durood_translation: '"اے اللہ، ہمارے آقا محمد، نبی اُمی ﷺ، اور ان کی آل اور اصحاب پر درود اور سلام نازل فرما اور انہیں اپنی برکتیں اور سلامتی عطا فرما۔"',
   
       legacy_title: 'ورثہ',
-      legacy_desc: 'حضرت بابا سائیں احمد علی قریشی قلندر (رح) نے ایمان، علم، روحانیت اور خدمت کا ایک لازوال ورثہ چھوڑا ہے۔ اپنی تعلیمات، تصانیف، تعلیمی خدمات، درود و سلام کے فروغ، اور روحانی رہنمائی کے ذریعے آپ نے لاتعداد لوگوں کی زندگیوں کو چھوا۔ آپ کا یہ مشن آپ کے خاندان، پیروکاروں اور ان تنظیموں کے ذریعے آج بھی جاری ہے جو اللہ اور اس کے پیارے نبی محمد ﷺ کی یاد، امن، محبت اور عقیدت کا پیغام پھیلانے کے لیے کوشاں ہیں۔'
+      legacy_desc: 'حضرت بابا سائیں احمد علی قریشی قلندر (رح) نے ایمان، علم، روحانیت اور خدمت کا ایک لازوال ورثہ چھوڑا ہے۔ اپنی تعلیمات، تصانیف، تعلیمی خدمات، درود و سلام کے فروغ، اور روحانی رہنمائی کے ذریعے آپ نے لاتعداد لوگوں کی زندگیوں کو چھوا۔ آپ کا یہ مشن آپ کے خاندان، پیروکاروں اور ان تنظیموں کے ذریعے آج بھی جاری ہے جو اللہ اور اس کے پیارے نبی محمد ﷺ کی یاد، امن، محبت اور عقیدت کا پیغام پھیلانے کے لیے کوشاں ہیں۔',
+      contact_title: 'رابطہ',
+      contact_desc: 'معلومات یا تنظیم سے رابطے کے لیے، آپ ہمیں اس ای میل پر لکھ سکتے ہیں:',
+      contact_email: 'anjumanghulamaneqalandar@gmail.com'
     },
     sd: {
       title: 'تعارف (About)',
@@ -199,7 +205,10 @@ export function AboutScreen({ navigation }: Props) {
       selected_durood_translation: '"اي اللہ، اسان جي آقا محمد، نبي اُمي ﷺ، ۽ سندس آل ۽ اصحابن تي درود ۽ سلام نازل فرماءِ ۽ کين پنهنجون برڪتون ۽ سلامتي عطا فرماءِ."',
   
       legacy_title: 'ورثو',
-      legacy_desc: 'حضرت بابا سائين احمد علي قريشي قلندر (رح) ايمان، علم، روحانيت ۽ خدمت جو هڪ لازوال ورثو ڇڏيو آهي. پنهنجي تعليمات، ڪتابن، تعليمي خدمتن، درود و سلام جي واڌاري ۽ روحاني رهنمائي ذريعي هن بيشمار ماڻهن جي زندگين کي متاثر ڪيو. سندس اهو مشن اڄ به سندس خاندان، پوئلڳن ۽ تنظيمن ذريعي جاري آهي جيڪي اللہ ۽ ان جي پياري نبي محمد ﷺ جي ياد، امن، محبت ۽ عقيدت جو پيغام پکيڙڻ لاءِ ڪوشان آهن.'
+      legacy_desc: 'حضرت بابا سائين احمد علي قريشي قلندر (رح) ايمان، علم، روحانيت ۽ خدمت جو هڪ لازوال ورثو ڇڏيو آهي. پنهنجي تعليمات، ڪتابن، تعليمي خدمتن، درود و سلام جي واڌاري ۽ روحاني رهنمائي ذريعي هن بيشمار ماڻهن جي زندگين کي متاثر ڪيو. سندس اهو مشن اڄ به سندس خاندان، پوئلڳن ۽ تنظيمن ذريعي جاري آهي جيڪي اللہ ۽ ان جي پياري نبي محمد ﷺ جي ياد، امن، محبت ۽ عقيدت جو پيغام پکيڙڻ لاءِ ڪوشان آهن.',
+      contact_title: 'رابطو',
+      contact_desc: 'معلومات يا تنظيم سان رابطي لاءِ، توھان اسان کي ھن اي ميل تي لکي سگھو ٿا:',
+      contact_email: 'anjumanghulamaneqalandar@gmail.com'
     }
   };
 
@@ -320,6 +329,16 @@ export function AboutScreen({ navigation }: Props) {
 
           <SectionCard icon="trophy" title={current.legacy_title} isRTL={isRTL}>
             <Text style={[styles.text, isRTL && styles.textRTL, isRTL && styles.fontUrdu]}>{current.legacy_desc}</Text>
+          </SectionCard>
+
+          <SectionCard icon="mail" title={current.contact_title} isRTL={isRTL}>
+            <Text style={[styles.text, isRTL && styles.textRTL, isRTL && styles.fontUrdu]}>{current.contact_desc}</Text>
+            <View style={[styles.infoRow, { marginTop: 16 }, isRTL && { alignItems: 'flex-end' }]}>
+              <Text style={[styles.infoLabel, isRTL && styles.fontUrdu]}>{current.contact_email}</Text>
+              <TouchableOpacity onPress={() => Linking.openURL(`mailto:${current.contact_email}`)}>
+                <Text style={[styles.infoValue, { color: Colors.emerald, fontSize: 16 }]}>{current.contact_email}</Text>
+              </TouchableOpacity>
+            </View>
           </SectionCard>
 
         </View>
