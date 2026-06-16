@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeScreen } from '@/components/layout/SafeScreen';
 import { useAuthStore } from '@/store/authStore';
 import { useAppStore } from '@/store/appStore';
+import { useLanguage } from '@/context/LanguageContext';
 import { setStoredLanguage } from '@/utils/storage';
 import { Colors } from '@/constants/colors';
 import { Input } from '@/components/ui/Input';
@@ -31,6 +32,7 @@ export function ProfileScreen() {
   const logoutSession = useAuthStore((s) => s.logoutSession);
   const updateUserSession = useAuthStore((s) => s.updateUserSession);
   const { language, setLanguage } = useAppStore();
+  const { setLanguage: setContextLanguage } = useLanguage();
   
   // Modal states
   const [profileModalVisible, setProfileModalVisible] = useState(false);
@@ -124,6 +126,7 @@ export function ProfileScreen() {
 
   const handleLanguageChange = async (code: Language) => {
     setLanguage(code);
+    setContextLanguage(code);
     await setStoredLanguage(code);
     await i18n.changeLanguage(code);
     setLangExpanded(false);

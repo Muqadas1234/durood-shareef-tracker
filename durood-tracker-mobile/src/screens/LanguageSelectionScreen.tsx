@@ -9,6 +9,7 @@ import { GlassCard } from '@/components/ui/GlassCard';
 import { Colors } from '@/constants/colors';
 import { useAppStore } from '@/store/appStore';
 import { setStoredLanguage, setOnboardingComplete } from '@/utils/storage';
+import { useLanguage } from '@/context/LanguageContext';
 import type { Language } from '@/types/durood';
 
 const LANGUAGES: Array<{ code: Language; label: string; native: string }> = [
@@ -20,12 +21,14 @@ const LANGUAGES: Array<{ code: Language; label: string; native: string }> = [
 export function LanguageSelectionScreen({ navigation }: RootStackScreenProps<'LanguageSelection'>) {
   const { t, i18n } = useTranslation();
   const setLanguage = useAppStore((s) => s.setLanguage);
+  const { setLanguage: setContextLanguage } = useLanguage();
   const [selected, setSelected] = useState<Language>('en');
 
   const handleContinue = async () => {
     await setStoredLanguage(selected);
     await setOnboardingComplete();
     setLanguage(selected);
+    setContextLanguage(selected);
     await i18n.changeLanguage(selected);
     navigation.replace('Login');
   };
