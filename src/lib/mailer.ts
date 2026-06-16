@@ -93,7 +93,7 @@ const EMAIL_TEMPLATE_LAYOUT = (title: string, contentHtml: string) => `
 <body>
   <div class="container">
     <div class="header">
-      <h1>📿 Global Durood Tracker</h1>
+      <h1>Global Durood Tracker</h1>
     </div>
     <div class="body">
       ${contentHtml}
@@ -130,7 +130,7 @@ export async function sendVerificationEmail(
     await transporter.sendMail({
       from: `"Global Durood Tracker" <${SMTP_USER}>`,
       to: toEmail,
-      subject: '📿 Email Verification Code - Global Durood Tracker',
+      subject: 'Email Verification Code - Global Durood Tracker',
       html: EMAIL_TEMPLATE_LAYOUT('Verify Your Email', content),
     });
     return true;
@@ -160,7 +160,7 @@ export async function sendWelcomeEmail(
     await transporter.sendMail({
       from: `"Global Durood Tracker" <${SMTP_USER}>`,
       to: toEmail,
-      subject: '✨ Welcome to Global Durood Tracker!',
+      subject: 'Welcome to Global Durood Tracker!',
       html: EMAIL_TEMPLATE_LAYOUT('Welcome!', content),
     });
     return true;
@@ -193,7 +193,7 @@ export async function sendResetPasswordEmail(
     await transporter.sendMail({
       from: `"Global Durood Tracker" <${SMTP_USER}>`,
       to: toEmail,
-      subject: '🔑 Password Reset Request - Global Durood Tracker',
+      subject: 'Password Reset Request - Global Durood Tracker',
       html: EMAIL_TEMPLATE_LAYOUT('Reset Your Password', content),
     });
     return true;
@@ -223,7 +223,7 @@ export async function sendPasswordChangedEmail(
     await transporter.sendMail({
       from: `"Global Durood Tracker" <${SMTP_USER}>`,
       to: toEmail,
-      subject: '🔒 Security Alert: Password Changed',
+      subject: 'Security Alert: Password Changed',
       html: EMAIL_TEMPLATE_LAYOUT('Password Changed', content),
     });
     return true;
@@ -264,7 +264,7 @@ export async function sendSupportEmail(
       from: `"Support Form" <${SMTP_USER}>`,
       to: SMTP_USER, // Sends to the organization's email address
       replyTo: fromEmail,
-      subject: `✉️ Support Inquiry from ${fromName}`,
+      subject: `Support Inquiry from ${fromName}`,
       html: EMAIL_TEMPLATE_LAYOUT('Support Inquiry', content),
     });
     return true;
