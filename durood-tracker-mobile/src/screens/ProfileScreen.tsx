@@ -162,6 +162,21 @@ export function ProfileScreen() {
 
             <View style={styles.divider} />
 
+            {/* About Us Row */}
+            <TouchableOpacity 
+              style={styles.row} 
+              onPress={() => navigation.navigate('About')}
+              activeOpacity={0.7}
+            >
+              <View style={[styles.iconBox, { backgroundColor: Colors.emeraldDark }]}>
+                <Ionicons name="information-circle" size={18} color={Colors.white} />
+              </View>
+              <Text style={styles.rowLabel}>{t('nav_about', 'About Us')}</Text>
+              <Ionicons name="chevron-forward" size={20} color={Colors.slate300} />
+            </TouchableOpacity>
+
+            <View style={styles.divider} />
+
             {/* 2. Change Password Collapsible Row */}
             <TouchableOpacity 
               style={styles.row} 

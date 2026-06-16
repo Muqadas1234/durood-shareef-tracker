@@ -15,6 +15,7 @@ export type RootStackParamList = {
   Events: undefined;
   EventDetails: { id: string };
   AdminEvents: undefined;
+  About: undefined;
 };
 
 export type MainTabParamList = {
