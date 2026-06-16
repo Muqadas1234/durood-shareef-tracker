@@ -22,6 +22,7 @@ const translations: Record<Language, Record<string, string>> = {
     nav_profile: 'Profile',
     nav_button: 'Log Durood',
     nav_events: 'Events',
+    nav_about: 'About Us',
 
     // Home Page
     org_name: 'Anjuman Ghulaman-e-Qalandar',
@@ -149,6 +150,7 @@ const translations: Record<Language, Record<string, string>> = {
     nav_profile: 'پروفائل',
     nav_button: 'درود لاگ کریں',
     nav_events: 'پروگرام',
+    nav_about: 'ہمارے بارے میں',
 
     // Home Page
     org_name: 'انجمن غلامانِ قلندر',
@@ -276,6 +278,7 @@ const translations: Record<Language, Record<string, string>> = {
     nav_profile: 'پروفائل',
     nav_button: 'درود لاگ ڪريو',
     nav_events: 'پروگرام',
+    nav_about: 'اسان باري',
 
     // Home Page
     org_name: 'انجمن غلامانِ قلندر',

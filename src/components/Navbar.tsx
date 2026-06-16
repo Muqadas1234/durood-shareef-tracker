@@ -31,6 +31,7 @@ export default function Navbar() {
     { name: t('nav_home'), href: '/' },
     { name: t('nav_dashboard'), href: '/dashboard' },
     { name: t('nav_events'), href: '/events' },
+    { name: t('nav_about'), href: '/about' },
   ];
 
   const isActive = (href: string) => {
