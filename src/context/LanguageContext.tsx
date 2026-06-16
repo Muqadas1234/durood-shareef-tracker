@@ -22,7 +22,7 @@ const translations: Record<Language, Record<string, string>> = {
     nav_profile: 'Profile',
     nav_button: 'Log Durood',
     nav_events: 'Events',
-    nav_about: 'About Us',
+    nav_about: 'About',
 
     // Home Page
     org_name: 'Anjuman Ghulaman-e-Qalandar',

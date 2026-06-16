@@ -62,7 +62,7 @@ export default function Footer() {
                 Religious Events
               </Link>
               <Link href="/about" className="hover:text-emerald-800 hover:underline transition-all">
-                About Us
+                About
               </Link>
               <Link href="/features" className="hover:text-emerald-800 hover:underline transition-all">
                 Product Features

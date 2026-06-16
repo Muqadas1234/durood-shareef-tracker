@@ -200,7 +200,7 @@ export function ProfileScreen() {
               <View style={[styles.iconBox, { backgroundColor: Colors.emeraldDark }]}>
                 <Ionicons name="information-circle" size={18} color={Colors.white} />
               </View>
-              <Text style={styles.rowLabel}>{t('nav_about', 'About Us')}</Text>
+              <Text style={styles.rowLabel}>{t('nav_about', 'About')}</Text>
               <Ionicons name="chevron-forward" size={20} color={Colors.slate300} />
             </TouchableOpacity>
 
