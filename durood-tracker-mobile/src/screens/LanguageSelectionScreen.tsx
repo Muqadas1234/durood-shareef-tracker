@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, I18nManager } from 'react-native';
+import * as Updates from 'expo-updates';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import type { RootStackScreenProps } from '@/navigation/types';
@@ -25,12 +26,25 @@ export function LanguageSelectionScreen({ navigation }: RootStackScreenProps<'La
   const [selected, setSelected] = useState<Language>('en');
 
   const handleContinue = async () => {
+    const willBeRtl = selected === 'ur' || selected === 'sd';
+
     await setStoredLanguage(selected);
     await setOnboardingComplete();
     setLanguage(selected);
     setContextLanguage(selected);
     await i18n.changeLanguage(selected);
-    navigation.replace('Login');
+
+    if (willBeRtl) {
+      I18nManager.allowRTL(willBeRtl);
+      I18nManager.forceRTL(willBeRtl);
+      try {
+        await Updates.reloadAsync();
+      } catch {
+        navigation.replace('Login');
+      }
+    } else {
+      navigation.replace('Login');
+    }
   };
 
   return (

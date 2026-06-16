@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, Modal, TouchableWithoutFeedback, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, Modal, TouchableWithoutFeedback, KeyboardAvoidingView, Platform, I18nManager } from 'react-native';
+import * as Updates from 'expo-updates';
 import { useTranslation } from 'react-i18next';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -125,11 +126,36 @@ export function ProfileScreen() {
   };
 
   const handleLanguageChange = async (code: Language) => {
+    const wasRtl = language === 'ur' || language === 'sd';
+    const willBeRtl = code === 'ur' || code === 'sd';
+    const directionChanged = wasRtl !== willBeRtl;
+
     setLanguage(code);
     setContextLanguage(code);
     await setStoredLanguage(code);
     await i18n.changeLanguage(code);
     setLangExpanded(false);
+
+    if (directionChanged) {
+      I18nManager.allowRTL(willBeRtl);
+      I18nManager.forceRTL(willBeRtl);
+      Alert.alert(
+        willBeRtl ? 'زبان تبدیل ہو رہی ہے' : 'Language Changing',
+        willBeRtl
+          ? 'اردو/سندھی فعال کرنے کے لیے ایپ دوبارہ لوڈ ہو رہی ہے۔'
+          : 'Reloading app to apply the new language direction...',
+        [{
+          text: willBeRtl ? 'ٹھیک ہے' : 'OK',
+          onPress: async () => {
+            try {
+              await Updates.reloadAsync();
+            } catch {
+              Alert.alert('Done', 'Please restart the app to apply direction change.');
+            }
+          }
+        }]
+      );
+    }
   };
 
   return (
