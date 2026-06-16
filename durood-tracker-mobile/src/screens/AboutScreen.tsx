@@ -332,13 +332,17 @@ export function AboutScreen({ navigation }: Props) {
           </SectionCard>
 
           <SectionCard icon="mail" title={current.contact_title} isRTL={isRTL}>
-            <Text style={[styles.text, isRTL && styles.textRTL, isRTL && styles.fontUrdu]}>{current.contact_desc}</Text>
-            <View style={[styles.infoRow, { marginTop: 16 }, isRTL && { alignItems: 'flex-end' }]}>
-              <Text style={[styles.infoLabel, isRTL && styles.fontUrdu]}>{current.contact_email}</Text>
-              <TouchableOpacity onPress={() => Linking.openURL(`mailto:${current.contact_email}`)}>
-                <Text style={[styles.infoValue, { color: Colors.emerald, fontSize: 16 }]}>{current.contact_email}</Text>
-              </TouchableOpacity>
-            </View>
+            <Text style={[styles.text, isRTL && styles.textRTL, isRTL && styles.fontUrdu, { marginBottom: 16 }]}>{current.contact_desc}</Text>
+            <TouchableOpacity 
+              style={[styles.contactButton, isRTL && { flexDirection: 'row-reverse' }]} 
+              activeOpacity={0.8}
+              onPress={() => Linking.openURL(`mailto:${current.contact_email}`)}
+            >
+              <View style={styles.contactIconCircle}>
+                <Ionicons name="mail" size={24} color={Colors.white} />
+              </View>
+              <Text style={styles.contactEmailText}>{current.contact_email}</Text>
+            </TouchableOpacity>
           </SectionCard>
 
         </View>
@@ -558,6 +562,35 @@ const styles = StyleSheet.create({
   quoteText: {
     fontSize: 15,
     fontWeight: '500',
+    color: Colors.emeraldDark,
+  },
+  contactButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.emeraldLight + '15',
+    padding: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: Colors.emeraldLight + '40',
+    gap: 12,
+  },
+  contactIconCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: Colors.emerald,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: Colors.emeraldDark,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  contactEmailText: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '600',
     color: Colors.emeraldDark,
   },
   duroodCard: {
