@@ -20,7 +20,7 @@ export function VerifyScreen() {
   const { t } = useTranslation();
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProps>();
-  const verifySession = useAuthStore((s) => s.verifySession);
+
   const logoutSession = useAuthStore((s) => s.logoutSession);
 
   const emailParam = route.params?.email || '';
@@ -30,7 +30,7 @@ export function VerifyScreen() {
   // Resend timer states
   const [cooldown, setCooldown] = useState(0);
   const [resendLoading, setResendLoading] = useState(false);
-  const timerRef = useRef<any>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Run cooldown countdown timer
   useEffect(() => {
@@ -71,8 +71,9 @@ export function VerifyScreen() {
       } else {
         Alert.alert(t('verify_failed', 'Verification Failed'), res.error || t('error_invalid_code', 'Invalid code. Please try again.'));
       }
-    } catch (err: any) {
-      Alert.alert(t('error_network', 'Network Error'), err.message || t('error_failed_to_verify', 'Failed to verify account. Please check your connection.'));
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : t('error_failed_to_verify', 'Failed to verify account. Please check your connection.');
+      Alert.alert(t('error_network', 'Network Error'), errorMsg);
     } finally {
       setLoading(false);
     }
@@ -96,8 +97,9 @@ export function VerifyScreen() {
         }
         Alert.alert(t('error', 'Error'), res.error || t('error_failed_resend', 'Failed to resend code.'));
       }
-    } catch (err: any) {
-      Alert.alert(t('error_network', 'Network Error'), err.message || t('error_failed_resend', 'Failed to resend code.'));
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : t('error_failed_resend', 'Failed to resend code.');
+      Alert.alert(t('error_network', 'Network Error'), errorMsg);
     } finally {
       setResendLoading(false);
     }

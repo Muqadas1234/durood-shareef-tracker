@@ -22,13 +22,8 @@ function VerifyForm() {
   // Resend cooldown timer states
   const [cooldown, setCooldown] = useState(0);
   const [resendLoading, setResendLoading] = useState(false);
-  const timerRef = useRef<any>(null);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  useEffect(() => {
-    if (emailParam) {
-      setEmail(emailParam);
-    }
-  }, [emailParam]);
 
   // Handle countdown interval
   useEffect(() => {
@@ -190,7 +185,7 @@ function VerifyForm() {
       {/* Resend option */}
       <div className="text-center mt-4 pt-3 border-t border-emerald-600/5 flex flex-col items-center justify-center gap-2">
         <p className="text-xs text-slate-500 font-semibold">
-          Didn't receive the email?
+          Didn&apos;t receive the email?
         </p>
         <button
           onClick={handleResend}

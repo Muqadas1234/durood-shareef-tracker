@@ -18,7 +18,7 @@ interface AuthState {
   isVerified: boolean;
   isLoading: boolean;
   initializeAuth: () => Promise<void>;
-  loginSession: (token: string, user: UserProfile, isVerified: boolean) => Promise<void>;
+  loginSession: (token: string, userRaw: Record<string, unknown> | UserProfile, isVerified: boolean) => Promise<void>;
   updateUserSession: (updates: Partial<UserProfile>) => Promise<void>;
   verifySession: () => Promise<void>;
   logoutSession: () => Promise<void>;
@@ -54,15 +54,17 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
     }
   },
 
-  loginSession: async (token, userRaw: any, isVerified) => {
+  loginSession: async (token, userRaw: Record<string, unknown> | UserProfile, isVerified) => {
     // Safely map keys from Next.js response to prevent AsyncStorage undefined value crashes
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const raw = userRaw as any;
     const user: UserProfile = {
-      userId: userRaw.id || userRaw.userId || '',
-      email: userRaw.email || '',
-      name: userRaw.fullName || userRaw.name || '',
-      country: userRaw.country || '',
-      city: userRaw.city || '',
-      isAdmin: !!(userRaw.isAdmin || userRaw.is_admin),
+      userId: raw.id || raw.userId || '',
+      email: raw.email || '',
+      name: raw.fullName || raw.name || '',
+      country: raw.country || '',
+      city: raw.city || '',
+      isAdmin: !!(raw.isAdmin || raw.is_admin),
     };
 
     await Promise.all([

@@ -12,8 +12,8 @@ SplashScreenExpo.preventAutoHideAsync();
 
 export function SplashScreen({ navigation }: RootStackScreenProps<'Splash'>) {
   const { t } = useTranslation();
-  const fadeAnim = React.useRef(new Animated.Value(0)).current;
-  const scaleAnim = React.useRef(new Animated.Value(0.8)).current;
+  const [fadeAnim] = React.useState(() => new Animated.Value(0));
+  const [scaleAnim] = React.useState(() => new Animated.Value(0.8));
 
   useEffect(() => {
     Animated.parallel([
@@ -43,7 +43,7 @@ export function SplashScreen({ navigation }: RootStackScreenProps<'Splash'>) {
     };
 
     navigate();
-  }, [fadeAnim, scaleAnim, navigation]);
+  }, [navigation]);
 
   return (
     <LinearGradient colors={[Colors.primaryDark, '#0d5c47', Colors.emerald]} style={styles.container}>

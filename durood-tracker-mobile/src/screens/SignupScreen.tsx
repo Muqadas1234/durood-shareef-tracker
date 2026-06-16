@@ -72,8 +72,9 @@ export function SignupScreen() {
       } else {
         Alert.alert(t('signup_failed', 'Registration Failed'), res.error || t('error_generic', 'An error occurred.'));
       }
-    } catch (err: any) {
-      Alert.alert(t('error_network', 'Network Error'), err.message || t('error_generic_network', 'Failed to register. Please check your connection.'));
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : t('error_generic_network', 'Failed to register. Please check your connection.');
+      Alert.alert(t('error_network', 'Network Error'), errorMsg);
     } finally {
       setLoading(false);
     }

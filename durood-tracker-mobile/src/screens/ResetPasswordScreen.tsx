@@ -65,8 +65,9 @@ export function ResetPasswordScreen() {
       } else {
         Alert.alert(t('error', 'Error'), res.error || t('error_reset_failed', 'Failed to reset password. Please check your reset code.'));
       }
-    } catch (err: any) {
-      Alert.alert(t('error_network', 'Network Error'), err.message || t('error_network_failed', 'Failed to connect. Please check your connection.'));
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : t('error_network_failed', 'Failed to connect. Please check your connection.');
+      Alert.alert(t('error_network', 'Network Error'), errorMsg);
     } finally {
       setLoading(false);
     }

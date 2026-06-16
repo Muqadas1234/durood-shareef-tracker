@@ -10,7 +10,7 @@ export type AuthenticatedHandler = (
  * Helper: resolve params from Next.js context.
  * In Next.js 16+, params is a Promise; in earlier versions it's a plain object.
  */
-async function resolveParams(context: any): Promise<Record<string, string>> {
+async function resolveParams(context: { params?: Record<string, string> | Promise<Record<string, string>> } | undefined): Promise<Record<string, string>> {
   if (context?.params && typeof context.params.then === 'function') {
     return await context.params;
   }
@@ -22,7 +22,7 @@ async function resolveParams(context: any): Promise<Record<string, string>> {
  * Rejects with 401 Unauthorized if not logged in.
  */
 export function withLoginRequired(handler: AuthenticatedHandler) {
-  return async (request: Request, context: any) => {
+  return async (request: Request, context: { params?: Record<string, string> | Promise<Record<string, string>> } | undefined) => {
     const user = getSessionFromRequest(request);
     if (!user) {
       return NextResponse.json(
@@ -40,7 +40,7 @@ export function withLoginRequired(handler: AuthenticatedHandler) {
  * Rejects with 401 Unauthorized if token is missing or expired.
  */
 export function withApiLoginRequired(handler: AuthenticatedHandler) {
-  return async (request: Request, context: any) => {
+  return async (request: Request, context: { params?: Record<string, string> | Promise<Record<string, string>> } | undefined) => {
     const user = getSessionFromRequest(request);
     if (!user) {
       return NextResponse.json(
@@ -58,7 +58,7 @@ export function withApiLoginRequired(handler: AuthenticatedHandler) {
  * Rejects with 401 if unauthenticated, and 403 if authenticated but not an admin.
  */
 export function withAdminLoginRequired(handler: AuthenticatedHandler) {
-  return async (request: Request, context: any) => {
+  return async (request: Request, context: { params?: Record<string, string> | Promise<Record<string, string>> } | undefined) => {
     const user = getSessionFromRequest(request);
     if (!user) {
       return NextResponse.json(

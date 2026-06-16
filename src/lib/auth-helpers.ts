@@ -87,7 +87,7 @@ export function getTokenFromRequest(request: Request): string | null {
     const url = new URL(request.url);
     const tokenQuery = url.searchParams.get('token');
     if (tokenQuery) return tokenQuery;
-  } catch (err) {}
+  } catch {}
 
   return null;
 }
