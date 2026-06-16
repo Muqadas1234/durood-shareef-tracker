@@ -39,7 +39,7 @@ export function RootNavigator() {
       <Stack.Screen
         name="AdminData"
         component={AdminDataScreen}
-        options={{ headerShown: true, headerTintColor: Colors.emerald, title: 'Data Management' }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="Events"
