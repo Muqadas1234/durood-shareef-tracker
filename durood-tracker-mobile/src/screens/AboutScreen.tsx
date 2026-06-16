@@ -417,9 +417,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: Colors.slate600,
     lineHeight: 24,
+    textAlign: 'justify',
   },
   textRTL: {
-    textAlign: 'right',
+    textAlign: 'justify',
   },
   fontUrdu: {
     fontFamily: Platform.OS === 'ios' ? 'Trebuchet MS' : 'sans-serif',

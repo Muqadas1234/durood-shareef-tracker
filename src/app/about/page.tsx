@@ -239,7 +239,7 @@ export default function AboutPage() {
           
           {/* Section 1: Introduction */}
           <SectionCard icon={<Star />} title={current.intro_title} isRTL={isRTL}>
-            <p className="text-slate-700 leading-relaxed font-medium">
+            <p className="text-slate-700 leading-relaxed font-medium text-justify">
               {current.intro_desc}
             </p>
           </SectionCard>
@@ -257,14 +257,14 @@ export default function AboutPage() {
 
           {/* Section 3: Education */}
           <SectionCard icon={<GraduationCap />} title={current.edu_title} isRTL={isRTL}>
-            <p className="text-slate-700 leading-relaxed font-medium">
+            <p className="text-slate-700 leading-relaxed font-medium text-justify">
               {current.edu_desc}
             </p>
           </SectionCard>
 
           {/* Section 4: Marriage and Family */}
           <SectionCard icon={<Heart />} title={current.family_title} isRTL={isRTL}>
-            <p className="text-slate-700 leading-relaxed font-medium mb-4">
+            <p className="text-slate-700 leading-relaxed font-medium mb-4 text-justify">
               {current.family_desc1}
             </p>
             <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
@@ -275,14 +275,14 @@ export default function AboutPage() {
                 ))}
               </ul>
             </div>
-            <p className="text-slate-700 leading-relaxed font-medium mt-4">
+            <p className="text-slate-700 leading-relaxed font-medium mt-4 text-justify">
               {current.family_desc2}
             </p>
           </SectionCard>
 
           {/* Section 5: Academic, Professional and Administrative Services */}
           <SectionCard icon={<Briefcase />} title={current.career_title} isRTL={isRTL}>
-            <p className="text-slate-700 leading-relaxed font-medium mb-4">
+            <p className="text-slate-700 leading-relaxed font-medium mb-4 text-justify">
               {current.career_desc1}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
@@ -290,14 +290,14 @@ export default function AboutPage() {
                 <ServiceItem key={index} text={item} />
               ))}
             </div>
-            <p className="text-slate-700 leading-relaxed font-medium">
+            <p className="text-slate-700 leading-relaxed font-medium text-justify">
               {current.career_desc2}
             </p>
           </SectionCard>
 
           {/* Section 6: Literary and Scholarly Contributions */}
           <SectionCard icon={<BookOpen />} title={current.literary_title} isRTL={isRTL}>
-            <p className="text-slate-700 leading-relaxed font-medium mb-4">
+            <p className="text-slate-700 leading-relaxed font-medium mb-4 text-justify">
               {current.literary_desc1}
             </p>
             <ol className="list-decimal list-inside space-y-2 text-emerald-800 font-bold bg-white p-5 rounded-xl border border-slate-100 shadow-sm">
@@ -305,24 +305,24 @@ export default function AboutPage() {
                 <li key={index}>{item}</li>
               ))}
             </ol>
-            <p className="text-slate-700 leading-relaxed font-medium mt-4">
+            <p className="text-slate-700 leading-relaxed font-medium mt-4 text-justify">
               {current.literary_desc2}
             </p>
           </SectionCard>
 
           {/* Section 7: Spiritual Journey and Khilafat */}
           <SectionCard icon={<Sparkles />} title={current.spiritual_title} isRTL={isRTL}>
-            <p className="text-slate-700 leading-relaxed font-medium mb-4">
+            <p className="text-slate-700 leading-relaxed font-medium mb-4 text-justify">
               {current.spiritual_desc1}
             </p>
-            <p className="text-slate-700 leading-relaxed font-medium bg-emerald-50/50 p-4 rounded-xl border border-emerald-100">
+            <p className="text-slate-700 leading-relaxed font-medium bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 text-justify">
               {current.spiritual_desc2}
             </p>
           </SectionCard>
 
           {/* Section 8: Promotion of Durood-o-Salam */}
           <SectionCard icon={<HandHeart />} title={current.durood_title} isRTL={isRTL}>
-            <p className="text-slate-700 leading-relaxed font-medium mb-4">
+            <p className="text-slate-700 leading-relaxed font-medium mb-4 text-justify">
               {current.durood_desc1}
             </p>
             <div className={`bg-emerald-50 border-emerald-500 p-4 ${isRTL ? 'border-r-4 rounded-l-xl' : 'border-l-4 rounded-r-xl'}`}>
@@ -336,14 +336,14 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Section 9: Retirement */}
             <SectionCard icon={<Award />} title={current.retirement_title} className="h-full" isRTL={isRTL}>
-              <p className="text-slate-700 leading-relaxed font-medium">
+              <p className="text-slate-700 leading-relaxed font-medium text-justify">
                 {current.retirement_desc}
               </p>
             </SectionCard>
 
             {/* Section 10: Illness and Final Days */}
             <SectionCard icon={<CloudMoon />} title={current.illness_title} className="h-full" isRTL={isRTL}>
-              <p className="text-slate-700 leading-relaxed font-medium">
+              <p className="text-slate-700 leading-relaxed font-medium text-justify">
                 {current.illness_desc}
               </p>
             </SectionCard>
@@ -352,14 +352,14 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Section 11: Wisal Mubarak */}
             <SectionCard icon={<Flower2 />} title={current.wisal_title} className="h-full" isRTL={isRTL}>
-              <p className="text-slate-700 leading-relaxed font-medium">
+              <p className="text-slate-700 leading-relaxed font-medium text-justify">
                 {current.wisal_desc}
               </p>
             </SectionCard>
 
             {/* Section 12: Shrine and Resting Place */}
             <SectionCard icon={<MapPin />} title={current.shrine_title} className="h-full" isRTL={isRTL}>
-              <p className="text-slate-700 leading-relaxed font-medium">
+              <p className="text-slate-700 leading-relaxed font-medium text-justify">
                 {current.shrine_desc}
               </p>
             </SectionCard>
@@ -384,7 +384,7 @@ export default function AboutPage() {
 
           {/* Section 14: Legacy */}
           <SectionCard icon={<Crown />} title={current.legacy_title} isRTL={isRTL}>
-            <p className="text-slate-700 leading-relaxed font-medium">
+            <p className="text-slate-700 leading-relaxed font-medium text-justify">
               {current.legacy_desc}
             </p>
           </SectionCard>
