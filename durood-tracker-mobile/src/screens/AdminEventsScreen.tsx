@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, TextInput, Modal, ActivityIndicator, Switch, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Colors } from '@/constants/colors';
@@ -45,6 +46,8 @@ export function AdminEventsScreen() {
   const { t } = useTranslation();
   const token = useAuthStore((s) => s.token);
   const baseUrl = API_BASE_URL.replace(/\/$/, '');
+  const insets = useSafeAreaInsets();
+  const navigation = useNavigation();
 
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
@@ -227,10 +230,15 @@ export function AdminEventsScreen() {
 
   return (
     <LinearGradient colors={[Colors.background, '#f5f0e8', Colors.background]} style={{ flex: 1 }}>
-      <SafeAreaView style={{ flex: 1 }} edges={['top', 'left', 'right']}>
+      <View style={{ flex: 1, paddingTop: insets.top }}>
         <View style={{ flex: 1 }}>
           <View style={styles.headerRow}>
-            <Text style={styles.headerTitle}>Events ({events.length})</Text>
+            <TouchableOpacity onPress={() => navigation.goBack()} style={{ padding: 8, marginRight: 8, marginLeft: -8 }}>
+              <Ionicons name="arrow-back" size={24} color={Colors.emerald} />
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>Manage Events</Text>
+            <View style={{ flex: 1 }} />
+            <Text style={{ fontSize: 14, color: Colors.slate500, fontWeight: '600' }}>{events.length} Events</Text>
           </View>
 
           {loading ? (
@@ -294,7 +302,7 @@ export function AdminEventsScreen() {
             <Ionicons name="add" size={28} color="white" />
           </TouchableOpacity>
         </View>
-      </SafeAreaView>
+      </View>
 
       {/* Create / Edit Modal - Centered Form Card */}
       <Modal visible={isModalVisible} animationType="fade" transparent={true} onRequestClose={() => setModalVisible(false)}>
