@@ -20,6 +20,9 @@ export default function AdminGalleryPage() {
   const router = useRouter();
 
   const [images, setImages] = useState<GalleryImage[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [activeCategory, setActiveCategory] = useState<string>('All');
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -36,10 +39,12 @@ export default function AdminGalleryPage() {
       const data = await res.json();
       if (data.success) {
         setImages(data.data);
+        const uniqueCategories = Array.from(new Set(data.data.map((img: GalleryImage) => img.category))) as string[];
+        setCategories(uniqueCategories);
       } else {
         setError(data.error);
       }
-    } catch (err) {
+    } catch {
       setError('Failed to fetch gallery images');
     } finally {
       setLoading(false);
@@ -54,6 +59,7 @@ export default function AdminGalleryPage() {
         fetchImages();
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, router]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -114,9 +120,13 @@ export default function AdminGalleryPage() {
 
   if (authLoading || !user || !user.isAdmin) return null;
 
+  const filteredImages = activeCategory === 'All'
+    ? images
+    : images.filter(img => img.category === activeCategory);
+
   return (
     <div className="min-h-screen bg-[#fdfaf4] font-sans">
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
@@ -152,6 +162,35 @@ export default function AdminGalleryPage() {
           </div>
         )}
 
+        {/* Category Filters */}
+        {!loading && categories.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 mb-8">
+            <button
+              onClick={() => setActiveCategory('All')}
+              className={`px-4 py-2 rounded-lg font-bold text-sm transition-all duration-300 ${
+                activeCategory === 'All' 
+                  ? 'bg-emerald-600 text-white shadow-md' 
+                  : 'bg-white text-emerald-800 border border-emerald-100 hover:bg-emerald-50'
+              }`}
+            >
+              All Photos
+            </button>
+            {categories.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-2 rounded-lg font-bold text-sm transition-all duration-300 capitalize ${
+                  activeCategory === cat 
+                    ? 'bg-emerald-600 text-white shadow-md' 
+                    : 'bg-white text-emerald-800 border border-emerald-100 hover:bg-emerald-50'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* Upload Form Modal */}
         {isFormOpen && (
           <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -177,7 +216,6 @@ export default function AdminGalleryPage() {
                     <input required type="text" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})}
                       className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium"
                       placeholder="e.g. Sehwan Events (type any category)" />
-                    <p className="text-xs text-gray-500 mt-1">Images with the exact same category text will be grouped together automatically.</p>
                   </div>
 
                   <div>
@@ -220,38 +258,41 @@ export default function AdminGalleryPage() {
           <div className="flex justify-center items-center h-64">
             <div className="w-10 h-10 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
           </div>
-        ) : images.length === 0 ? (
+        ) : filteredImages.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center shadow-xl shadow-gray-200/40 border border-emerald-50 max-w-2xl mx-auto mt-12">
             <div className="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-6 text-emerald-400">
               <ImageIcon className="w-12 h-12" />
             </div>
-            <h3 className="text-2xl font-bold text-gray-900 mb-2">No images uploaded</h3>
-            <p className="text-gray-500 mb-8">Upload images and define categories to build your gallery.</p>
+            <h3 className="text-2xl font-bold text-gray-900 mb-2">No images found</h3>
+            <p className="text-gray-500 mb-8">No images match this category.</p>
             <button onClick={() => setIsFormOpen(true)} className="inline-flex items-center gap-2 bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200">
-              <Plus className="w-5 h-5" /> Upload First Image
+              <Plus className="w-5 h-5" /> Upload Image
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {images.map(image => (
-              <div key={image.id} className="bg-white rounded-2xl overflow-hidden shadow-lg shadow-emerald-100/50 border border-emerald-50 group flex flex-col">
-                <div className="relative h-48 w-full bg-gray-100">
-                  {image.image_data ? (
-                    <img src={image.image_data} alt={image.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-gray-300"><ImageIcon className="w-12 h-12" /></div>
-                  )}
-                  <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/10">
-                    <span className="text-xs font-bold text-white tracking-wide uppercase">{image.category}</span>
-                  </div>
-                  <button onClick={() => handleDelete(image.id)} className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm p-2 rounded-full text-red-500 hover:bg-red-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100 shadow-lg">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+            {filteredImages.map(image => (
+              <div key={image.id} className="bg-white rounded-xl overflow-hidden shadow-sm shadow-slate-200 border border-emerald-50 group relative aspect-square">
+                {image.image_data ? (
+                  <img src={image.image_data} alt={image.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-300"><ImageIcon className="w-8 h-8" /></div>
+                )}
+                
+                {/* Overlay Details */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
+                  <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider mb-0.5">{image.category}</span>
+                  <h3 className="text-sm font-bold text-white leading-tight line-clamp-2">{image.title}</h3>
                 </div>
-                <div className="p-5 flex-1 flex flex-col">
-                  <h3 className="text-lg font-bold text-emerald-950 mb-1 leading-tight line-clamp-1" title={image.title}>{image.title}</h3>
-                  {image.description && <p className="text-sm text-gray-500 line-clamp-2 mt-1">{image.description}</p>}
-                </div>
+
+                {/* Delete Button */}
+                <button 
+                  onClick={() => handleDelete(image.id)} 
+                  className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm p-1.5 rounded-full text-red-500 hover:bg-red-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100 shadow-lg"
+                  title="Delete Image"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
             ))}
           </div>
