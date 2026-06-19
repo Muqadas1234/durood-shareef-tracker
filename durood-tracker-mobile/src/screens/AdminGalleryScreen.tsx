@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Image, Alert, FlatList, TextInput, KeyboardAvoidingView, Platform, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Image, Alert, FlatList, TextInput, KeyboardAvoidingView, Platform, Dimensions, Modal } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,7 +10,7 @@ import { API_BASE_URL } from '@/constants/config';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
 
-const { width } = Dimensions.get('window');
+const { width, height } = Dimensions.get('window');
 const COLUMN_SPACING = 12;
 const NUM_COLUMNS = 3;
 const ITEM_WIDTH = (width - (32 + (NUM_COLUMNS - 1) * COLUMN_SPACING)) / NUM_COLUMNS;
@@ -37,6 +37,10 @@ export function AdminGalleryScreen() {
   const [description, setDescription] = useState('');
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [imageBase64, setImageBase64] = useState<string | null>(null);
+
+  // Viewer State
+  const [viewerVisible, setViewerVisible] = useState(false);
+  const [initialIndex, setInitialIndex] = useState(0);
 
   useEffect(() => {
     fetchGallery();
@@ -137,12 +141,25 @@ export function AdminGalleryScreen() {
     ]);
   };
 
-  const renderImage = ({ item }: { item: GalleryImage }) => (
+  const openViewer = (index: number) => {
+    setInitialIndex(index);
+    setViewerVisible(true);
+  };
+
+  const renderImage = ({ item, index }: { item: GalleryImage, index: number }) => (
     <View style={styles.gridItem}>
       <Image source={{ uri: item.image_data }} style={styles.gridImage} />
       <LinearGradient colors={['rgba(0,0,0,0.8)', 'transparent']} style={styles.titleOverlay}>
         <Text style={styles.gridTitle} numberOfLines={2}>{item.title}</Text>
       </LinearGradient>
+      <TouchableOpacity 
+        style={styles.detailsButton}
+        activeOpacity={0.8}
+        onPress={() => openViewer(index)}
+      >
+        <Text style={styles.detailsButtonText}>Details</Text>
+      </TouchableOpacity>
+
       <TouchableOpacity 
         style={styles.deleteButton}
         onPress={() => handleDelete(item.id)}
@@ -221,6 +238,60 @@ export function AdminGalleryScreen() {
             loading ? <ActivityIndicator size="large" color={Colors.emerald} style={{ marginTop: 20 }} /> : null
           }
         />
+
+        {/* Full Screen Image Viewer Modal */}
+        <Modal visible={viewerVisible} transparent={true} animationType="fade" onRequestClose={() => setViewerVisible(false)}>
+          <View style={styles.viewerContainer}>
+            <TouchableOpacity 
+              style={[styles.closeButton, { top: insets.top > 0 ? insets.top : 20 }]}
+              onPress={() => setViewerVisible(false)}
+            >
+              <Ionicons name="close" size={28} color="white" />
+            </TouchableOpacity>
+
+            <FlatList
+              data={images}
+              keyExtractor={item => item.id}
+              horizontal
+              pagingEnabled
+              showsHorizontalScrollIndicator={false}
+              initialScrollIndex={initialIndex}
+              getItemLayout={(data, index) => ({ length: width, offset: width * index, index })}
+              renderItem={({ item, index }) => (
+                <View style={{ width, height, backgroundColor: '#f8f9fa' }}>
+                  
+                  {/* Image Section (Top half) */}
+                  <View style={{ flex: 1.2, justifyContent: 'center', alignItems: 'center', backgroundColor: '#e9ecef' }}>
+                    <Image 
+                      source={{ uri: item.image_data }} 
+                      style={{ width: '100%', height: '100%', resizeMode: 'contain' }} 
+                    />
+                  </View>
+
+                  {/* Details Section (Bottom half) */}
+                  <View style={styles.detailsContainer}>
+                    <View style={styles.categoryBadge}>
+                      <Text style={styles.categoryBadgeText}>{item.category}</Text>
+                    </View>
+                    <Text style={styles.viewerTitle}>{item.title}</Text>
+                    
+                    {item.description ? (
+                      <Text style={styles.viewerDesc}>{item.description}</Text>
+                    ) : (
+                      <Text style={styles.viewerDescEmpty}>No description provided.</Text>
+                    )}
+                    
+                    <View style={styles.viewerFooter}>
+                      <Text style={styles.viewerCounter}>Photo {index + 1} of {images.length}</Text>
+                    </View>
+                  </View>
+
+                </View>
+              )}
+            />
+          </View>
+        </Modal>
+
       </LinearGradient>
     </KeyboardAvoidingView>
   );
@@ -249,8 +320,53 @@ const styles = StyleSheet.create({
   gridImage: { width: '100%', height: '100%', resizeMode: 'cover' },
   titleOverlay: { position: 'absolute', top: 0, left: 0, right: 0, padding: 6, paddingTop: 6, paddingBottom: 12 },
   gridTitle: { color: 'white', fontSize: 10, fontWeight: 'bold' },
-  deleteButton: { position: 'absolute', bottom: 4, right: 4, backgroundColor: 'rgba(239, 68, 68, 0.9)', width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  detailsButton: { position: 'absolute', bottom: 4, left: 4, backgroundColor: 'rgba(5, 150, 105, 0.9)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
+  detailsButtonText: { color: '#fff', fontSize: 9, fontWeight: 'bold', textTransform: 'uppercase' },
+  deleteButton: { position: 'absolute', bottom: 4, right: 4, backgroundColor: 'rgba(239, 68, 68, 0.9)', width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   
   emptyContainer: { alignItems: 'center', paddingVertical: 40, gap: 12 },
-  emptyText: { fontSize: 14, color: Colors.slate400, fontWeight: '500' }
+  emptyText: { fontSize: 14, color: Colors.slate400, fontWeight: '500' },
+
+  // Viewer styles
+  viewerContainer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)' },
+  closeButton: { position: 'absolute', right: 20, zIndex: 10, padding: 8, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 24 },
+  
+  detailsContainer: {
+    flex: 1,
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: -20,
+    padding: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -5 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  categoryBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#d1fae5',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  categoryBadgeText: {
+    color: '#065f46',
+    fontSize: 11,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+  },
+  viewerTitle: { color: Colors.primaryDark, fontSize: 24, fontWeight: '900', marginBottom: 12, lineHeight: 30 },
+  viewerDesc: { color: Colors.slate600, fontSize: 15, lineHeight: 22, flex: 1 },
+  viewerDescEmpty: { color: Colors.slate400, fontSize: 14, fontStyle: 'italic', flex: 1 },
+  viewerFooter: {
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+    paddingTop: 16,
+    marginTop: 16,
+    alignItems: 'center',
+  },
+  viewerCounter: { color: Colors.slate400, fontSize: 13, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 1 }
 });
