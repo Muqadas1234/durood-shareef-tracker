@@ -1,8 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 import { Image as ImageIcon, XCircle, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 interface GalleryImage {
@@ -82,8 +80,7 @@ export default function GalleryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fdfaf4] font-sans flex flex-col">
-      <Navbar />
+    <div className="flex flex-col">
       
       <main className="flex-1 py-12 md:py-20 px-4 md:px-8 max-w-7xl mx-auto w-full">
         <div className="text-center mb-12">
@@ -223,7 +220,7 @@ export default function GalleryPage() {
         </div>
       )}
 
-      <Footer />
+
     </div>
   );
 }
