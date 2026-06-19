@@ -42,6 +42,9 @@ export function AdminGalleryScreen() {
   const [viewerVisible, setViewerVisible] = useState(false);
   const [initialIndex, setInitialIndex] = useState(0);
 
+  // Category Filter State
+  const [activeCategory, setActiveCategory] = useState<string>('All');
+
   useEffect(() => {
     fetchGallery();
   }, []);
@@ -141,24 +144,24 @@ export function AdminGalleryScreen() {
     ]);
   };
 
+  const categoriesList = Array.from(new Set(images.map(img => img.category)));
+  const filteredImages = activeCategory === 'All' ? images : images.filter(img => img.category === activeCategory);
+
   const openViewer = (index: number) => {
     setInitialIndex(index);
     setViewerVisible(true);
   };
 
   const renderImage = ({ item, index }: { item: GalleryImage, index: number }) => (
-    <View style={styles.gridItem}>
+    <TouchableOpacity 
+      style={styles.gridItem}
+      activeOpacity={0.8}
+      onPress={() => openViewer(index)}
+    >
       <Image source={{ uri: item.image_data }} style={styles.gridImage} />
       <LinearGradient colors={['rgba(0,0,0,0.8)', 'transparent']} style={styles.titleOverlay}>
         <Text style={styles.gridTitle} numberOfLines={2}>{item.title}</Text>
       </LinearGradient>
-      <TouchableOpacity 
-        style={styles.detailsButton}
-        activeOpacity={0.8}
-        onPress={() => openViewer(index)}
-      >
-        <Text style={styles.detailsButtonText}>Details</Text>
-      </TouchableOpacity>
 
       <TouchableOpacity 
         style={styles.deleteButton}
@@ -166,7 +169,7 @@ export function AdminGalleryScreen() {
       >
         <Ionicons name="trash" size={16} color="white" />
       </TouchableOpacity>
-    </View>
+    </TouchableOpacity>
   );
 
   return (
@@ -216,10 +219,30 @@ export function AdminGalleryScreen() {
                 />
               </View>
 
-              <Text style={[styles.sectionTitle, { marginTop: 32 }]}>Existing Images ({images.length})</Text>
+              <Text style={[styles.sectionTitle, { marginTop: 32 }]}>Existing Images ({filteredImages.length})</Text>
+              
+              {!loading && categoriesList.length > 0 && (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filtersContainer}>
+                  <TouchableOpacity
+                    style={[styles.filterPill, activeCategory === 'All' && styles.filterPillActive]}
+                    onPress={() => setActiveCategory('All')}
+                  >
+                    <Text style={[styles.filterPillText, activeCategory === 'All' && styles.filterPillTextActive]}>All Photos</Text>
+                  </TouchableOpacity>
+                  {categoriesList.map(cat => (
+                    <TouchableOpacity
+                      key={cat}
+                      style={[styles.filterPill, activeCategory === cat && styles.filterPillActive]}
+                      onPress={() => setActiveCategory(cat)}
+                    >
+                      <Text style={[styles.filterPillText, activeCategory === cat && styles.filterPillTextActive]}>{cat}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
             </View>
           }
-          data={images}
+          data={filteredImages}
           keyExtractor={item => item.id}
           numColumns={NUM_COLUMNS}
           renderItem={renderImage}
@@ -250,7 +273,7 @@ export function AdminGalleryScreen() {
             </TouchableOpacity>
 
             <FlatList
-              data={images}
+              data={filteredImages}
               keyExtractor={item => item.id}
               horizontal
               pagingEnabled
@@ -282,7 +305,7 @@ export function AdminGalleryScreen() {
                     )}
                     
                     <View style={styles.viewerFooter}>
-                      <Text style={styles.viewerCounter}>Photo {index + 1} of {images.length}</Text>
+                      <Text style={styles.viewerCounter}>Photo {index + 1} of {filteredImages.length}</Text>
                     </View>
                   </View>
 
@@ -320,10 +343,14 @@ const styles = StyleSheet.create({
   gridImage: { width: '100%', height: '100%', resizeMode: 'cover' },
   titleOverlay: { position: 'absolute', top: 0, left: 0, right: 0, padding: 6, paddingTop: 6, paddingBottom: 12 },
   gridTitle: { color: 'white', fontSize: 10, fontWeight: 'bold' },
-  detailsButton: { position: 'absolute', bottom: 4, left: 4, backgroundColor: 'rgba(5, 150, 105, 0.9)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 },
-  detailsButtonText: { color: '#fff', fontSize: 9, fontWeight: 'bold', textTransform: 'uppercase' },
   deleteButton: { position: 'absolute', bottom: 4, right: 4, backgroundColor: 'rgba(239, 68, 68, 0.9)', width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   
+  filtersContainer: { gap: 8, paddingBottom: 16, marginTop: 4 },
+  filterPill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, backgroundColor: 'white', borderWidth: 1, borderColor: '#e2e8f0' },
+  filterPillActive: { backgroundColor: Colors.emerald, borderColor: Colors.emerald },
+  filterPillText: { fontSize: 13, fontWeight: '700', color: Colors.primaryDark },
+  filterPillTextActive: { color: 'white' },
+
   emptyContainer: { alignItems: 'center', paddingVertical: 40, gap: 12 },
   emptyText: { fontSize: 14, color: Colors.slate400, fontWeight: '500' },
 
