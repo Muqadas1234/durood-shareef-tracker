@@ -152,11 +152,11 @@ export default function GalleryPage() {
                       <h3 className="text-sm font-bold text-white leading-tight line-clamp-2">{image.title}</h3>
                     </div>
 
-                    {/* Details Button Overlay */}
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
+                    {/* Details Button - Bottom Right */}
+                    <div className="absolute bottom-2 right-2">
                       <button 
-                        onClick={() => openLightbox(idx)}
-                        className="bg-emerald-600 text-white px-5 py-2 rounded-full font-bold text-xs hover:bg-emerald-500 hover:scale-105 transition-all shadow-lg"
+                        onClick={(e) => { e.stopPropagation(); openLightbox(idx); }}
+                        className="bg-emerald-600/90 backdrop-blur-md text-white px-3 py-1.5 rounded-lg font-bold text-[10px] uppercase tracking-wider shadow-lg hover:bg-emerald-500 transition-colors"
                       >
                         Details
                       </button>
