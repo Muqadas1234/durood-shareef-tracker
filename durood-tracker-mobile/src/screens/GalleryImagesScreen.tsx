@@ -5,7 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
-import { API_BASE_URL } from '@/config';
+import { API_BASE_URL } from '@/constants/config';
 
 const { width, height } = Dimensions.get('window');
 const COLUMN_SPACING = 12;
@@ -61,13 +61,23 @@ export function GalleryImagesScreen() {
   };
 
   const renderImage = ({ item, index }: { item: GalleryImage, index: number }) => (
-    <TouchableOpacity 
-      style={styles.gridItem}
-      activeOpacity={0.8}
-      onPress={() => openViewer(index)}
-    >
+    <View style={styles.gridItem}>
       <Image source={{ uri: item.image_data }} style={styles.gridImage} />
-    </TouchableOpacity>
+      
+      {/* Title Overlay at Top */}
+      <LinearGradient colors={['rgba(0,0,0,0.8)', 'transparent']} style={styles.titleOverlay}>
+        <Text style={styles.gridTitle} numberOfLines={2}>{item.title}</Text>
+      </LinearGradient>
+
+      {/* Details Button Bottom Right */}
+      <TouchableOpacity 
+        style={styles.detailsButton}
+        activeOpacity={0.8}
+        onPress={() => openViewer(index)}
+      >
+        <Text style={styles.detailsButtonText}>Details</Text>
+      </TouchableOpacity>
+    </View>
   );
 
   return (
@@ -117,16 +127,34 @@ export function GalleryImagesScreen() {
             initialScrollIndex={initialIndex}
             getItemLayout={(data, index) => ({ length: width, offset: width * index, index })}
             renderItem={({ item, index }) => (
-              <View style={{ width, height, justifyContent: 'center', alignItems: 'center' }}>
-                <Image 
-                  source={{ uri: item.image_data }} 
-                  style={{ width: '100%', height: '80%', resizeMode: 'contain' }} 
-                />
-                <View style={styles.viewerOverlay}>
-                  <Text style={styles.viewerTitle}>{item.title}</Text>
-                  {item.description ? <Text style={styles.viewerDesc}>{item.description}</Text> : null}
-                  <Text style={styles.viewerCounter}>{index + 1} / {images.length}</Text>
+              <View style={{ width, height, backgroundColor: '#f8f9fa' }}>
+                
+                {/* Image Section (Top half) */}
+                <View style={{ flex: 1.2, justifyContent: 'center', alignItems: 'center', backgroundColor: '#e9ecef' }}>
+                  <Image 
+                    source={{ uri: item.image_data }} 
+                    style={{ width: '100%', height: '100%', resizeMode: 'contain' }} 
+                  />
                 </View>
+
+                {/* Details Section (Bottom half) */}
+                <View style={styles.detailsContainer}>
+                  <View style={styles.categoryBadge}>
+                    <Text style={styles.categoryBadgeText}>{item.category}</Text>
+                  </View>
+                  <Text style={styles.viewerTitle}>{item.title}</Text>
+                  
+                  {item.description ? (
+                    <Text style={styles.viewerDesc}>{item.description}</Text>
+                  ) : (
+                    <Text style={styles.viewerDescEmpty}>No description provided.</Text>
+                  )}
+                  
+                  <View style={styles.viewerFooter}>
+                    <Text style={styles.viewerCounter}>Photo {index + 1} of {images.length}</Text>
+                  </View>
+                </View>
+
               </View>
             )}
           />
@@ -143,15 +171,88 @@ const styles = StyleSheet.create({
   headerSubtitle: { fontSize: 13, color: Colors.slate500, fontWeight: '600' },
   listContainer: { paddingHorizontal: 16, paddingBottom: 40 },
   columnWrapper: { gap: COLUMN_SPACING, marginBottom: COLUMN_SPACING },
-  gridItem: { width: ITEM_WIDTH, height: ITEM_WIDTH * 1.2, borderRadius: 16, overflow: 'hidden', backgroundColor: 'rgba(0,0,0,0.05)' },
+  
+  // Grid Item
+  gridItem: { 
+    width: ITEM_WIDTH, 
+    height: ITEM_WIDTH, // Aspect ratio 1:1
+    borderRadius: 16, 
+    overflow: 'hidden', 
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: 'rgba(0,0,0,0.05)',
+  },
   gridImage: { width: '100%', height: '100%', resizeMode: 'cover' },
+  titleOverlay: {
+    position: 'absolute',
+    top: 0, left: 0, right: 0,
+    padding: 8,
+    paddingTop: 10,
+    paddingBottom: 20,
+  },
+  gridTitle: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: 'bold',
+  },
+  detailsButton: {
+    position: 'absolute',
+    bottom: 8,
+    right: 8,
+    backgroundColor: 'rgba(5, 150, 105, 0.9)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  detailsButtonText: {
+    color: '#fff',
+    fontSize: 10,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+  },
+
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   
   // Viewer styles
-  viewerContainer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.95)' },
-  closeButton: { position: 'absolute', right: 20, zIndex: 10, padding: 8, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 20 },
-  viewerOverlay: { position: 'absolute', bottom: 40, left: 20, right: 20, padding: 20, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 20 },
-  viewerTitle: { color: 'white', fontSize: 18, fontWeight: 'bold', marginBottom: 4 },
-  viewerDesc: { color: 'rgba(255,255,255,0.8)', fontSize: 14, marginBottom: 8 },
-  viewerCounter: { color: 'rgba(255,255,255,0.6)', fontSize: 12, fontWeight: 'bold' }
+  viewerContainer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.8)' },
+  closeButton: { position: 'absolute', right: 20, zIndex: 10, padding: 8, backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 24 },
+  
+  detailsContainer: {
+    flex: 1,
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: -20,
+    padding: 24,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -5 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  categoryBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#d1fae5',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginBottom: 12,
+  },
+  categoryBadgeText: {
+    color: '#065f46',
+    fontSize: 11,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+  },
+  viewerTitle: { color: Colors.primaryDark, fontSize: 24, fontWeight: '900', marginBottom: 12, lineHeight: 30 },
+  viewerDesc: { color: Colors.slate600, fontSize: 15, lineHeight: 22, flex: 1 },
+  viewerDescEmpty: { color: Colors.slate400, fontSize: 14, fontStyle: 'italic', flex: 1 },
+  viewerFooter: {
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+    paddingTop: 16,
+    marginTop: 16,
+    alignItems: 'center',
+  },
+  viewerCounter: { color: Colors.slate400, fontSize: 13, fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 1 }
 });

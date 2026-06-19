@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
-import { API_BASE_URL } from '@/config';
+import { API_BASE_URL } from '@/constants/config';
 import { useLanguage } from '@/context/LanguageContext';
 
 interface GalleryImage {
