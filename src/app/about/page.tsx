@@ -209,8 +209,8 @@ export default function AboutPage() {
   const isRTL = language === 'ur' || language === 'sd';
 
   return (
-    <div className="min-h-screen bg-[#fdfaf4] pb-16 px-4 md:px-8 pt-8">
-      <div className={`max-w-4xl mx-auto space-y-8 animate-fade-in-up ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
+    <div className="min-h-screen bg-[#fdfaf4] pb-16 px-4 md:px-8 pt-4">
+      <div className={`max-w-4xl mx-auto space-y-6 animate-fade-in-up ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
         
         {/* Back navigation button */}
         <div className="flex">
@@ -224,13 +224,13 @@ export default function AboutPage() {
 
         {/* Hero Section */}
         <section className="text-center max-w-3xl mx-auto">
-          <p className="font-arabic text-xl md:text-2xl text-emerald-700/80 mb-4 select-none leading-none animate-pulse" dir="rtl">
+          <p className="font-arabic text-xl md:text-2xl text-emerald-700/80 mb-2 select-none leading-none animate-pulse" dir="rtl">
             بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
           </p>
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#0a3a2f] tracking-tight mb-2 uppercase">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#0a3a2f] tracking-tight mb-1 uppercase">
             {current.title}
           </h1>
-          <h2 className={`text-lg md:text-xl font-bold text-emerald-700 mb-6 ${isRTL ? 'font-urdu' : ''}`}>
+          <h2 className={`text-base md:text-lg font-bold text-emerald-700 mb-4 ${isRTL ? 'font-urdu' : ''}`}>
             {current.subtitle}
           </h2>
         </section>
