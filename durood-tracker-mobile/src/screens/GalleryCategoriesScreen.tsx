@@ -25,7 +25,7 @@ interface GalleryImage {
 export function GalleryCategoriesScreen() {
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,8 +80,14 @@ export function GalleryCategoriesScreen() {
     <LinearGradient colors={[Colors.background, '#fdfaf4']} style={styles.container}>
       <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: 16 }}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>{t?.('gallery_title') || 'Photo Gallery'}</Text>
-          <Text style={styles.headerSubtitle}>{t?.('gallery_subtitle') || 'Explore moments and memories from our spiritual gatherings and events.'}</Text>
+          <Text style={styles.headerTitle}>
+            {language === 'ur' ? 'تصویری گیلری' : 'Photo Gallery'}
+          </Text>
+          <Text style={styles.headerSubtitle}>
+            {language === 'ur' 
+              ? 'ہماری روحانی محافل اور تقریبات کے لمحات اور یادیں دریافت کریں۔' 
+              : 'Explore moments and memories from our spiritual gatherings and events.'}
+          </Text>
         </View>
 
         {!loading && categoriesList.length > 0 && (
