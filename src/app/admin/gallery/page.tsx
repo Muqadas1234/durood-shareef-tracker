@@ -239,49 +239,49 @@ export default function AdminGalleryPage() {
                   </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <form onSubmit={handleSubmit} className="space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-1">Image Title *</label>
+                      <label className="block text-xs font-bold text-gray-700 mb-1">Image Title *</label>
                       <input required type="text" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})}
-                        className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium"
+                        className="w-full px-3 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium"
                         placeholder="e.g. Annual Gathering" />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-bold text-gray-700 mb-1">Category *</label>
+                      <label className="block text-xs font-bold text-gray-700 mb-1">Category *</label>
                       <input required type="text" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})}
-                        className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium"
+                        className="w-full px-3 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium"
                         placeholder="e.g. Sehwan Events" />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Description (Optional)</label>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Description (Optional)</label>
                     <textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})}
-                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium h-16 resize-none"
+                      className="w-full px-3 py-1.5 text-sm bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium h-12 resize-none"
                       placeholder="Add any extra details..." />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Image Upload * (Max 2MB)</label>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Image Upload * (Max 2MB)</label>
                     <div className="relative group">
                       <input type="file" accept="image/*" onChange={handleImageUpload} required={!formData.image_data} className="hidden" id="image-upload" />
-                      <label htmlFor="image-upload" className="flex flex-col items-center justify-center w-full h-28 bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer hover:bg-gray-100 hover:border-emerald-400 transition-all overflow-hidden group">
+                      <label htmlFor="image-upload" className="flex flex-col items-center justify-center w-full h-24 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-100 hover:border-emerald-400 transition-all overflow-hidden group">
                         {formData.image_data ? (
                           <img src={formData.image_data} alt="Preview" className="w-full h-full object-cover" />
                         ) : (
                           <div className="flex flex-col items-center text-gray-400 group-hover:text-emerald-500 transition-colors">
-                            <ImageIcon className="w-8 h-8 mb-1" />
-                            <span className="font-semibold text-sm">Click to browse image</span>
+                            <ImageIcon className="w-6 h-6 mb-1" />
+                            <span className="font-semibold text-xs">Click to browse</span>
                           </div>
                         )}
                       </label>
                     </div>
                   </div>
 
-                  <div className="pt-2">
-                    <button type="submit" className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-lg hover:bg-emerald-700 shadow-md shadow-emerald-200 hover:shadow-lg transition-all">
+                  <div className="pt-1">
+                    <button type="submit" className="w-full py-2 bg-emerald-600 text-white rounded-lg font-bold text-sm hover:bg-emerald-700 shadow-sm shadow-emerald-200 hover:shadow-md transition-all">
                       Upload Image
                     </button>
                   </div>
@@ -312,8 +312,7 @@ export default function AdminGalleryPage() {
             {filteredImages.map((image, idx) => (
               <div 
                 key={image.id} 
-                onClick={() => openLightbox(idx)}
-                className="bg-white rounded-xl overflow-hidden shadow-sm shadow-slate-200 border border-emerald-50 group relative aspect-square cursor-pointer"
+                className="bg-white rounded-xl overflow-hidden shadow-sm shadow-slate-200 border border-emerald-50 group relative aspect-square"
               >
                 {image.image_data ? (
                   <img src={image.image_data} alt={image.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
@@ -321,16 +320,25 @@ export default function AdminGalleryPage() {
                   <div className="w-full h-full flex items-center justify-center bg-gray-100 text-gray-300"><ImageIcon className="w-8 h-8" /></div>
                 )}
                 
-                {/* Overlay Details */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
-                  <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider mb-0.5">{image.category}</span>
+                {/* Title on Top Overlay */}
+                <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/80 to-transparent p-3 pt-2 pointer-events-none">
                   <h3 className="text-sm font-bold text-white leading-tight line-clamp-2">{image.title}</h3>
+                </div>
+
+                {/* Details Button Overlay */}
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
+                  <button 
+                    onClick={() => openLightbox(idx)}
+                    className="bg-emerald-600 text-white px-5 py-2 rounded-full font-bold text-xs hover:bg-emerald-500 hover:scale-105 transition-all shadow-lg"
+                  >
+                    Details
+                  </button>
                 </div>
 
                 {/* Delete Button */}
                 <button 
                   onClick={(e) => { e.stopPropagation(); handleDelete(image.id); }} 
-                  className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm p-1.5 rounded-full text-red-500 hover:bg-red-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100 shadow-lg"
+                  className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm p-1.5 rounded-full text-red-500 hover:bg-red-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100 shadow-lg z-10"
                   title="Delete Image"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -387,6 +395,9 @@ export default function AdminGalleryPage() {
             </div>
             
             <div className="absolute bottom-6 left-0 right-0 text-center px-4">
+              <span className="inline-block bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded mb-2 shadow-md">
+                {filteredImages[lightboxIndex].category}
+              </span>
               <h3 className="text-xl font-bold text-white mb-1">{filteredImages[lightboxIndex].title}</h3>
               {filteredImages[lightboxIndex].description && (
                 <p className="text-white/80 text-sm max-w-2xl mx-auto">{filteredImages[lightboxIndex].description}</p>

@@ -139,17 +139,27 @@ export default function GalleryPage() {
                 {filteredImages.map((image, idx) => (
                   <div 
                     key={image.id} 
-                    onClick={() => openLightbox(idx)}
-                    className="cursor-pointer group relative bg-white rounded-xl overflow-hidden shadow-sm shadow-slate-200 border border-slate-100 transition-all hover:shadow-xl hover:shadow-emerald-900/10 aspect-square"
+                    className="group relative bg-white rounded-xl overflow-hidden shadow-sm shadow-slate-200 border border-slate-100 transition-all hover:shadow-xl hover:shadow-emerald-900/10 aspect-square"
                   >
                     <img 
                       src={image.image_data} 
                       alt={image.title} 
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
-                      <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider mb-0.5">{image.category}</span>
+                    
+                    {/* Title on Top Overlay */}
+                    <div className="absolute top-0 left-0 right-0 bg-gradient-to-b from-black/80 to-transparent p-3 pt-2">
                       <h3 className="text-sm font-bold text-white leading-tight line-clamp-2">{image.title}</h3>
+                    </div>
+
+                    {/* Details Button Overlay */}
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
+                      <button 
+                        onClick={() => openLightbox(idx)}
+                        className="bg-emerald-600 text-white px-5 py-2 rounded-full font-bold text-xs hover:bg-emerald-500 hover:scale-105 transition-all shadow-lg"
+                      >
+                        Details
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -205,6 +215,9 @@ export default function GalleryPage() {
             </div>
             
             <div className="absolute bottom-6 left-0 right-0 text-center px-4">
+              <span className="inline-block bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded mb-2 shadow-md">
+                {filteredImages[lightboxIndex].category}
+              </span>
               <h3 className="text-xl font-bold text-white mb-1">{filteredImages[lightboxIndex].title}</h3>
               {filteredImages[lightboxIndex].description && (
                 <p className="text-white/80 text-sm max-w-2xl mx-auto">{filteredImages[lightboxIndex].description}</p>
