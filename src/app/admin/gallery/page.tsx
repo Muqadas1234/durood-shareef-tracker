@@ -352,58 +352,71 @@ export default function AdminGalleryPage() {
       {/* Lightbox */}
       {lightboxIndex !== null && (
         <div 
-          className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex items-center justify-center transition-opacity"
+          className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 md:p-8 transition-opacity"
           onClick={closeLightbox}
         >
-          {/* Close Button */}
-          <button 
-            className="absolute top-6 right-6 text-white/60 hover:text-white bg-black/40 hover:bg-white/20 p-2 rounded-full transition-all z-10"
-            onClick={closeLightbox}
-          >
-            <X className="w-8 h-8" />
-          </button>
-
-          {/* Navigation */}
-          {filteredImages.length > 1 && (
-            <>
-              <button 
-                className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-white/60 hover:text-white bg-black/40 hover:bg-white/20 p-3 rounded-full transition-all z-10"
-                onClick={showPrev}
-              >
-                <ChevronLeft className="w-8 h-8" />
-              </button>
-              <button 
-                className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-white/60 hover:text-white bg-black/40 hover:bg-white/20 p-3 rounded-full transition-all z-10"
-                onClick={showNext}
-              >
-                <ChevronRight className="w-8 h-8" />
-              </button>
-            </>
-          )}
-
-          {/* Image Container */}
+          {/* Main Modal Container */}
           <div 
-            className="relative w-full h-full flex flex-col items-center justify-center p-4 md:p-12"
+            className="relative w-full max-w-6xl bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row max-h-[90vh]"
             onClick={e => e.stopPropagation()}
           >
-            <div className="relative max-h-[85vh] w-full flex items-center justify-center">
+            {/* Close Button */}
+            <button 
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-800 bg-gray-100 hover:bg-gray-200 p-2 rounded-full transition-all z-20 shadow-sm"
+              onClick={closeLightbox}
+            >
+              <X className="w-6 h-6" />
+            </button>
+
+            {/* Image Column */}
+            <div className="w-full md:w-3/5 bg-[#f8f9fa] relative flex items-center justify-center min-h-[40vh] md:min-h-0 border-r border-gray-100">
               <img 
                 src={filteredImages[lightboxIndex].image_data} 
                 alt={filteredImages[lightboxIndex].title}
-                className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl"
+                className="w-full h-full object-contain max-h-[50vh] md:max-h-[90vh]"
               />
+              
+              {/* Navigation inside image column */}
+              {filteredImages.length > 1 && (
+                <>
+                  <button 
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-emerald-800 bg-white/90 backdrop-blur-sm hover:bg-white p-3 rounded-full shadow-lg transition-all hover:scale-105"
+                    onClick={showPrev}
+                  >
+                    <ChevronLeft className="w-6 h-6" />
+                  </button>
+                  <button 
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-emerald-800 bg-white/90 backdrop-blur-sm hover:bg-white p-3 rounded-full shadow-lg transition-all hover:scale-105"
+                    onClick={showNext}
+                  >
+                    <ChevronRight className="w-6 h-6" />
+                  </button>
+                </>
+              )}
             </div>
-            
-            <div className="absolute bottom-6 left-0 right-0 text-center px-4">
-              <span className="inline-block bg-emerald-600 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded mb-2 shadow-md">
+
+            {/* Details Column */}
+            <div className="w-full md:w-2/5 p-8 md:p-12 flex flex-col overflow-y-auto bg-white">
+              <span className="inline-block self-start bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-lg mb-4 shadow-sm">
                 {filteredImages[lightboxIndex].category}
               </span>
-              <h3 className="text-xl font-bold text-white mb-1">{filteredImages[lightboxIndex].title}</h3>
-              {filteredImages[lightboxIndex].description && (
-                <p className="text-white/80 text-sm max-w-2xl mx-auto">{filteredImages[lightboxIndex].description}</p>
+              
+              <h2 className="text-3xl font-black text-[#0a3a2f] mb-4 leading-tight">
+                {filteredImages[lightboxIndex].title}
+              </h2>
+              
+              {filteredImages[lightboxIndex].description ? (
+                <p className="text-slate-600 text-base leading-relaxed mb-8">
+                  {filteredImages[lightboxIndex].description}
+                </p>
+              ) : (
+                <p className="text-slate-400 italic text-sm mb-8">No description provided for this image.</p>
               )}
-              <div className="mt-4 text-white/50 text-xs font-bold uppercase tracking-widest">
-                {lightboxIndex + 1} / {filteredImages.length}
+              
+              <div className="mt-auto pt-8 border-t border-slate-100 flex items-center justify-between">
+                <span className="text-sm font-bold text-slate-400 uppercase tracking-widest">
+                  Photo {lightboxIndex + 1} of {filteredImages.length}
+                </span>
               </div>
             </div>
           </div>
