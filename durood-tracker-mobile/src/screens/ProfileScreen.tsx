@@ -272,6 +272,19 @@ export function ProfileScreen() {
                 <Text style={styles.rowLabel}>Manage Data & Events</Text>
                 <Ionicons name="chevron-forward" size={20} color={Colors.slate300} />
               </TouchableOpacity>
+
+              <View style={styles.divider} />
+
+              <TouchableOpacity 
+                style={styles.row} 
+                onPress={() => navigation.navigate('AdminGallery')}
+              >
+                <View style={[styles.iconBox, { backgroundColor: Colors.emerald }]}>
+                  <Ionicons name="images" size={18} color={Colors.white} />
+                </View>
+                <Text style={styles.rowLabel}>Manage Photo Gallery</Text>
+                <Ionicons name="chevron-forward" size={20} color={Colors.slate300} />
+              </TouchableOpacity>
             </View>
           </View>
         )}

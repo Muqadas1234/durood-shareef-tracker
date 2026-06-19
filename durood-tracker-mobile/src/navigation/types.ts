@@ -15,6 +15,7 @@ export type RootStackParamList = {
   Events: undefined;
   EventDetails: { id: string };
   AdminEvents: undefined;
+  AdminGallery: undefined;
   About: undefined;
   GalleryImages: { category: string };
 };

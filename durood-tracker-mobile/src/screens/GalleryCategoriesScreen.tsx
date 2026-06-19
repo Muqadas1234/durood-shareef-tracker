@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Image, Dimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/colors';
 import { API_BASE_URL } from '@/constants/config';
-import { useLanguage } from '@/context/LanguageContext';
+
+const { width } = Dimensions.get('window');
 
 interface GalleryImage {
   id: string;
@@ -25,7 +26,6 @@ interface CategoryGroup {
 
 export function GalleryCategoriesScreen() {
   const navigation = useNavigation<any>();
-  const { t } = useLanguage();
   const [categories, setCategories] = useState<CategoryGroup[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -63,28 +63,39 @@ export function GalleryCategoriesScreen() {
   const renderCategory = ({ item }: { item: CategoryGroup }) => (
     <TouchableOpacity 
       style={styles.cardContainer} 
-      activeOpacity={0.8}
+      activeOpacity={0.9}
       onPress={() => navigation.navigate('GalleryImages', { category: item.name })}
     >
       <Image source={{ uri: item.coverImage }} style={styles.cardImage} />
       <LinearGradient colors={['transparent', 'rgba(0,0,0,0.8)']} style={styles.gradient} />
+      
       <View style={styles.content}>
-        <Text style={styles.title} numberOfLines={2}>{item.name.toUpperCase()}</Text>
-        <View style={styles.badge}>
-          <Ionicons name="images" size={14} color={Colors.emerald} />
-          <Text style={styles.badgeText}>{item.count} Photos</Text>
+        <View style={styles.contentHeader}>
+          <Text style={styles.title} numberOfLines={2}>{item.name}</Text>
+        </View>
+        <View style={styles.badgeRow}>
+          <View style={styles.badge}>
+            <Ionicons name="images" size={14} color={Colors.emerald} />
+            <Text style={styles.badgeText}>{item.count} Photos</Text>
+          </View>
+          <View style={styles.arrowBadge}>
+            <Ionicons name="chevron-forward" size={16} color={Colors.white} />
+          </View>
         </View>
       </View>
     </TouchableOpacity>
   );
 
   return (
-    <LinearGradient colors={[Colors.background, '#f5f0e8', Colors.background]} style={styles.container}>
+    <LinearGradient colors={[Colors.background, '#fdfaf4']} style={styles.container}>
       <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>{t?.('gallery_title') || 'Gallery'}</Text>
-          <Text style={styles.headerSubtitle}>{t?.('gallery_subtitle') || 'Explore our event memories'}</Text>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <Ionicons name="arrow-back" size={24} color={Colors.primaryDark} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Photo Gallery</Text>
+          <Text style={styles.headerSubtitle}>Explore moments and memories from our spiritual gatherings and events.</Text>
         </View>
 
         {loading ? (
@@ -113,17 +124,41 @@ export function GalleryCategoriesScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: { padding: 24, paddingBottom: 16 },
-  headerTitle: { fontSize: 28, fontWeight: '900', color: Colors.primaryDark },
-  headerSubtitle: { fontSize: 15, color: Colors.slate500, fontWeight: '500', marginTop: 4 },
-  listContainer: { paddingHorizontal: 16, paddingBottom: 100, gap: 16 },
-  cardContainer: { width: '100%', height: 200, borderRadius: 24, overflow: 'hidden', shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.15, shadowRadius: 12, elevation: 6 },
+  header: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 24 },
+  backButton: { 
+    marginBottom: 16, 
+    width: 40, height: 40, 
+    borderRadius: 20, 
+    backgroundColor: '#fff', 
+    alignItems: 'center', 
+    justifyContent: 'center',
+    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 8, elevation: 2
+  },
+  headerTitle: { fontSize: 32, fontWeight: '900', color: Colors.primaryDark, marginBottom: 8, letterSpacing: -0.5 },
+  headerSubtitle: { fontSize: 15, color: Colors.slate600, fontWeight: '500', lineHeight: 22 },
+  
+  listContainer: { paddingHorizontal: 20, paddingBottom: 100, gap: 20 },
+  cardContainer: { 
+    width: '100%', 
+    height: 220, 
+    borderRadius: 24, 
+    overflow: 'hidden', 
+    backgroundColor: '#fff',
+    shadowColor: '#059669', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.15, shadowRadius: 20, elevation: 8 
+  },
   cardImage: { width: '100%', height: '100%', resizeMode: 'cover' },
-  gradient: { ...StyleSheet.absoluteFillObject, top: '40%' },
+  gradient: { ...StyleSheet.absoluteFillObject, top: '30%' },
+  
   content: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 20 },
-  title: { fontSize: 22, fontWeight: '900', color: 'white', marginBottom: 8, textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 4 },
-  badge: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12, alignSelf: 'flex-start', gap: 6 },
-  badgeText: { fontSize: 12, fontWeight: '800', color: Colors.primaryDark },
+  contentHeader: { marginBottom: 12 },
+  title: { fontSize: 24, fontWeight: '900', color: 'white', textShadowColor: 'rgba(0,0,0,0.6)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 6 },
+  
+  badgeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  badge: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, gap: 6 },
+  badgeText: { fontSize: 13, fontWeight: '800', color: Colors.emerald, textTransform: 'uppercase' },
+  
+  arrowBadge: { backgroundColor: 'rgba(255,255,255,0.2)', width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  
   centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   emptyContainer: { alignItems: 'center', justifyContent: 'center', paddingVertical: 80, gap: 16 },
   emptyText: { fontSize: 16, color: Colors.slate500, fontWeight: '600' }
