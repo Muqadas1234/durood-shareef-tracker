@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { Image as ImageIcon, Plus, Trash2, XCircle, ChevronLeft } from 'lucide-react';
+import { Image as ImageIcon, Plus, Trash2, XCircle, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 interface GalleryImage {
   id: string;
@@ -22,6 +22,9 @@ export default function AdminGalleryPage() {
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>('All');
+  
+  // Lightbox state
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +64,17 @@ export default function AdminGalleryPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, authLoading, router]);
+
+  useEffect(() => {
+    if (lightboxIndex !== null) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'auto';
+    }
+    return () => {
+      document.body.style.overflow = 'auto';
+    };
+  }, [lightboxIndex]);
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -123,6 +137,28 @@ export default function AdminGalleryPage() {
   const filteredImages = activeCategory === 'All'
     ? images
     : images.filter(img => img.category === activeCategory);
+
+  const openLightbox = (index: number) => {
+    setLightboxIndex(index);
+  };
+
+  const closeLightbox = () => {
+    setLightboxIndex(null);
+  };
+
+  const showNext = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (lightboxIndex !== null) {
+      setLightboxIndex((lightboxIndex + 1) % filteredImages.length);
+    }
+  };
+
+  const showPrev = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (lightboxIndex !== null) {
+      setLightboxIndex((lightboxIndex - 1 + filteredImages.length) % filteredImages.length);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#fdfaf4] font-sans">
@@ -273,8 +309,12 @@ export default function AdminGalleryPage() {
           </div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            {filteredImages.map(image => (
-              <div key={image.id} className="bg-white rounded-xl overflow-hidden shadow-sm shadow-slate-200 border border-emerald-50 group relative aspect-square">
+            {filteredImages.map((image, idx) => (
+              <div 
+                key={image.id} 
+                onClick={() => openLightbox(idx)}
+                className="bg-white rounded-xl overflow-hidden shadow-sm shadow-slate-200 border border-emerald-50 group relative aspect-square cursor-pointer"
+              >
                 {image.image_data ? (
                   <img src={image.image_data} alt={image.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
                 ) : (
@@ -289,7 +329,7 @@ export default function AdminGalleryPage() {
 
                 {/* Delete Button */}
                 <button 
-                  onClick={() => handleDelete(image.id)} 
+                  onClick={(e) => { e.stopPropagation(); handleDelete(image.id); }} 
                   className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm p-1.5 rounded-full text-red-500 hover:bg-red-500 hover:text-white transition-colors opacity-0 group-hover:opacity-100 shadow-lg"
                   title="Delete Image"
                 >
@@ -300,6 +340,64 @@ export default function AdminGalleryPage() {
           </div>
         )}
       </div>
+
+      {/* Lightbox */}
+      {lightboxIndex !== null && (
+        <div 
+          className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-sm flex items-center justify-center transition-opacity"
+          onClick={closeLightbox}
+        >
+          {/* Close Button */}
+          <button 
+            className="absolute top-6 right-6 text-white/60 hover:text-white bg-black/40 hover:bg-white/20 p-2 rounded-full transition-all z-10"
+            onClick={closeLightbox}
+          >
+            <X className="w-8 h-8" />
+          </button>
+
+          {/* Navigation */}
+          {filteredImages.length > 1 && (
+            <>
+              <button 
+                className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-white/60 hover:text-white bg-black/40 hover:bg-white/20 p-3 rounded-full transition-all z-10"
+                onClick={showPrev}
+              >
+                <ChevronLeft className="w-8 h-8" />
+              </button>
+              <button 
+                className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-white/60 hover:text-white bg-black/40 hover:bg-white/20 p-3 rounded-full transition-all z-10"
+                onClick={showNext}
+              >
+                <ChevronRight className="w-8 h-8" />
+              </button>
+            </>
+          )}
+
+          {/* Image Container */}
+          <div 
+            className="relative w-full h-full flex flex-col items-center justify-center p-4 md:p-12"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="relative max-h-[85vh] w-full flex items-center justify-center">
+              <img 
+                src={filteredImages[lightboxIndex].image_data} 
+                alt={filteredImages[lightboxIndex].title}
+                className="max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl"
+              />
+            </div>
+            
+            <div className="absolute bottom-6 left-0 right-0 text-center px-4">
+              <h3 className="text-xl font-bold text-white mb-1">{filteredImages[lightboxIndex].title}</h3>
+              {filteredImages[lightboxIndex].description && (
+                <p className="text-white/80 text-sm max-w-2xl mx-auto">{filteredImages[lightboxIndex].description}</p>
+              )}
+              <div className="mt-4 text-white/50 text-xs font-bold uppercase tracking-widest">
+                {lightboxIndex + 1} / {filteredImages.length}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

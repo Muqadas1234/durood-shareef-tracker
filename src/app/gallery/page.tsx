@@ -135,24 +135,21 @@ export default function GalleryPage() {
                 <p className="text-gray-500">Check back later for new event photos.</p>
               </div>
             ) : (
-              <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 space-y-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
                 {filteredImages.map((image, idx) => (
                   <div 
                     key={image.id} 
                     onClick={() => openLightbox(idx)}
-                    className="break-inside-avoid cursor-pointer group relative bg-white rounded-2xl overflow-hidden shadow-md shadow-slate-200 border border-slate-100 transition-all hover:shadow-xl hover:shadow-emerald-900/10 hover:-translate-y-1"
+                    className="cursor-pointer group relative bg-white rounded-xl overflow-hidden shadow-sm shadow-slate-200 border border-slate-100 transition-all hover:shadow-xl hover:shadow-emerald-900/10 aspect-square"
                   >
-                    <div className="relative w-full">
-                      <img 
-                        src={image.image_data} 
-                        alt={image.title} 
-                        className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105" 
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5">
-                        <span className="text-xs font-bold text-emerald-300 uppercase tracking-wider mb-1">{image.category}</span>
-                        <h3 className="text-lg font-bold text-white leading-tight">{image.title}</h3>
-                        {image.description && <p className="text-sm text-white/80 line-clamp-2 mt-1">{image.description}</p>}
-                      </div>
+                    <img 
+                      src={image.image_data} 
+                      alt={image.title} 
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" 
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-3">
+                      <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider mb-0.5">{image.category}</span>
+                      <h3 className="text-sm font-bold text-white leading-tight line-clamp-2">{image.title}</h3>
                     </div>
                   </div>
                 ))}
