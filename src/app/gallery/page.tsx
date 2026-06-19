@@ -82,10 +82,10 @@ export default function GalleryPage() {
   return (
     <div className="flex flex-col">
       
-      <main className="flex-1 py-12 md:py-20 px-4 md:px-8 max-w-7xl mx-auto w-full">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-5xl font-black text-[#0a3a2f] mb-4">Photo Gallery</h1>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+      <main className="flex-1 py-6 md:py-10 px-4 md:px-8 max-w-7xl mx-auto w-full">
+        <div className="text-center mb-8">
+          <h1 className="text-3xl md:text-4xl font-black text-[#0a3a2f] mb-2">Photo Gallery</h1>
+          <p className="text-base text-slate-600 max-w-2xl mx-auto">
             Explore moments and memories from our spiritual gatherings and events.
           </p>
         </div>

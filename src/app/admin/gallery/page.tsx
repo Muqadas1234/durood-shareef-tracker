@@ -203,25 +203,27 @@ export default function AdminGalleryPage() {
                   </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Image Title *</label>
-                    <input required type="text" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})}
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium"
-                      placeholder="e.g. Annual Gathering Stage" />
-                  </div>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Image Title *</label>
+                      <input required type="text" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})}
+                        className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium"
+                        placeholder="e.g. Annual Gathering" />
+                    </div>
 
-                  <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Category *</label>
-                    <input required type="text" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})}
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium"
-                      placeholder="e.g. Sehwan Events (type any category)" />
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Category *</label>
+                      <input required type="text" value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})}
+                        className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium"
+                        placeholder="e.g. Sehwan Events" />
+                    </div>
                   </div>
 
                   <div>
                     <label className="block text-sm font-bold text-gray-700 mb-1">Description (Optional)</label>
                     <textarea value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})}
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium h-24 resize-none"
+                      className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-medium h-16 resize-none"
                       placeholder="Add any extra details..." />
                   </div>
 
@@ -229,12 +231,12 @@ export default function AdminGalleryPage() {
                     <label className="block text-sm font-bold text-gray-700 mb-1">Image Upload * (Max 2MB)</label>
                     <div className="relative group">
                       <input type="file" accept="image/*" onChange={handleImageUpload} required={!formData.image_data} className="hidden" id="image-upload" />
-                      <label htmlFor="image-upload" className="flex flex-col items-center justify-center w-full h-40 bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer hover:bg-gray-100 hover:border-emerald-400 transition-all overflow-hidden group">
+                      <label htmlFor="image-upload" className="flex flex-col items-center justify-center w-full h-28 bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl cursor-pointer hover:bg-gray-100 hover:border-emerald-400 transition-all overflow-hidden group">
                         {formData.image_data ? (
                           <img src={formData.image_data} alt="Preview" className="w-full h-full object-cover" />
                         ) : (
                           <div className="flex flex-col items-center text-gray-400 group-hover:text-emerald-500 transition-colors">
-                            <ImageIcon className="w-10 h-10 mb-2" />
+                            <ImageIcon className="w-8 h-8 mb-1" />
                             <span className="font-semibold text-sm">Click to browse image</span>
                           </div>
                         )}
@@ -242,8 +244,8 @@ export default function AdminGalleryPage() {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-gray-100">
-                    <button type="submit" className="w-full py-4 bg-emerald-600 text-white rounded-xl font-bold text-lg hover:bg-emerald-700 shadow-lg shadow-emerald-200 hover:shadow-xl transition-all">
+                  <div className="pt-2">
+                    <button type="submit" className="w-full py-3 bg-emerald-600 text-white rounded-xl font-bold text-lg hover:bg-emerald-700 shadow-md shadow-emerald-200 hover:shadow-lg transition-all">
                       Upload Image
                     </button>
                   </div>
