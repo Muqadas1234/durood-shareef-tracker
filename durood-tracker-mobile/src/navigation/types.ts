@@ -17,7 +17,6 @@ export type RootStackParamList = {
   AdminEvents: undefined;
   AdminGallery: undefined;
   About: undefined;
-  GalleryImages: { category: string };
 };
 
 export type MainTabParamList = {
