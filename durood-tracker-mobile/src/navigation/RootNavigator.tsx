@@ -15,6 +15,7 @@ import { EventDetailsScreen } from '@/screens/EventDetailsScreen';
 import { NotificationsScreen } from '@/screens/NotificationsScreen';
 import { AdminEventsScreen } from '@/screens/AdminEventsScreen';
 import { AboutScreen } from '@/screens/AboutScreen';
+import { GalleryImagesScreen } from '@/screens/GalleryImagesScreen';
 import { Colors } from '@/constants/colors';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -59,6 +60,11 @@ export function RootNavigator() {
       <Stack.Screen
         name="About"
         component={AboutScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="GalleryImages"
+        component={GalleryImagesScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

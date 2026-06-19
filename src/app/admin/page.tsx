@@ -173,9 +173,14 @@ export default function AdminDataPage() {
             </h1>
             <p className="text-sm text-slate-500 font-semibold mt-1">Manage global recitation entries and track system health.</p>
           </div>
-          <Link href="/admin/events" className="flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all">
-            Event Management →
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link href="/admin/gallery" className="flex items-center justify-center gap-2 px-4 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-xl shadow-sm transition-all border border-emerald-200">
+              Gallery Management →
+            </Link>
+            <Link href="/admin/events" className="flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md transition-all">
+              Event Management →
+            </Link>
+          </div>
         </div>
       </div>
 

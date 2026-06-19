@@ -28,10 +28,11 @@ export default function Navbar() {
   }, []);
 
   const links = [
-    { name: t('nav_home'), href: '/' },
-    { name: t('nav_dashboard'), href: '/dashboard' },
-    { name: t('nav_events'), href: '/events' },
-    { name: t('nav_about'), href: '/about' },
+    { name: t('nav_home') || 'Home', href: '/' },
+    { name: t('nav_dashboard') || 'Dashboard', href: '/dashboard' },
+    { name: t('nav_events') || 'Events', href: '/events' },
+    { name: 'Gallery', href: '/gallery' },
+    { name: t('nav_about') || 'About Us', href: '/about' },
   ];
 
   const isActive = (href: string) => {

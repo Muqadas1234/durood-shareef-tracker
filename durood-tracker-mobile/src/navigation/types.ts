@@ -16,6 +16,7 @@ export type RootStackParamList = {
   EventDetails: { id: string };
   AdminEvents: undefined;
   About: undefined;
+  GalleryImages: { category: string };
 };
 
 export type MainTabParamList = {
@@ -27,6 +28,7 @@ export type MainTabParamList = {
   Feed: undefined;
   Notifications: undefined;
   Profile: undefined;
+  GalleryCategories: undefined;
 };
 
 export type RootStackScreenProps<T extends keyof RootStackParamList> = NativeStackScreenProps<

@@ -12,6 +12,7 @@ import { LiveFeedScreen } from '@/screens/LiveFeedScreen';
 import { ProfileScreen } from '@/screens/ProfileScreen';
 import { EventsScreen } from '@/screens/EventsScreen';
 import { NotificationsScreen } from '@/screens/NotificationsScreen';
+import { GalleryCategoriesScreen } from '@/screens/GalleryCategoriesScreen';
 import { useAuthStore } from '@/store/authStore';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -124,6 +125,14 @@ export function MainTabNavigator() {
             }
           },
         })}
+      />
+      <Tab.Screen
+        name="GalleryCategories"
+        component={GalleryCategoriesScreen as any}
+        options={{
+          tabBarLabel: 'Gallery',
+          tabBarIcon: ({ color, size }) => <Ionicons name="images" size={size} color={color} />,
+        }}
       />
       <Tab.Screen
         name="Profile"
