@@ -82,7 +82,7 @@ export function GalleryImagesScreen() {
 
   return (
     <LinearGradient colors={[Colors.background, '#f5f0e8', Colors.background]} style={styles.container}>
-      <View style={{ paddingTop: insets.top, paddingHorizontal: 16, paddingBottom: 16, flexDirection: 'row', alignItems: 'center' }}>
+      <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: 16, flexDirection: 'row', alignItems: 'center' }}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={{ padding: 8, marginLeft: -8, marginRight: 8 }}>
           <Ionicons name="arrow-back" size={24} color={Colors.emerald} />
         </TouchableOpacity>

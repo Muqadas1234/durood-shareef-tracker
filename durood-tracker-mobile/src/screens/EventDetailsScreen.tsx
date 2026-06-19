@@ -8,7 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEventDetails } from '@/hooks/useEvents';
 import { Colors } from '@/constants/colors';
 import { API_BASE_URL } from '@/constants/config';
@@ -34,6 +34,7 @@ export function EventDetailsScreen() {
   const { id } = route.params;
   const { data: event, isLoading } = useEventDetails(id);
   const { tDynamic } = useLanguage();
+  const insets = useSafeAreaInsets();
 
   // Attendance States
   const [hasAttended, setHasAttended] = useState(false);
@@ -135,14 +136,14 @@ export function EventDetailsScreen() {
   return (
     <View style={styles.container}>
       {/* Floating back + share buttons */}
-      <SafeAreaView style={styles.floatingHeader} edges={['top']}>
+      <View style={[styles.floatingHeader, { paddingTop: insets.top + 16 }]}>
         <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={22} color={Colors.primaryDark} />
         </TouchableOpacity>
         <TouchableOpacity style={styles.iconBtn} onPress={handleShare}>
           <Ionicons name="share-outline" size={22} color={Colors.primaryDark} />
         </TouchableOpacity>
-      </SafeAreaView>
+      </View>
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
