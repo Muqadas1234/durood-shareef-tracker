@@ -133,6 +133,15 @@ export function MainTabNavigator() {
           tabBarLabel: 'Gallery',
           tabBarIcon: ({ color, size }) => <Ionicons name="images" size={size} color={color} />,
         }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            const isAuthenticated = useAuthStore.getState().isAuthenticated;
+            if (!isAuthenticated) {
+              e.preventDefault();
+              (navigation as any).navigate('Login');
+            }
+          },
+        })}
       />
       <Tab.Screen
         name="Profile"

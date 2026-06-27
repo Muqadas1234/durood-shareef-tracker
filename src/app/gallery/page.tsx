@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { Image as ImageIcon, XCircle, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { useRouter } from 'next/navigation';
 
 interface GalleryImage {
   id: string;
@@ -13,10 +15,20 @@ interface GalleryImage {
 }
 
 export default function GalleryPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [loading, setLoading] = useState(true);
+  
+  // Protect route
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, authLoading, router]);
   
   // Lightbox state
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
