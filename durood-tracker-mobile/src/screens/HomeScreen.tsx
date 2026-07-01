@@ -168,7 +168,7 @@ export function HomeScreen() {
           
           <Text style={styles.orgName}>ANJUMAN GHULAMAN-E-QALANDAR</Text>
           
-          <Text style={styles.heroTitle}>Global Durood Sharif Recitations</Text>
+          <Text style={styles.heroTitle}>Anjuman Ghulaman-e-Qalandar</Text>
           <Text style={styles.heroSubtitle}>
             A collaborative platform to log, track, and celebrate the recitation of Durood Sharif worldwide. Join the live spiritual connection.
           </Text>

@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Global Durood Sharif Tracker — Real-Time Devotional Dashboard",
+  title: "Anjuman Ghulaman-e-Qalandar — Real-Time Devotional Dashboard",
   description: "Log, track, and visualize Durood Sharif recitations worldwide in real-time. Join a global community of spiritual devotion with country-wise charts, city leaderboards, and interactive analytics. Presented by Anjuman Ghulaman-e-Qalandar.",
   keywords: ["Durood Sharif", "Durood Tracker", "Salawat Tracker", "Islamic Tracker", "Islamic Analytics", "Realtime Durood", "Spiritual Dashboard", "Anjuman Ghulaman-e-Qalandar"],
 };

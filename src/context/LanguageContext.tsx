@@ -27,7 +27,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Home Page
     org_name: 'Anjuman Ghulaman-e-Qalandar',
     home_hero_badge: 'Anjuman Ghulaman-e-Qalandar — Global Durood Recitations',
-    home_hero_title: 'Global Durood Sharif Recitations',
+    home_hero_title: 'Anjuman Ghulaman-e-Qalandar',
     home_hero_subtitle: 'A collaborative platform to log, track, and celebrate the recitation of Durood Sharif worldwide. Join the live spiritual connection.',
     audio_player_title: 'Spiritual Audio Recitations',
     audio_player_desc: 'Listen to beautiful, atmospheric recitations of Durood Sharif to elevate your devotion.',
@@ -139,7 +139,7 @@ const translations: Record<Language, Record<string, string>> = {
     events_check_back: 'There are no published events at the moment. Check back later!',
     view_all: 'View All',
     footer_presented_by: 'Presented by Anjuman Ghulaman-e-Qalandar',
-    footer_copyright: 'Global Durood Sharif Tracker. All rights reserved.'
+    footer_copyright: 'Anjuman Ghulaman-e-Qalandar. All rights reserved.'
   },
   ur: {
     // Navbar

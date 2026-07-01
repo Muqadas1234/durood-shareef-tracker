@@ -31,7 +31,7 @@ export default function Footer() {
               </div>
               <div>
                 <h3 className="text-[#0a3a2f] font-extrabold text-xs tracking-tight">
-                  Global Durood Tracker
+                  Anjuman Ghulaman-e-Qalandar
                 </h3>
                 <p className="text-[9px] text-emerald-800 font-bold uppercase tracking-wider">
                   Anjuman Ghulaman-e-Qalandar

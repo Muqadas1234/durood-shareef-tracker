@@ -85,7 +85,7 @@ export function SignupScreen() {
       <ScrollView contentContainerStyle={styles.scrollContainer} keyboardShouldPersistTaps="handled">
         <View style={styles.headerContainer}>
           <Text style={styles.title}>{t('signup_title', 'Create Account')}</Text>
-          <Text style={styles.subtitle}>{t('signup_subtitle', 'Join the global Durood tracking community today')}</Text>
+          <Text style={styles.subtitle}>{t('signup_subtitle', 'Join the Anjuman Ghulaman-e-Qalandar community today')}</Text>
         </View>
 
         <GlassCard>

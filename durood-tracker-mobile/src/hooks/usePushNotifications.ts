@@ -32,7 +32,7 @@ export const usePushNotifications = (): PushNotificationState => {
     Pushy.setNotificationListener(async (data: any) => {
       console.log('Received notification in foreground:', data);
       
-      const title = data.title || '📿 Global Durood Tracker';
+      const title = data.title || '📿 Anjuman Ghulaman-e-Qalandar';
       const message = data.message || '';
       
       // Present a local notification on the screen with sound

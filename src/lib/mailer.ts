@@ -93,7 +93,7 @@ const EMAIL_TEMPLATE_LAYOUT = (title: string, contentHtml: string) => `
 <body>
   <div class="container">
     <div class="header">
-      <h1>Global Durood Tracker</h1>
+      <h1>Anjuman Ghulaman-e-Qalandar</h1>
     </div>
     <div class="body">
       ${contentHtml}
@@ -117,7 +117,7 @@ export async function sendVerificationEmail(
 ): Promise<boolean> {
   const content = `
     <h2>Assalamu Alaikum ${fullName},</h2>
-    <p>Thank you for registering on the **Global Durood Tracker**. To complete your signup and verify your email address, please use the following 6-digit verification code:</p>
+    <p>Thank you for registering on the **Anjuman Ghulaman-e-Qalandar**. To complete your signup and verify your email address, please use the following 6-digit verification code:</p>
     <div class="code-container">
       <p class="code">${code}</p>
     </div>
@@ -128,9 +128,9 @@ export async function sendVerificationEmail(
 
   try {
     await transporter.sendMail({
-      from: `"Global Durood Tracker" <${SMTP_USER}>`,
+      from: `"Anjuman Ghulaman-e-Qalandar" <${SMTP_USER}>`,
       to: toEmail,
-      subject: 'Email Verification Code - Global Durood Tracker',
+      subject: 'Email Verification Code - Anjuman Ghulaman-e-Qalandar',
       html: EMAIL_TEMPLATE_LAYOUT('Verify Your Email', content),
     });
     return true;
@@ -149,7 +149,7 @@ export async function sendWelcomeEmail(
 ): Promise<boolean> {
   const content = `
     <h2>Assalamu Alaikum ${fullName},</h2>
-    <p>Welcome to the **Global Durood Tracker** community! Your email address has been successfully verified.</p>
+    <p>Welcome to the **Anjuman Ghulaman-e-Qalandar** community! Your email address has been successfully verified.</p>
     <p>You can now log in to your account, track your daily recitations, submit counts from your mobile or web app, and view global leaderboards.</p>
     <p>May Allah accept your recitations and shower His endless blessings upon you and your family.</p>
     <br/>
@@ -158,9 +158,9 @@ export async function sendWelcomeEmail(
 
   try {
     await transporter.sendMail({
-      from: `"Global Durood Tracker" <${SMTP_USER}>`,
+      from: `"Anjuman Ghulaman-e-Qalandar" <${SMTP_USER}>`,
       to: toEmail,
-      subject: 'Welcome to Global Durood Tracker!',
+      subject: 'Welcome to Anjuman Ghulaman-e-Qalandar!',
       html: EMAIL_TEMPLATE_LAYOUT('Welcome!', content),
     });
     return true;
@@ -180,7 +180,7 @@ export async function sendResetPasswordEmail(
 ): Promise<boolean> {
   const content = `
     <h2>Assalamu Alaikum ${fullName},</h2>
-    <p>We received a request to reset the password for your **Global Durood Tracker** account. Please use the following 6-digit security code to verify your identity:</p>
+    <p>We received a request to reset the password for your **Anjuman Ghulaman-e-Qalandar** account. Please use the following 6-digit security code to verify your identity:</p>
     <div class="code-container">
       <p class="code">${code}</p>
     </div>
@@ -191,9 +191,9 @@ export async function sendResetPasswordEmail(
 
   try {
     await transporter.sendMail({
-      from: `"Global Durood Tracker" <${SMTP_USER}>`,
+      from: `"Anjuman Ghulaman-e-Qalandar" <${SMTP_USER}>`,
       to: toEmail,
-      subject: 'Password Reset Request - Global Durood Tracker',
+      subject: 'Password Reset Request - Anjuman Ghulaman-e-Qalandar',
       html: EMAIL_TEMPLATE_LAYOUT('Reset Your Password', content),
     });
     return true;
@@ -212,7 +212,7 @@ export async function sendPasswordChangedEmail(
 ): Promise<boolean> {
   const content = `
     <h2>Assalamu Alaikum ${fullName},</h2>
-    <p>This is a security notification to confirm that the password for your **Global Durood Tracker** account was recently changed.</p>
+    <p>This is a security notification to confirm that the password for your **Anjuman Ghulaman-e-Qalandar** account was recently changed.</p>
     <p>If you made this change, no further action is required.</p>
     <p>**If you did not change your password**, please contact our administration immediately to secure your account.</p>
     <br/>
@@ -221,7 +221,7 @@ export async function sendPasswordChangedEmail(
 
   try {
     await transporter.sendMail({
-      from: `"Global Durood Tracker" <${SMTP_USER}>`,
+      from: `"Anjuman Ghulaman-e-Qalandar" <${SMTP_USER}>`,
       to: toEmail,
       subject: 'Security Alert: Password Changed',
       html: EMAIL_TEMPLATE_LAYOUT('Password Changed', content),

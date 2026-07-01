@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       
       s2_title: '2. Use & Public Display of Information',
       s2_items: [
-        'Global Counter Integrity: Summing total global Durood Sharif recitations dynamically.',
+        'Anjuman Ghulaman-e-Qalandar Counter Integrity: Summing total global Durood Sharif recitations dynamically.',
         'Public Leaderboard: Showing top display names, cities, and countries to inspire others.',
         'Zero Commercial Sharing: We never sell or lease user emails/data to advertisers.',
         'Service Messages: Sending password recovery links and critical updates.'
