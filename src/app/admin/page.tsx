@@ -174,8 +174,8 @@ export default function AdminDataPage() {
             <p className="text-sm text-slate-500 font-semibold mt-1">Manage global recitation entries and track system health.</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
-            <Link href="/admin/pending" className="flex items-center justify-center gap-2 px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold rounded-xl shadow-sm transition-all border border-amber-200">
-              Pending Approvals →
+            <Link href="/admin/users" className="flex items-center justify-center gap-2 px-4 py-2 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold rounded-xl shadow-sm transition-all border border-amber-200">
+              Manage Users →
             </Link>
             <Link href="/admin/gallery" className="flex items-center justify-center gap-2 px-4 py-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold rounded-xl shadow-sm transition-all border border-emerald-200">
               Gallery Management →

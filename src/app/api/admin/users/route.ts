@@ -25,16 +25,16 @@ export async function GET(request: Request) {
     }
 
     const query = `
-      SELECT id, email, full_name, created_at
+      SELECT id, email, full_name, created_at, is_approved
       FROM public.users
-      WHERE is_approved = FALSE AND is_verified = TRUE
-      ORDER BY created_at ASC
+      WHERE is_verified = TRUE
+      ORDER BY created_at DESC
     `;
     const result = await pool.query(query);
 
     return NextResponse.json({
       success: true,
-      pendingUsers: result.rows
+      users: result.rows
     });
   } catch (error) {
     console.error('Error fetching pending users:', error);
