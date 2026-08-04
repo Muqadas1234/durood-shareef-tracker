@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionFromRequest, SessionPayload } from './auth-helpers';
+import { pool } from '@/lib/db';
 
 export type AuthenticatedHandler = (
   request: Request,
@@ -18,8 +19,31 @@ async function resolveParams(context: { params?: Record<string, string> | Promis
 }
 
 /**
- * Route guard wrapper requiring a valid user session.
- * Rejects with 401 Unauthorized if not logged in.
+ * Helper: check if a user is still approved in the database.
+ */
+async function checkIsApproved(userId: string): Promise<boolean> {
+  try {
+    const res = await pool.query('SELECT is_approved FROM public.users WHERE id = $1', [userId]);
+    if (res.rows.length === 0) return false;
+    return res.rows[0].is_approved === true;
+  } catch (err) {
+    console.error('Error checking is_approved:', err);
+    return false; // Fail safe
+  }
+}
+
+function buildRevokedResponse() {
+  const response = NextResponse.json(
+    { success: false, error: 'Unauthorized: Your account access has been revoked.' },
+    { status: 401 }
+  );
+  response.cookies.delete('session');
+  return response;
+}
+
+/**
+ * Route guard wrapper requiring a valid user session and approved status.
+ * Rejects with 401 Unauthorized if not logged in or revoked.
  */
 export function withLoginRequired(handler: AuthenticatedHandler) {
   return async (request: Request, context: { params?: Record<string, string> | Promise<Record<string, string>> } | undefined) => {
@@ -30,14 +54,20 @@ export function withLoginRequired(handler: AuthenticatedHandler) {
         { status: 401 }
       );
     }
+    
+    const isApproved = await checkIsApproved(user.userId);
+    if (!isApproved) {
+      return buildRevokedResponse();
+    }
+
     const params = await resolveParams(context);
     return handler(request, { params, user });
   };
 }
 
 /**
- * Route guard wrapper requiring a valid token via header or cookie.
- * Rejects with 401 Unauthorized if token is missing or expired.
+ * Route guard wrapper requiring a valid token via header or cookie and approved status.
+ * Rejects with 401 Unauthorized if token is missing, expired, or user is revoked.
  */
 export function withApiLoginRequired(handler: AuthenticatedHandler) {
   return async (request: Request, context: { params?: Record<string, string> | Promise<Record<string, string>> } | undefined) => {
@@ -48,6 +78,12 @@ export function withApiLoginRequired(handler: AuthenticatedHandler) {
         { status: 401 }
       );
     }
+    
+    const isApproved = await checkIsApproved(user.userId);
+    if (!isApproved) {
+      return buildRevokedResponse();
+    }
+
     const params = await resolveParams(context);
     return handler(request, { params, user });
   };
@@ -55,7 +91,7 @@ export function withApiLoginRequired(handler: AuthenticatedHandler) {
 
 /**
  * Route guard wrapper requiring administrative permissions.
- * Rejects with 401 if unauthenticated, and 403 if authenticated but not an admin.
+ * Rejects with 401 if unauthenticated, 403 if authenticated but not an admin.
  */
 export function withAdminLoginRequired(handler: AuthenticatedHandler) {
   return async (request: Request, context: { params?: Record<string, string> | Promise<Record<string, string>> } | undefined) => {
@@ -72,6 +108,12 @@ export function withAdminLoginRequired(handler: AuthenticatedHandler) {
         { status: 403 }
       );
     }
+    
+    const isApproved = await checkIsApproved(user.userId);
+    if (!isApproved) {
+      return buildRevokedResponse();
+    }
+
     const params = await resolveParams(context);
     return handler(request, { params, user });
   };

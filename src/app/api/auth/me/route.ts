@@ -10,11 +10,18 @@ async function meHandler(
   try {
     const { userId } = context.user;
 
-    const selectQuery = 'SELECT id, email, full_name, student_id, phone, is_admin, created_at, last_login FROM public.users WHERE id = $1';
+    const selectQuery = 'SELECT id, email, full_name, student_id, phone, is_admin, is_approved, created_at, last_login FROM public.users WHERE id = $1';
     const result = await pool.query(selectQuery, [userId]);
 
     if (result.rows.length === 0) {
       return NextResponse.json({ success: false, error: 'User account not found' }, { status: 404 });
+    }
+
+    if (result.rows[0].is_approved === false) {
+      // User access has been revoked. Clear their session cookie.
+      const response = NextResponse.json({ success: false, error: 'Your access has been revoked.' }, { status: 401 });
+      response.cookies.delete('session');
+      return response;
     }
 
     return NextResponse.json({
