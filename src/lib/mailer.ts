@@ -274,3 +274,31 @@ export async function sendSupportEmail(
   }
 }
 
+/**
+ * Sends an email when the admin approves the user account
+ */
+export async function sendApprovalEmail(
+  toEmail: string,
+  fullName: string
+): Promise<boolean> {
+  const content = `
+    <h2>Assalamu Alaikum ${fullName},</h2>
+    <p>Good news! Your account on the **Anjuman Ghulaman-e-Qalandar** platform has been **approved** by the administration.</p>
+    <p>You now have full access to log in, track your daily Durood-o-Salam recitations, and view the community gallery and events.</p>
+    <br/>
+    <p>JazakAllah Khair,<br/>Anjuman Ghulamane Qalandar Team</p>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from: `"Anjuman Ghulaman-e-Qalandar" <${SMTP_USER}>`,
+      to: toEmail,
+      subject: 'Account Approved - Anjuman Ghulaman-e-Qalandar',
+      html: EMAIL_TEMPLATE_LAYOUT('Account Approved!', content),
+    });
+    return true;
+  } catch (err) {
+    console.error('SMTP approval email error:', err);
+    return false;
+  }
+}

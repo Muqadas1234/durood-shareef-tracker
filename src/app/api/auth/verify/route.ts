@@ -66,7 +66,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Email verified successfully! You can now log in.'
+      message: 'Email verified successfully! Your account is now pending admin approval. You will receive an email once approved.'
     });
 
   } catch (err: unknown) {

@@ -55,8 +55,13 @@ export function LoginScreen() {
             { text: t('verify_now', 'Verify Now'), onPress: () => navigation.replace('Verify', { email: email.trim().toLowerCase() }) }
           ]
         );
+      } else if (err.message && err.message.toLowerCase().includes('pending admin approval')) {
+        Alert.alert(
+          t('approval_pending', 'Pending Approval'),
+          err.message
+        );
       } else {
-        Alert.alert(t('error_network', 'Network Error'), err.message || t('error_failed_to_login', 'Failed to log in. Please check your connection.'));
+        Alert.alert(t('error_network', 'Login Failed'), err.message || t('error_failed_to_login', 'Failed to log in. Please check your connection.'));
       }
     } finally {
       setLoading(false);

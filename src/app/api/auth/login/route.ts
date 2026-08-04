@@ -29,7 +29,7 @@ export async function POST(request: Request) {
       }
 
       // Find user
-      const selectQuery = 'SELECT id, email, full_name, is_active, is_admin FROM public.users WHERE email = $1';
+      const selectQuery = 'SELECT id, email, full_name, is_active, is_admin, is_approved FROM public.users WHERE email = $1';
       const selectResult = await pool.query(selectQuery, [googleEmail]);
       
       let user;
@@ -37,14 +37,22 @@ export async function POST(request: Request) {
       if (selectResult.rows.length === 0) {
         // Auto-register google user
         const insertQuery = `
-          INSERT INTO public.users (email, full_name, is_verified, is_active)
-          VALUES ($1, $2, TRUE, TRUE)
-          RETURNING id, email, full_name, is_admin;
+          INSERT INTO public.users (email, full_name, is_verified, is_active, is_approved)
+          VALUES ($1, $2, TRUE, TRUE, FALSE)
+          RETURNING id, email, full_name, is_admin, is_approved;
         `;
         const insertResult = await pool.query(insertQuery, [googleEmail, googleName]);
         user = insertResult.rows[0];
       } else {
         user = selectResult.rows[0];
+      }
+
+      // Check if approved by admin
+      if (!user.is_approved && user.email !== 'anjumanghulamaneqalandar@gmail.com') {
+        return NextResponse.json(
+          { success: false, error: 'Your account is pending admin approval. Please wait for an email confirmation.' },
+          { status: 403 }
+        );
       }
 
       // Check if user account is deactivated
@@ -100,7 +108,7 @@ export async function POST(request: Request) {
 
     // Fetch user details
     const selectQuery = `
-      SELECT id, email, password_hash, password_salt, full_name, is_verified, is_active, is_admin 
+      SELECT id, email, password_hash, password_salt, full_name, is_verified, is_active, is_admin, is_approved 
       FROM public.users 
       WHERE email = $1
     `;
@@ -130,6 +138,14 @@ export async function POST(request: Request) {
     if (!dbUser.is_verified) {
       return NextResponse.json(
         { success: false, error: 'Email address is not verified. Please verify your email first.', requiresVerification: true },
+        { status: 403 }
+      );
+    }
+
+    // Check if approved by admin
+    if (!dbUser.is_approved && dbUser.email !== 'anjumanghulamaneqalandar@gmail.com') {
+      return NextResponse.json(
+        { success: false, error: 'Your account is pending admin approval. Please wait for an email confirmation.' },
         { status: 403 }
       );
     }
