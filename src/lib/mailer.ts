@@ -150,8 +150,8 @@ export async function sendWelcomeEmail(
   const content = `
     <h2>Assalamu Alaikum ${fullName},</h2>
     <p>Welcome to the **Anjuman Ghulaman-e-Qalandar** community! Your email address has been successfully verified.</p>
-    <p>You can now log in to your account, track your daily recitations, submit counts from your mobile or web app, and view global leaderboards.</p>
-    <p>May Allah accept your recitations and shower His endless blessings upon you and your family.</p>
+    <p>Your account is currently **pending admin approval**. You will receive another email as soon as the administration approves your account.</p>
+    <p>Once approved, you will be able to log in to your account, track your daily recitations, submit counts from your mobile or web app, and view global leaderboards.</p>
     <br/>
     <p>JazakAllah Khair,<br/>Anjuman Ghulamane Qalandar Team</p>
   `;
