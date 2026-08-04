@@ -16,7 +16,7 @@ export async function POST(
     if (authHeader && authHeader.startsWith('Bearer ')) {
       token = authHeader.substring(7);
     } else {
-      const cookieStore = cookies();
+      const cookieStore = await cookies();
       token = cookieStore.get('session')?.value || '';
     }
 
