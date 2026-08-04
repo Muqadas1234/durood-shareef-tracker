@@ -47,9 +47,7 @@ export async function DELETE(
       return NextResponse.json({ success: false, error: 'Cannot delete an admin user' }, { status: 403 });
     }
 
-    // Delete the user completely (cascading deletes will handle recitations if foreign keys are set properly, 
-    // but if not, let's delete recitations first to avoid constraint errors)
-    await pool.query('DELETE FROM public.recitations WHERE user_id = $1', [userId]);
+    // Delete the user completely
     await pool.query('DELETE FROM public.users WHERE id = $1', [userId]);
 
     return NextResponse.json({
