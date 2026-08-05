@@ -54,7 +54,7 @@ export default function Navbar() {
                 <Sparkles className="h-5 w-5 dot-pulse" />
               </div>
               <span className="text-base font-bold tracking-tight text-[#0a3a2f]">
-                Durood <span className="text-emerald-700 font-normal">Tracker</span>
+                Anjuman Ghulaman-e-<span className="text-emerald-700 font-normal">Qalandar</span>
               </span>
             </Link>
           </div>
@@ -123,7 +123,7 @@ export default function Navbar() {
                         </div>
                         <div className="min-w-0">
                           <p className="text-sm font-bold text-[#0a3a2f] truncate">{user.fullName}</p>
-                          <p className="text-[10px] text-slate-500 font-semibold">Durood Tracker</p>
+                          <p className="text-[10px] text-slate-500 font-semibold">Anjuman Ghulaman-e-Qalandar</p>
                         </div>
                       </div>
                     </div>
