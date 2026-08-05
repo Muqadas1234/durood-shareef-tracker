@@ -264,6 +264,19 @@ export function ProfileScreen() {
             <View style={styles.groupContainer}>
               <TouchableOpacity 
                 style={styles.row} 
+                onPress={() => navigation.navigate('AdminUsers')}
+              >
+                <View style={[styles.iconBox, { backgroundColor: '#0284c7' }]}>
+                  <Ionicons name="people" size={18} color={Colors.white} />
+                </View>
+                <Text style={styles.rowLabel}>Manage Users</Text>
+                <Ionicons name="chevron-forward" size={20} color={Colors.slate300} />
+              </TouchableOpacity>
+
+              <View style={styles.divider} />
+
+              <TouchableOpacity 
+                style={styles.row} 
                 onPress={() => navigation.navigate('AdminData')}
               >
                 <View style={[styles.iconBox, { backgroundColor: '#8b5cf6' }]}>

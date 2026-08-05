@@ -12,6 +12,7 @@ export type RootStackParamList = {
   ResetPassword: { email: string };
   MainTabs: undefined;
   AdminData: undefined;
+  AdminUsers: undefined;
   Events: undefined;
   EventDetails: { id: string };
   AdminEvents: undefined;
