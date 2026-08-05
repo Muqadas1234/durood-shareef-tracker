@@ -40,7 +40,8 @@ function resolveApiBaseUrl(): string {
   }
 
   if (__DEV__) {
-    return getDevApiBaseUrl();
+    // Use the live backend for local testing to avoid network errors if localhost:3000 isn't running
+    return 'https://durood-shareef-tracker.vercel.app';
   }
 
   return 'https://durood-shareef-tracker.vercel.app';
