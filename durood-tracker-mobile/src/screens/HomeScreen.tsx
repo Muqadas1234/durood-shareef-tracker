@@ -166,9 +166,10 @@ export function HomeScreen() {
             اَللّٰهُمَّ صَلِّ عَلٰى سَیِّدِنَا مُحَمَّدِنِ النَّبِیِّ الْاُمِّیِّ وَعَلٰى اٰلِهٖ وَاَصْحَابِهٖ وَبَارِكْ وَسَلِّمْ
           </Text>
           
-          <Text style={styles.orgName}>ANJUMAN GHULAMAN-E-QALANDAR</Text>
-          
-          <Text style={styles.heroTitle}>Anjuman Ghulaman-e-Qalandar</Text>
+          <Image 
+            source={require('../../assets/images/logo.png')} 
+            style={{ width: 150, height: 150, resizeMode: 'contain', marginBottom: 12, marginTop: 12 }} 
+          />
           <Text style={styles.heroSubtitle}>
             A collaborative platform to log, track, and celebrate the recitation of Durood Sharif worldwide. Join the live spiritual connection.
           </Text>

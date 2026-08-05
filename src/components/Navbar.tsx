@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Sparkles, Menu, X, Plus, LogOut, User, Mail, Shield, Globe, ChevronDown } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
@@ -50,7 +51,7 @@ export default function Navbar() {
           {/* Logo */}
           <div className="flex items-center">
             <Link href="/" className="flex items-center gap-2">
-              {/* Add your logo image here */}
+              <Image src="/logo.png" alt="Anjuman Ghulaman-e-Qalandar" width={240} height={60} className="h-12 w-auto" priority />
             </Link>
           </div>
 
