@@ -50,9 +50,7 @@ export default function Navbar() {
           {/* Logo */}
           <div className="flex items-center">
             <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-700">
-                <Sparkles className="h-5 w-5 dot-pulse" />
-              </div>
+              {/* Add your logo image here */}
             </Link>
           </div>
 
