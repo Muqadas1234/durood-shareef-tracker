@@ -62,7 +62,7 @@ export function HomeScreen() {
 
   const fetchUnreadCount = async () => {
     try {
-      const res = await apiFetch<{ success: boolean; unreadCount: number }>('/notifications');
+      const res = await apiFetch<{ success: boolean; unreadCount: number }>('/api/notifications');
       if (res.success) {
         setUnreadCount(res.unreadCount || 0);
       }
