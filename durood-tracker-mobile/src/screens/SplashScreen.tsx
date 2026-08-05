@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import * as SplashScreenExpo from 'expo-splash-screen';
@@ -49,9 +49,11 @@ export function SplashScreen({ navigation }: RootStackScreenProps<'Splash'>) {
     <LinearGradient colors={[Colors.primaryDark, '#0d5c47', Colors.emerald]} style={styles.container}>
       <Animated.View style={[styles.content, { opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
         <Text style={styles.bismillah}>بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</Text>
-        <View style={styles.iconCircle}>
-          <Text style={styles.iconText}>ﷺ</Text>
-        </View>
+        <Animated.Image 
+          source={require('../../assets/images/logo2.png')} 
+          style={[styles.logoImage, { transform: [{ scale: scaleAnim }] }]} 
+          resizeMode="contain"
+        />
         <Text style={styles.title}>{t('app_name')}</Text>
         <Text style={styles.tagline}>{t('splash_tagline')}</Text>
         <Text style={styles.org}>{t('org_name')}</Text>
@@ -75,20 +77,10 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.8)',
     marginBottom: 32,
   },
-  iconCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  logoImage: {
+    width: 140,
+    height: 140,
     marginBottom: 24,
-    borderWidth: 2,
-    borderColor: 'rgba(251,191,36,0.4)',
-  },
-  iconText: {
-    fontSize: 32,
-    color: Colors.goldLight,
   },
   title: {
     fontSize: 26,
