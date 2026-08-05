@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert, FlatList, ActivityIndicator, TextInput } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +8,7 @@ import { useAuthStore } from '@/store/authStore';
 import { API_BASE_URL } from '@/constants/config';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useTranslation } from 'react-i18next';
 
 interface User {
   id: string;
@@ -17,33 +18,23 @@ interface User {
   created_at: string;
 }
 
+type TabType = 'pending' | 'approved';
+
 export function AdminUsersScreen() {
+  const { t } = useTranslation();
   const token = useAuthStore((s) => s.token);
   const baseUrl = API_BASE_URL.replace(/\/$/, '');
   const navigation = useNavigation();
 
   const [users, setUsers] = useState<User[]>([]);
-  const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<TabType>('pending');
 
   useEffect(() => {
     fetchUsers();
   }, []);
-
-  useEffect(() => {
-    if (searchQuery.trim() === '') {
-      setFilteredUsers(users);
-    } else {
-      const lowerQuery = searchQuery.toLowerCase();
-      setFilteredUsers(
-        users.filter(
-          u => u.full_name?.toLowerCase().includes(lowerQuery) || u.email?.toLowerCase().includes(lowerQuery)
-        )
-      );
-    }
-  }, [searchQuery, users]);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -55,10 +46,10 @@ export function AdminUsersScreen() {
       if (data.success && data.users) {
         setUsers(data.users);
       } else {
-        Alert.alert('Error', data.error || 'Failed to load users');
+        Alert.alert(t('error', 'Error'), data.error || 'Failed to load users');
       }
     } catch (err) {
-      Alert.alert('Error', 'Connection error while fetching users');
+      Alert.alert(t('error', 'Error'), 'Connection error while fetching users');
     } finally {
       setLoading(false);
     }
@@ -75,10 +66,10 @@ export function AdminUsersScreen() {
       if (data.success) {
         setUsers(prev => prev.map(u => u.id === id ? { ...u, is_approved: true } : u));
       } else {
-        Alert.alert('Error', data.error || 'Failed to approve user');
+        Alert.alert(t('error', 'Error'), data.error || 'Failed to approve user');
       }
     } catch (err) {
-      Alert.alert('Error', 'Network error');
+      Alert.alert(t('error', 'Error'), 'Network error');
     } finally {
       setActionLoadingId(null);
     }
@@ -95,10 +86,10 @@ export function AdminUsersScreen() {
       if (data.success) {
         setUsers(prev => prev.map(u => u.id === id ? { ...u, is_approved: false } : u));
       } else {
-        Alert.alert('Error', data.error || 'Failed to revoke user');
+        Alert.alert(t('error', 'Error'), data.error || 'Failed to revoke user');
       }
     } catch (err) {
-      Alert.alert('Error', 'Network error');
+      Alert.alert(t('error', 'Error'), 'Network error');
     } finally {
       setActionLoadingId(null);
     }
@@ -124,10 +115,10 @@ export function AdminUsersScreen() {
               if (data.success) {
                 setUsers(prev => prev.filter(u => u.id !== id));
               } else {
-                Alert.alert('Error', data.error || 'Failed to delete user');
+                Alert.alert(t('error', 'Error'), data.error || 'Failed to delete user');
               }
             } catch (err) {
-              Alert.alert('Error', 'Network error');
+              Alert.alert(t('error', 'Error'), 'Network error');
             } finally {
               setActionLoadingId(null);
             }
@@ -137,17 +128,32 @@ export function AdminUsersScreen() {
     );
   };
 
+  // Filter users based on tab and search query
+  const displayedUsers = useMemo(() => {
+    let filtered = users.filter(u => (activeTab === 'approved' ? u.is_approved : !u.is_approved));
+    
+    if (searchQuery.trim() !== '') {
+      const lowerQuery = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        u => u.full_name?.toLowerCase().includes(lowerQuery) || u.email?.toLowerCase().includes(lowerQuery)
+      );
+    }
+    return filtered;
+  }, [users, activeTab, searchQuery]);
+
   const renderItem = ({ item }: { item: User }) => (
     <GlassCard style={styles.card}>
       <View style={styles.cardHeader}>
-        <View>
-          <Text style={styles.name}>{item.full_name}</Text>
-          <Text style={styles.email}>{item.email}</Text>
-        </View>
-        <View style={[styles.statusBadge, { backgroundColor: item.is_approved ? Colors.primary + '20' : '#fee2e2' }]}>
-          <Text style={[styles.statusText, { color: item.is_approved ? Colors.primary : '#dc2626' }]}>
-            {item.is_approved ? 'Approved' : 'Pending'}
-          </Text>
+        <View style={styles.userInfo}>
+          <View style={styles.avatarCircle}>
+            <Text style={styles.avatarText}>
+              {item.full_name ? item.full_name.charAt(0).toUpperCase() : '?'}
+            </Text>
+          </View>
+          <View style={styles.userDetails}>
+            <Text style={styles.name} numberOfLines={1}>{item.full_name}</Text>
+            <Text style={styles.email} numberOfLines={1}>{item.email}</Text>
+          </View>
         </View>
       </View>
 
@@ -158,7 +164,14 @@ export function AdminUsersScreen() {
             onPress={() => handleRevoke(item.id)}
             disabled={actionLoadingId === item.id}
           >
-            {actionLoadingId === item.id ? <ActivityIndicator size="small" color="#c2410c" /> : <Text style={styles.revokeText}>Revoke Access</Text>}
+            {actionLoadingId === item.id ? (
+              <ActivityIndicator size="small" color="#b91c1c" />
+            ) : (
+              <>
+                <Ionicons name="close-circle-outline" size={18} color="#b91c1c" style={styles.btnIcon} />
+                <Text style={styles.revokeText}>Revoke</Text>
+              </>
+            )}
           </TouchableOpacity>
         ) : (
           <TouchableOpacity
@@ -166,7 +179,14 @@ export function AdminUsersScreen() {
             onPress={() => handleApprove(item.id)}
             disabled={actionLoadingId === item.id}
           >
-            {actionLoadingId === item.id ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.approveText}>Approve Access</Text>}
+            {actionLoadingId === item.id ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <>
+                <Ionicons name="checkmark-circle-outline" size={18} color="#fff" style={styles.btnIcon} />
+                <Text style={styles.approveText}>Approve</Text>
+              </>
+            )}
           </TouchableOpacity>
         )}
 
@@ -183,37 +203,77 @@ export function AdminUsersScreen() {
 
   return (
     <SafeScreen>
-      <LinearGradient colors={[Colors.background, '#f1f5f9']} style={styles.container}>
+      <LinearGradient colors={[Colors.background, '#f8fafc']} style={styles.container}>
+        {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
             <Ionicons name="arrow-back" size={24} color={Colors.foreground} />
           </TouchableOpacity>
           <Text style={styles.title}>Manage Users</Text>
-          <TouchableOpacity onPress={fetchUsers}>
-            <Ionicons name="refresh" size={24} color={Colors.primary} />
+          <TouchableOpacity onPress={fetchUsers} style={styles.refreshBtn}>
+            <Ionicons name="refresh" size={22} color={Colors.primary} />
           </TouchableOpacity>
         </View>
 
+        {/* Tabs */}
+        <View style={styles.tabContainer}>
+          <TouchableOpacity
+            style={[styles.tabButton, activeTab === 'pending' && styles.tabButtonActive]}
+            onPress={() => setActiveTab('pending')}
+          >
+            <Text style={[styles.tabText, activeTab === 'pending' && styles.tabTextActive]}>Pending</Text>
+            {activeTab === 'pending' && users.filter(u => !u.is_approved).length > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{users.filter(u => !u.is_approved).length}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.tabButton, activeTab === 'approved' && styles.tabButtonActive]}
+            onPress={() => setActiveTab('approved')}
+          >
+            <Text style={[styles.tabText, activeTab === 'approved' && styles.tabTextActive]}>Approved</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Search */}
         <View style={styles.searchContainer}>
           <Ionicons name="search" size={20} color="#94a3b8" />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search users..."
+            placeholder="Search by name or email..."
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholderTextColor="#94a3b8"
+            autoCapitalize="none"
           />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery('')}>
+              <Ionicons name="close-circle" size={20} color="#cbd5e1" />
+            </TouchableOpacity>
+          )}
         </View>
 
+        {/* List */}
         {loading ? (
-          <ActivityIndicator size="large" color={Colors.primary} style={styles.loader} />
+          <View style={styles.centerContainer}>
+            <ActivityIndicator size="large" color={Colors.primary} />
+          </View>
         ) : (
           <FlatList
-            data={filteredUsers}
+            data={displayedUsers}
             keyExtractor={(item) => item.id}
             renderItem={renderItem}
             contentContainerStyle={styles.listContainer}
-            ListEmptyComponent={<Text style={styles.emptyText}>No users found.</Text>}
+            showsVerticalScrollIndicator={false}
+            ListEmptyComponent={
+              <View style={styles.emptyContainer}>
+                <Ionicons name="people-outline" size={48} color="#cbd5e1" />
+                <Text style={styles.emptyText}>
+                  {searchQuery ? 'No users found matching your search.' : `No ${activeTab} users.`}
+                </Text>
+              </View>
+            }
           />
         )}
       </LinearGradient>
@@ -234,12 +294,61 @@ const styles = StyleSheet.create({
     paddingBottom: 15,
   },
   backBtn: {
-    padding: 4,
+    padding: 8,
+    marginLeft: -8,
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
     color: Colors.foreground,
+  },
+  refreshBtn: {
+    padding: 8,
+    marginRight: -8,
+  },
+  tabContainer: {
+    flexDirection: 'row',
+    marginHorizontal: 20,
+    backgroundColor: '#e2e8f0',
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: 16,
+  },
+  tabButton: {
+    flex: 1,
+    flexDirection: 'row',
+    paddingVertical: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 10,
+  },
+  tabButtonActive: {
+    backgroundColor: '#fff',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  tabText: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#64748b',
+  },
+  tabTextActive: {
+    color: Colors.foreground,
+  },
+  badge: {
+    backgroundColor: Colors.primary,
+    borderRadius: 12,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    marginLeft: 6,
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: 'bold',
   },
   searchContainer: {
     flexDirection: 'row',
@@ -247,40 +356,75 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     marginHorizontal: 20,
     paddingHorizontal: 15,
-    paddingVertical: 10,
+    paddingVertical: 12,
     borderRadius: 12,
-    marginBottom: 15,
+    marginBottom: 16,
     borderWidth: 1,
     borderColor: '#e2e8f0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 3,
+    elevation: 1,
   },
   searchInput: {
     flex: 1,
     marginLeft: 10,
-    fontSize: 16,
+    fontSize: 15,
     color: Colors.foreground,
   },
-  loader: {
-    marginTop: 40,
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   listContainer: {
     paddingHorizontal: 20,
     paddingBottom: 40,
   },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 60,
+  },
   emptyText: {
     textAlign: 'center',
-    color: '#64748b',
-    marginTop: 30,
+    color: '#94a3b8',
+    marginTop: 12,
     fontSize: 16,
   },
   card: {
-    marginBottom: 12,
-    padding: 15,
+    marginBottom: 14,
+    padding: 16,
+    backgroundColor: '#fff',
   },
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 15,
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  userInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  avatarCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.primary + '15',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 12,
+  },
+  avatarText: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: Colors.primary,
+  },
+  userDetails: {
+    flex: 1,
   },
   name: {
     fontSize: 16,
@@ -292,47 +436,49 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#64748b',
   },
-  statusBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  statusText: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
   actionRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
     borderTopColor: '#f1f5f9',
-    paddingTop: 12,
+    paddingTop: 14,
   },
   actionBtn: {
     flex: 1,
+    flexDirection: 'row',
     paddingVertical: 10,
-    borderRadius: 8,
+    borderRadius: 10,
     alignItems: 'center',
-    marginRight: 10,
+    justifyContent: 'center',
+    marginRight: 12,
   },
   approveBtn: {
     backgroundColor: Colors.primary,
   },
   revokeBtn: {
-    backgroundColor: '#ffedd5',
+    backgroundColor: '#fef2f2',
+    borderWidth: 1,
+    borderColor: '#fca5a5',
+  },
+  btnIcon: {
+    marginRight: 6,
   },
   approveText: {
     color: '#fff',
     fontWeight: '600',
+    fontSize: 14,
   },
   revokeText: {
-    color: '#c2410c',
+    color: '#b91c1c',
     fontWeight: '600',
+    fontSize: 14,
   },
   deleteBtn: {
     padding: 10,
     backgroundColor: '#fee2e2',
-    borderRadius: 8,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
