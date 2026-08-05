@@ -53,9 +53,6 @@ export default function Navbar() {
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-700">
                 <Sparkles className="h-5 w-5 dot-pulse" />
               </div>
-              <span className="text-base font-bold tracking-tight text-[#0a3a2f]">
-                Anjuman Ghulaman-e-<span className="text-emerald-700 font-normal">Qalandar</span>
-              </span>
             </Link>
           </div>
 
