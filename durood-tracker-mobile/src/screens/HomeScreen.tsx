@@ -167,7 +167,7 @@ export function HomeScreen() {
           </Text>
           
           <Image 
-            source={require('../../assets/images/logo.png')} 
+            source={require('../../assets/images/logo2.png')} 
             style={{ width: 150, height: 150, resizeMode: 'contain', marginBottom: 12, marginTop: 12 }} 
           />
           <Text style={styles.heroSubtitle}>
